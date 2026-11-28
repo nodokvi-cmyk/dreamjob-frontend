@@ -8,11 +8,11 @@ colors:
   enamel-seam: "#26346a"
   on-enamel: "#f4f6fb"
   on-enamel-muted: "#b3bddc"
-  porcelain: "#f4f6fb"
-  surface: "#ffffff"
+  porcelain: "#e2dccf"
+  surface: "#eee8dd"
   ink: "#0b1230"
   ink-muted: "#4a5677"
-  border: "#d6dceb"
+  border: "#c8bfad"
   primary: "#d71a2a"
   line-scarlet: "#e21d2d"
   line-cobalt: "#1e5bff"
@@ -121,7 +121,7 @@ The four line inks (scarlet, cobalt, amber, green) are reserved for categories, 
 
 ### Neutral
 
-Enamel (#0b1230) is both the shell and the dark-mode ground. Porcelain (#f4f6fb) is the light ground, white the light card. Text on enamel uses `on-enamel` and `on-enamel-muted`; never grey.
+Enamel (#0b1230) is both the shell and the dark-mode ground. Porcelain (#e2dccf, a warm paper tone chosen on 2026-11-28 to cut glare) is the light ground, #eee8dd the light card; pure white is left only for the Google button and logo tiles. Text on enamel uses `on-enamel` and `on-enamel-muted`; never grey.
 
 ### Named Rules
 
