@@ -141,7 +141,9 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
     try {
       const deleted = await clearNotifications();
       setMessage(deleted === 0 ? "Nothing to clear. Locked notifications stay." : `Cleared ${deleted}. Locked notifications stay.`);
-      askToClear(false);
+      confirmTouched.current = false;
+      headingRef.current?.focus();
+      setConfirmClear(false);
       if (page > 1) setPage(1);
       else reload();
     } catch (error: unknown) {
