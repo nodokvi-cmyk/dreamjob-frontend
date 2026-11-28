@@ -25,6 +25,7 @@ const COLUMNS = [
   {
     title: "Account",
     links: [
+      { href: routes.guide, label: "How it works" },
       { href: routes.forgotPassword, label: "Forgot password" },
       { href: routes.profile, label: "Your profile" },
     ],
