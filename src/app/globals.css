@@ -181,6 +181,9 @@
     outline-offset: 2px;
     scroll-margin-top: 5rem;
   }
+  header.sticky :focus-visible {
+    scroll-margin-top: 0;
+  }
   a {
     text-underline-offset: 0.2em;
   }

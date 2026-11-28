@@ -116,12 +116,14 @@ function BrowseCard() {
   return (
     <Link
       href={routes.vacancies}
-      className={`${tile} group flex flex-col justify-between bg-enamel p-3 text-on-enamel focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none sm:p-4 dark:ring-1 dark:ring-enamel-seam`}
+      className={`${tile} group flex flex-col border border-border bg-card p-3 text-foreground transition-colors hover:border-foreground/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none sm:p-4 dark:border-enamel-seam dark:bg-enamel dark:text-on-enamel`}
     >
-      <span aria-hidden className="mx-auto grid grid-cols-3 gap-x-3 gap-y-1.5 pt-1 text-on-enamel-muted/55 sm:gap-x-5 sm:gap-y-2">
-        {FIELD_ICONS.map((Icon, index) => (
-          <Icon key={index} strokeWidth={1.5} className="size-5 sm:size-7" />
-        ))}
+      <span className="flex flex-1 items-center justify-center">
+        <span aria-hidden className="grid grid-cols-3 gap-x-2.5 gap-y-0.5 text-muted-foreground/60 sm:gap-3.5 dark:text-on-enamel-muted/55">
+          {FIELD_ICONS.map((Icon, index) => (
+            <Icon key={index} strokeWidth={1.5} className="size-4 min-[400px]:size-5 sm:size-8" />
+          ))}
+        </span>
       </span>
       <span className="flex items-end justify-between gap-2">
         <span className="font-display text-lg leading-tight font-bold tracking-[-0.01em] uppercase sm:text-xl">
