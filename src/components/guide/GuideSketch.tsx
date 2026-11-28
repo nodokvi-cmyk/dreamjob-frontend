@@ -1,132 +1,233 @@
 import type { ReactNode } from "react";
 import {
-  Bell,
-  Building2,
-  Check,
-  CreditCard,
-  FileText,
-  Heart,
-  Mail,
-  Search,
-  Send,
-  User,
+  ArrowRightIcon,
+  BellIcon,
+  BriefcaseBusinessIcon,
+  CheckIcon,
+  CreditCardIcon,
+  FileTextIcon,
+  HeartIcon,
+  MailIcon,
+  MapPinIcon,
+  SearchIcon,
+  SendIcon,
 } from "lucide-react";
+import { ApplicationStatusBadge } from "@/components/applications/ApplicationStatusBadge";
+import { InvitationLabel } from "@/components/board/BoardCard";
+import { Stars } from "@/components/companies/Stars";
+import { StatusBadge } from "@/components/dashboard/VacancyStatus";
+import { DefaultPicture } from "@/components/profile/DefaultPicture";
+import { TONE_DOT } from "@/components/vacancies/DeadlineStop";
+import { Salary } from "@/components/vacancies/Salary";
 import type { GuideSketch as SketchName } from "@/lib/guide";
 import { cn } from "@/lib/utils";
-
-function Bar({ className }: { className?: string }) {
-  return <span className={cn("block h-2 rounded-full bg-foreground/15", className)} />;
-}
-
-function Chip({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "transit-label inline-flex h-6 items-center gap-1 rounded-md px-2 text-[0.7rem]",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-function Tile({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-5",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
+import type { DeadlineTone } from "@/lib/vacancy";
 
 function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-2 rounded-lg border border-border bg-card p-3", className)}>
+    <div className={cn("flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left", className)}>
       {children}
     </div>
   );
 }
 
-function CardRow({ ink = "border-line-green", heart = false }: { ink?: string; heart?: boolean }) {
+function Pill({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <Panel className="flex-row items-center gap-3">
-      <span className={cn("size-3 shrink-0 rounded-full border-[3px] bg-card", ink)} />
-      <Tile className="size-8 [&_svg]:size-4">
-        <Building2 />
-      </Tile>
-      <div className="flex flex-1 flex-col gap-1.5">
-        <Bar className="w-3/5 bg-foreground/30" />
-        <Bar className="w-2/5" />
+    <span
+      className={cn(
+        "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 font-display text-[0.8rem] font-semibold tracking-[0.06em] uppercase [&_svg]:size-3.5",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+const primary = "bg-primary text-primary-foreground";
+const outline = "border border-foreground/25 text-foreground";
+
+function Field({ label, value, className }: { label: string; value?: ReactNode; className?: string }) {
+  return (
+    <span className={cn("flex flex-col gap-1", className)}>
+      <span className="transit-label text-[0.7rem] text-muted-foreground">{label}</span>
+      <span className="flex min-h-9 items-center rounded-md border border-input bg-background px-2.5 text-sm text-foreground">
+        {value}
+      </span>
+    </span>
+  );
+}
+
+function Deadline({ tone, label }: { tone: DeadlineTone; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span className={cn("size-2 shrink-0 rounded-full", TONE_DOT[tone])} />
+      <span className={cn(tone === "soon" && "font-medium text-foreground")}>{label}</span>
+    </span>
+  );
+}
+
+interface SampleVacancy {
+  title: string;
+  company: string;
+  city: string;
+  type: string;
+  tone: DeadlineTone;
+  deadline: string;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  currency: "GEL" | "USD" | "EUR";
+  rating: number | null;
+}
+
+const VACANCIES: SampleVacancy[] = [
+  {
+    title: "Frontend developer",
+    company: "Sample Tech",
+    city: "Tbilisi",
+    type: "Full-time · Hybrid",
+    tone: "open",
+    deadline: "Closes in 18 days",
+    salaryMin: 3000,
+    salaryMax: 4500,
+    currency: "GEL",
+    rating: 4.5,
+  },
+  {
+    title: "Hotel receptionist",
+    company: "Sample Hotels",
+    city: "Batumi",
+    type: "Full-time · On-site",
+    tone: "soon",
+    deadline: "Closes in 2 days",
+    salaryMin: 1200,
+    salaryMax: null,
+    currency: "GEL",
+    rating: 4,
+  },
+  {
+    title: "Accountant",
+    company: "Sample Finance",
+    city: "Kutaisi",
+    type: "Part-time · Remote",
+    tone: "open",
+    deadline: "Closes in 25 days",
+    salaryMin: null,
+    salaryMax: null,
+    currency: "USD",
+    rating: null,
+  },
+];
+
+function VacancyRow({ vacancy, heart = false }: { vacancy: SampleVacancy; heart?: boolean }) {
+  return (
+    <Panel className="flex-row gap-3 p-3">
+      <DefaultPicture kind="company" className="size-10 rounded-lg" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="font-display text-[1.05rem] leading-tight font-semibold">{vacancy.title}</span>
+        <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">{vacancy.company}</span>
+          <Stars rating={vacancy.rating} size="sm" />
+        </span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <MapPinIcon className="size-3.5" />
+            {vacancy.city}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <BriefcaseBusinessIcon className="size-3.5" />
+            {vacancy.type}
+          </span>
+        </span>
+        <Deadline tone={vacancy.tone} label={vacancy.deadline} />
       </div>
-      {heart ? <Heart className="size-4 fill-line-scarlet text-line-scarlet" /> : null}
+      <div className="flex flex-col items-end justify-between gap-2">
+        <Salary range={vacancy} className="text-sm whitespace-nowrap text-foreground" />
+        {heart ? <HeartIcon className="size-4 fill-line-scarlet text-line-scarlet" /> : null}
+      </div>
     </Panel>
   );
 }
 
 function SignUp() {
   return (
-    <Panel className="mx-auto w-full max-w-60">
-      <Bar className="w-1/2 bg-foreground/30" />
-      <span className="flex h-7 items-center gap-2 rounded-md border border-input px-2 text-muted-foreground">
-        <Mail className="size-3.5" />
-        <Bar className="w-2/3" />
-      </span>
-      <span className="flex gap-1">
-        {Array.from({ length: 6 }, (_, index) => (
-          <span key={index} className="h-7 flex-1 rounded-md border border-input" />
+    <Panel className="mx-auto w-full max-w-72">
+      <span className="font-display text-lg leading-none font-bold uppercase">Check your email</span>
+      <span className="text-xs text-muted-foreground">We sent a 6-digit code to nino@example.com</span>
+      <span className="flex gap-1.5">
+        {["4", "8", "1", "5", "", ""].map((digit, index) => (
+          <span
+            key={index}
+            className={cn(
+              "grid h-10 flex-1 place-items-center rounded-md border bg-background font-display text-lg font-bold",
+              index === 4 ? "border-ring ring-2 ring-ring/30" : "border-input",
+            )}
+          >
+            {digit}
+          </span>
         ))}
       </span>
-      <Chip className="justify-center bg-primary text-primary-foreground">Continue</Chip>
+      <Pill className={primary}>Verify email</Pill>
     </Panel>
   );
 }
 
 function Profile() {
   return (
-    <Panel className="mx-auto w-full max-w-64">
-      <div className="flex items-center gap-3">
-        <Tile>
-          <User />
-        </Tile>
-        <div className="flex flex-1 flex-col gap-1.5">
-          <Bar className="w-3/4 bg-foreground/30" />
-          <Bar className="w-1/2" />
-        </div>
-      </div>
-      <span className="flex items-center gap-2 rounded-md bg-muted px-2 py-1.5">
-        <FileText className="size-4 text-line-scarlet" />
-        <Bar className="w-1/3" />
-        <Chip className="ml-auto h-5 text-success-ink">PDF</Chip>
-      </span>
-      <span className="flex items-center justify-between">
-        <Bar className="w-1/3" />
-        <span className="flex h-4 w-7 items-center justify-end rounded-full bg-line-green p-0.5">
-          <span className="size-3 rounded-full bg-white" />
+    <Panel className="w-full">
+      <span className="flex items-center gap-3">
+        <DefaultPicture kind="user" className="size-12 rounded-lg" />
+        <span className="flex flex-col">
+          <span className="font-display text-lg leading-tight font-bold">Nino Sample</span>
+          <span className="text-xs text-muted-foreground">Tbilisi · +995 555 00 00 00</span>
         </span>
       </span>
+      <span className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+        <FileTextIcon className="size-4 text-line-scarlet" />
+        <span className="flex-1 truncate">nino-sample-cv.pdf</span>
+        <span className="transit-label text-[0.7rem] text-success-ink">Uploaded</span>
+      </span>
+      {[
+        { label: "Public profile", on: true },
+        { label: "Show email", on: false },
+      ].map((row) => (
+        <span key={row.label} className="flex items-center justify-between text-sm">
+          {row.label}
+          <span
+            className={cn(
+              "flex h-5 w-9 items-center rounded-full p-0.5",
+              row.on ? "justify-end bg-line-green" : "justify-start bg-foreground/20",
+            )}
+          >
+            <span className="size-4 rounded-full bg-white" />
+          </span>
+        </span>
+      ))}
     </Panel>
   );
 }
 
-function SearchSketch() {
+function Search() {
   return (
-    <div className="flex w-full flex-col gap-2">
-      <span className="flex h-8 items-center gap-2 rounded-lg border border-input bg-card px-2.5 text-muted-foreground">
-        <Search className="size-4" />
-        <Bar className="w-1/3" />
+    <div className="flex w-full flex-col gap-2.5">
+      <span className="flex h-10 items-center gap-2 rounded-lg border-2 border-foreground bg-card px-3 text-sm">
+        <SearchIcon className="size-4 text-muted-foreground" />
+        <span className="flex-1">developer</span>
+        <span className="h-5 w-px bg-border" />
+        <MapPinIcon className="size-4 text-muted-foreground" />
+        <span>Tbilisi</span>
       </span>
-      <span className="flex gap-1.5">
-        <Chip className="bg-line-cobalt/15 text-cobalt-ink">City</Chip>
-        <Chip className="bg-muted text-muted-foreground">Category</Chip>
-        <Chip className="bg-muted text-muted-foreground">Pay</Chip>
+      <span className="flex flex-wrap gap-1.5">
+        {["Hybrid", "Full-time", "From 2,000 GEL"].map((chip) => (
+          <span
+            key={chip}
+            className="inline-flex h-6 items-center rounded-full border border-line-cobalt/40 bg-line-cobalt/10 px-2.5 text-xs font-medium text-cobalt-ink"
+          >
+            {chip}
+          </span>
+        ))}
       </span>
-      <CardRow />
-      <CardRow ink="border-line-amber" />
+      <VacancyRow vacancy={VACANCIES[0]} />
     </div>
   );
 }
@@ -134,74 +235,68 @@ function SearchSketch() {
 function Apply() {
   return (
     <Panel className="w-full">
-      <Bar className="w-2/5 bg-foreground/30" />
-      <span className="flex flex-col gap-1.5 rounded-md border border-input p-2">
-        <Bar className="w-full" />
-        <Bar className="w-4/5" />
-        <Bar className="w-1/2" />
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="font-display text-lg leading-none font-bold uppercase">Apply</span>
+        <span className="text-xs text-muted-foreground">Frontend developer</span>
       </span>
-      <span className="flex items-center gap-2">
-        <Chip className="bg-muted text-muted-foreground">
-          <FileText className="size-3" />
-          CV
-        </Chip>
-        <Chip className="bg-muted text-muted-foreground">
-          <FileText className="size-3" />
-          Cover letter
-        </Chip>
-        <Chip className="ml-auto bg-primary text-primary-foreground">
-          <Send className="size-3" />
-          Apply
-        </Chip>
+      <span className="rounded-md border border-input bg-background p-2.5 text-sm leading-snug">
+        Hello, I have three years of React experience and would love to join your team.
       </span>
+      <span className="text-right text-[0.7rem] text-muted-foreground">16 words</span>
+      <span className="flex flex-col gap-1.5 text-sm">
+        <span className="flex items-center gap-2">
+          <span className="grid size-4 place-items-center rounded-full border-[5px] border-primary" />
+          Send my profile CV
+        </span>
+        <span className="flex items-center gap-2 text-muted-foreground">
+          <FileTextIcon className="size-4" />
+          cover-letter.pdf
+        </span>
+      </span>
+      <Pill className={cn(primary, "self-end")}>
+        <SendIcon />
+        Send application
+      </Pill>
     </Panel>
   );
 }
 
 function Status() {
-  const stops = [
-    { label: "Submitted", done: true },
-    { label: "Viewed", done: true },
-    { label: "Interview", done: true },
-    { label: "Accepted", done: false },
+  const rows = [
+    { title: "Frontend developer", company: "Sample Tech", status: "interview" as const },
+    { title: "Hotel receptionist", company: "Sample Hotels", status: "viewed" as const },
+    { title: "Accountant", company: "Sample Finance", status: "submitted" as const },
   ];
   return (
-    <Panel className="w-full gap-4">
-      <span className="flex items-center gap-3">
-        <Bar className="w-2/5 bg-foreground/30" />
-        <Bell className="ml-auto size-4 text-muted-foreground" />
+    <div className="flex w-full flex-col gap-2">
+      <span className="flex items-center justify-end gap-2">
+        <span className="text-xs text-muted-foreground">Status changed</span>
+        <span className="relative">
+          <BellIcon className="size-5" />
+          <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-line-scarlet text-[0.6rem] font-bold text-white">
+            1
+          </span>
+        </span>
       </span>
-      <ol className="grid grid-cols-4">
-        {stops.map((stop, index) => (
-          <li key={stop.label} className="relative flex flex-col items-center gap-1.5">
-            {index > 0 ? (
-              <span
-                className={cn(
-                  "absolute top-1.5 right-1/2 h-1 w-full -translate-y-1/2",
-                  stop.done ? "bg-line-cobalt" : "bg-foreground/15",
-                )}
-              />
-            ) : null}
-            <span
-              className={cn(
-                "relative size-3 rounded-full border-[3px] bg-card",
-                stop.done ? "border-line-cobalt" : "border-foreground/25",
-              )}
-            />
-            <span className="transit-label text-[0.6rem] text-muted-foreground">{stop.label}</span>
-          </li>
-        ))}
-      </ol>
-    </Panel>
+      {rows.map((row) => (
+        <Panel key={row.title} className="flex-row flex-wrap items-center gap-3 p-3">
+          <DefaultPicture kind="company" className="size-9 rounded-lg" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate font-display text-[0.95rem] leading-tight font-semibold">{row.title}</span>
+            <span className="text-xs text-muted-foreground">{row.company}</span>
+          </span>
+          <ApplicationStatusBadge status={row.status} />
+        </Panel>
+      ))}
+    </div>
   );
 }
 
 function Bookmark() {
   return (
     <div className="flex w-full flex-col gap-2">
-      <CardRow heart />
-      <CardRow heart ink="border-foreground/25" />
-      <CardRow ink="border-line-amber" />
+      <VacancyRow vacancy={VACANCIES[1]} heart />
+      <VacancyRow vacancy={VACANCIES[2]} heart />
     </div>
   );
 }
@@ -209,16 +304,26 @@ function Bookmark() {
 function Publication() {
   return (
     <Panel className="w-full">
-      <span className="flex items-center gap-2">
-        <Bar className="w-1/2 bg-foreground/30" />
-        <Chip className="ml-auto bg-line-green/15 text-success-ink">Live</Chip>
+      <span className="flex items-start justify-between gap-2">
+        <span className="flex flex-col">
+          <span className="font-display text-lg leading-tight font-bold">Junior graphic designer</span>
+          <span className="text-xs text-muted-foreground">Design · 1 to 2 years · Tbilisi, Remote</span>
+        </span>
+        <StatusBadge status="published" />
       </span>
-      <Bar className="w-full" />
-      <Bar className="w-3/4" />
+      <span className="text-sm leading-snug text-muted-foreground">
+        I make logos, social media posts and print layouts, and I am looking for a full-time team.
+      </span>
       <span className="flex flex-wrap gap-1.5">
-        {["w-12", "w-16", "w-10", "w-14"].map((width) => (
-          <span key={width} className={cn("h-5 rounded-md bg-muted", width)} />
+        {["Figma", "Illustrator", "Branding", "Photoshop"].map((skill) => (
+          <span key={skill} className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">
+            {skill}
+          </span>
         ))}
+      </span>
+      <span className="flex items-center justify-between border-t border-border pt-2.5">
+        <Salary range={{ salaryMin: 1500, salaryMax: 2200, currency: "GEL" }} className="text-base" />
+        <span className="text-xs text-muted-foreground">Visible until 12 Feb</span>
       </span>
     </Panel>
   );
@@ -228,45 +333,45 @@ function Invitation() {
   return (
     <Panel className="w-full">
       <span className="flex items-center gap-3">
-        <Tile className="size-8 [&_svg]:size-4">
-          <Building2 />
-        </Tile>
-        <span className="flex flex-1 flex-col gap-1.5">
-          <Bar className="w-3/5 bg-foreground/30" />
-          <Bar className="w-2/5" />
+        <DefaultPicture kind="company" className="size-10 rounded-lg" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-display text-[1.05rem] leading-tight font-semibold">Brand designer</span>
+          <span className="text-xs text-muted-foreground">Sample Studio invited you</span>
         </span>
+        <InvitationLabel state="invited" />
       </span>
-      <span className="flex flex-col gap-1.5 rounded-md bg-muted p-2">
-        <Bar className="w-full" />
-        <Bar className="w-2/3" />
+      <span className="rounded-lg bg-muted p-2.5 text-sm leading-snug">
+        We liked your portfolio. Would you like to apply for this role?
       </span>
-      <span className="flex justify-end gap-1.5">
-        <Chip className="border border-foreground/25 text-foreground">Decline</Chip>
-        <Chip className="bg-primary text-primary-foreground">
-          <Check className="size-3" />
+      <Deadline tone="open" label="Closes in 20 days" />
+      <span className="flex justify-end gap-2">
+        <Pill className={outline}>Decline</Pill>
+        <Pill className={primary}>
+          <CheckIcon />
           Accept
-        </Chip>
+        </Pill>
       </span>
     </Panel>
   );
 }
 
 function Plan() {
+  const plans = [
+    { name: "Pay as you publish", detail: "Pay per vacancy", ink: "bg-line-green", active: false },
+    { name: "Plus", detail: "Includes credits", ink: "bg-line-cobalt", active: true },
+    { name: "Elite", detail: "More credits", ink: "bg-line-amber", active: false },
+  ];
   return (
     <div className="grid w-full grid-cols-3 gap-2">
-      {[
-        { ink: "bg-line-green", active: false },
-        { ink: "bg-line-cobalt", active: true },
-        { ink: "bg-line-amber", active: false },
-      ].map((plan) => (
+      {plans.map((plan) => (
         <Panel
-          key={plan.ink}
-          className={cn("items-start gap-2.5", plan.active && "border-line-cobalt ring-2 ring-line-cobalt/25")}
+          key={plan.name}
+          className={cn("gap-2 p-3", plan.active && "border-line-cobalt ring-2 ring-line-cobalt/25")}
         >
-          <span className={cn("h-1 w-6 rounded-full", plan.ink)} />
-          <Bar className="w-4/5 bg-foreground/30" />
-          <Bar className="w-3/5" />
-          <Bar className="w-2/3" />
+          <span className={cn("h-1 w-8 rounded-full", plan.ink)} />
+          <span className="font-display text-[0.95rem] leading-tight font-bold uppercase">{plan.name}</span>
+          <span className="text-xs leading-snug text-muted-foreground">{plan.detail}</span>
+          {plan.active ? <Pill className={cn(primary, "mt-auto h-7 px-2 text-[0.7rem]")}>Choose</Pill> : null}
         </Panel>
       ))}
     </div>
@@ -274,35 +379,41 @@ function Plan() {
 }
 
 function Approval() {
-  const stops = ["Profile", "Plan", "Review", "Approved"];
+  const stops = [
+    { label: "Profile", state: "done" },
+    { label: "Plan", state: "done" },
+    { label: "Review", state: "here" },
+    { label: "Approved", state: "todo" },
+  ];
   return (
     <Panel className="w-full gap-4">
       <span className="flex items-center gap-3">
-        <Tile className="size-8 [&_svg]:size-4">
-          <Building2 />
-        </Tile>
-        <Bar className="w-2/5 bg-foreground/30" />
+        <DefaultPicture kind="company" className="size-10 rounded-lg" />
+        <span className="flex flex-col">
+          <span className="font-display text-lg leading-tight font-bold">Sample Tech</span>
+          <span className="text-xs text-line-amber">Awaiting admin approval</span>
+        </span>
       </span>
       <ol className="grid grid-cols-4">
-        {stops.map((label, index) => (
-          <li key={label} className="relative flex flex-col items-center gap-1.5">
+        {stops.map((stop, index) => (
+          <li key={stop.label} className="relative flex flex-col items-center gap-1.5">
             {index > 0 ? (
               <span
                 className={cn(
                   "absolute top-1.5 right-1/2 h-1 w-full -translate-y-1/2",
-                  index < 3 ? "bg-line-scarlet" : "bg-foreground/15",
+                  stop.state === "todo" ? "bg-foreground/15" : "bg-line-scarlet",
                 )}
               />
             ) : null}
             <span
               className={cn(
                 "relative size-3 rounded-full border-[3px] bg-card",
-                index < 2 && "border-line-scarlet",
-                index === 2 && "border-line-amber",
-                index === 3 && "border-foreground/25",
+                stop.state === "done" && "border-line-scarlet",
+                stop.state === "here" && "border-line-amber",
+                stop.state === "todo" && "border-foreground/25",
               )}
             />
-            <span className="transit-label text-[0.6rem] text-muted-foreground">{label}</span>
+            <span className="transit-label text-[0.65rem] text-muted-foreground">{stop.label}</span>
           </li>
         ))}
       </ol>
@@ -313,18 +424,21 @@ function Approval() {
 function Vacancy() {
   return (
     <Panel className="w-full">
-      <span className="flex items-center gap-2">
-        <Bar className="w-1/2 bg-foreground/30" />
-        <Chip className="ml-auto bg-line-amber/20 text-foreground">In review</Chip>
+      <span className="flex items-center justify-between gap-2">
+        <span className="font-display text-lg leading-none font-bold uppercase">New vacancy</span>
+        <StatusBadge status="notSubmitted" />
       </span>
-      <span className="grid grid-cols-2 gap-1.5">
-        <span className="h-6 rounded-md border border-input" />
-        <span className="h-6 rounded-md border border-input" />
+      <Field label="Title" value="Sales manager" />
+      <span className="grid grid-cols-2 gap-2">
+        <Field label="City" value="Tbilisi" />
+        <Field label="Salary" value={<Salary range={{ salaryMin: 2000, salaryMax: 3000, currency: "GEL" }} className="text-sm" />} />
       </span>
-      <span className="h-10 rounded-md border border-input" />
-      <span className="flex justify-end gap-1.5">
-        <Chip className="border border-foreground/25 text-foreground">Save draft</Chip>
-        <Chip className="bg-primary text-primary-foreground">Submit</Chip>
+      <span className="flex justify-end gap-2">
+        <Pill className={outline}>Save draft</Pill>
+        <Pill className={primary}>
+          Submit
+          <ArrowRightIcon />
+        </Pill>
       </span>
     </Panel>
   );
@@ -332,22 +446,32 @@ function Vacancy() {
 
 function Applicants() {
   const rows = [
-    { chip: "New", tone: "bg-line-scarlet/15 text-line-scarlet", edge: "border-l-line-scarlet" },
-    { chip: "Interview", tone: "bg-line-cobalt/15 text-cobalt-ink", edge: "border-l-border" },
-    { chip: "Viewed", tone: "bg-muted text-muted-foreground", edge: "border-l-border" },
+    { name: "Giorgi Sample", age: 27, status: "submitted" as const, fresh: true },
+    { name: "Ana Sample", age: 31, status: "interview" as const, fresh: false },
+    { name: "Luka Sample", age: 24, status: "viewed" as const, fresh: false },
   ];
   return (
     <div className="flex w-full flex-col gap-2">
       {rows.map((row) => (
-        <Panel key={row.chip} className={cn("flex-row items-center gap-3 border-l-4", row.edge)}>
-          <Tile className="size-7 rounded-md [&_svg]:size-4">
-            <User />
-          </Tile>
-          <span className="flex flex-1 flex-col gap-1.5">
-            <Bar className="w-1/2 bg-foreground/30" />
-            <Bar className="w-1/3" />
+        <Panel
+          key={row.name}
+          className={cn("flex-row flex-wrap items-center gap-3 border-l-4 p-3", row.fresh ? "border-l-line-scarlet" : "border-l-border")}
+        >
+          <DefaultPicture kind="user" className="size-9 rounded-md" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex items-center gap-2">
+              <span className="truncate font-semibold">{row.name}</span>
+              {row.fresh ? (
+                <span className="transit-label rounded-sm bg-line-scarlet px-1.5 text-[0.65rem] text-white">New</span>
+              ) : null}
+            </span>
+            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+              {row.age}
+              <FileTextIcon className="size-3.5" />
+              CV
+            </span>
           </span>
-          <Chip className={row.tone}>{row.chip}</Chip>
+          <ApplicationStatusBadge status={row.status} />
         </Panel>
       ))}
     </div>
@@ -356,43 +480,52 @@ function Applicants() {
 
 function Board() {
   return (
-    <div className="grid w-full grid-cols-2 gap-2">
-      {[0, 1].map((index) => (
-        <Panel key={index}>
-          <span className="flex items-center gap-2">
-            <Tile className="size-7 rounded-full [&_svg]:size-4">
-              <User />
-            </Tile>
-            <Bar className="w-1/2 bg-foreground/30" />
+    <Panel className="w-full">
+      <span className="flex items-center gap-2.5">
+        <DefaultPicture kind="user" className="size-9 rounded-full" />
+        <span className="flex flex-col">
+          <span className="font-semibold leading-tight">Mariam Sample</span>
+          <span className="text-xs text-muted-foreground">Marketing · 3 to 5 years</span>
+        </span>
+        
+      </span>
+      <span className="font-display text-lg leading-tight font-bold">Digital marketing specialist</span>
+      <span className="flex flex-wrap gap-1.5">
+        {["SEO", "Google Ads", "Content"].map((skill) => (
+          <span key={skill} className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">
+            {skill}
           </span>
-          <Bar className="w-full" />
-          <Bar className="w-2/3" />
-          <span className="flex gap-1">
-            <span className="h-4 w-8 rounded bg-muted" />
-            <span className="h-4 w-10 rounded bg-muted" />
-          </span>
-          <Chip className="justify-center bg-primary text-primary-foreground">Invite</Chip>
-        </Panel>
-      ))}
-    </div>
+        ))}
+      </span>
+      <span className="flex items-center justify-between border-t border-border pt-2.5">
+        <Salary range={{ salaryMin: 2500, salaryMax: null, currency: "GEL" }} className="text-base" />
+        <Pill className={primary}>
+          <MailIcon />
+          Invite
+        </Pill>
+      </span>
+    </Panel>
   );
 }
 
 function Billing() {
   return (
-    <Panel className="w-full gap-3">
-      <span className="flex items-center gap-2">
-        <span className="h-1 w-6 rounded-full bg-line-cobalt" />
-        <Bar className="w-1/3 bg-foreground/30" />
+    <Panel className="w-full">
+      <span className="flex items-center justify-between">
+        <span className="flex items-center gap-2">
+          <span className="h-1 w-8 rounded-full bg-line-cobalt" />
+          <span className="font-display text-lg leading-none font-bold uppercase">Plus</span>
+        </span>
+        <span className="text-xs text-muted-foreground">Renews on 1 March</span>
       </span>
       <span className="flex items-end gap-2">
-        <span className="font-display text-3xl leading-none font-bold">3</span>
-        <span className="transit-label pb-0.5 text-[0.65rem] text-muted-foreground">Credits</span>
+        <span className="font-display text-4xl leading-none font-bold tabular">5</span>
+        <span className="transit-label pb-1 text-[0.7rem] text-muted-foreground">Credits left</span>
       </span>
-      <span className="flex items-center gap-2 rounded-md bg-muted px-2 py-1.5">
-        <CreditCard className="size-4 text-muted-foreground" />
-        <Bar className="w-2/5" />
-        <Chip className="ml-auto h-5 text-cobalt-ink">Portal</Chip>
+      <span className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+        <CreditCardIcon className="size-4 text-muted-foreground" />
+        Cards and invoices
+        <Pill className={cn(outline, "ml-auto h-7")}>Billing portal</Pill>
       </span>
     </Panel>
   );
@@ -401,7 +534,7 @@ function Billing() {
 const SKETCHES: Record<SketchName, ReactNode> = {
   signUp: <SignUp />,
   profile: <Profile />,
-  search: <SearchSketch />,
+  search: <Search />,
   apply: <Apply />,
   status: <Status />,
   bookmark: <Bookmark />,
@@ -419,8 +552,10 @@ export function GuideSketch({ name }: { name: SketchName }) {
   return (
     <div
       aria-hidden
-      className="flex min-h-48 items-center rounded-xl border border-border bg-background p-4 select-none"
+      inert
+      className="relative flex min-h-56 items-center rounded-2xl border border-border bg-background p-4 pt-8 select-none"
     >
+      <span className="transit-label absolute top-2.5 left-4 text-[0.65rem] text-muted-foreground">Example</span>
       {SKETCHES[name]}
     </div>
   );

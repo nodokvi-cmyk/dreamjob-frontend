@@ -51,7 +51,7 @@ export function GuideSteps({ audience }: { audience: GuideAudience }) {
       {steps.map((step, index) => {
         const last = index === steps.length - 1;
         return (
-          <li key={step.title} className="relative grid grid-cols-[2.5rem_1fr] gap-x-4 sm:gap-x-6">
+          <li key={step.title} className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
             {last ? null : (
               <span aria-hidden className={cn("absolute top-10 bottom-0 left-[1.125rem] w-1", ink.rail)} />
             )}
@@ -66,7 +66,7 @@ export function GuideSteps({ audience }: { audience: GuideAudience }) {
             </span>
             <div
               className={cn(
-                "grid gap-5 pt-1 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-8",
+                "grid grid-cols-[minmax(0,1fr)] gap-5 pt-1 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-8",
                 last ? "pb-0" : "pb-12",
               )}
             >
