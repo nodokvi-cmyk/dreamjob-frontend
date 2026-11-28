@@ -18,6 +18,7 @@ import {
   vacanciesHref,
   withoutCompany,
 } from "@/lib/vacancyQuery";
+import { ResultCount } from "@/components/layout/ResultCount";
 import { canonicalFor, openGraphFor } from "@/lib/site";
 import { getPublicCompany } from "@/services/publicCompanies.service";
 import { listVacancies } from "@/services/publicVacancies.service";
@@ -114,12 +115,11 @@ export default async function VacanciesPage({ searchParams }: PageProps<"/vacanc
               {total === null ? (
                 "Vacancy list unavailable"
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {new Intl.NumberFormat("en-GB").format(total)}
-                  </span>{" "}
-                  {past ? (total === 1 ? "past vacancy" : "past vacancies") : total === 1 ? "vacancy" : "vacancies"}
-                </>
+                <ResultCount
+                  total={total}
+                  singular={past ? "past vacancy" : "vacancy"}
+                  plural={past ? "past vacancies" : "vacancies"}
+                />
               )}
             </p>
             <SortSelect query={query} />

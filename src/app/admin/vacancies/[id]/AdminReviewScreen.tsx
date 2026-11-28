@@ -81,7 +81,10 @@ export function AdminReviewScreen({ id }: { id: string }) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <StatusBadge status={vacancy.status} />
               <span className="text-sm text-muted-foreground">
-                Submitted <time dateTime={vacancy.createdAt}>{formatDate(vacancy.createdAt)}</time>
+                Submitted{" "}
+                <time dateTime={vacancy.submittedAt ?? vacancy.createdAt}>
+                  {formatDate(vacancy.submittedAt ?? vacancy.createdAt)}
+                </time>
                 {" · "}Updated <time dateTime={vacancy.updatedAt}>{formatDateTime(vacancy.updatedAt)}</time>
               </span>
             </div>
