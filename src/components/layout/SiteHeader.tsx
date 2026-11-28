@@ -30,6 +30,7 @@ import {
 } from "@/lib/account";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import type { Session } from "@/types";
 
 export function SiteHeader() {
   return (
@@ -43,10 +44,23 @@ function CurrentHeader() {
   return <HeaderBar pathname={usePathname()} />;
 }
 
+const BAR_BREAKPOINTS = {
+  md: { show: "md:flex", hide: "md:hidden" },
+  lg: { show: "lg:flex", hide: "lg:hidden" },
+  xl: { show: "xl:flex", hide: "xl:hidden" },
+} as const;
+
+function barBreakpoint(session: Session | null) {
+  if (!session) return BAR_BREAKPOINTS.md;
+  if (session.accountRole === "admin") return BAR_BREAKPOINTS.lg;
+  return BAR_BREAKPOINTS.xl;
+}
+
 function HeaderBar({ pathname }: { pathname: string }) {
   const { status, session, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const nav = primaryNav(session);
+  const bar = barBreakpoint(session);
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -62,7 +76,7 @@ function HeaderBar({ pathname }: { pathname: string }) {
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden h-full items-stretch gap-1 md:flex">
+        <nav aria-label="Main" className={cn("hidden h-full items-stretch gap-1", bar.show)}>
           {nav.map((link) => {
             const active = isActive(pathname, link.href);
             return (
@@ -76,7 +90,7 @@ function HeaderBar({ pathname }: { pathname: string }) {
                   active && "text-on-enamel after:opacity-100",
                 )}
               >
-                {link.icon ? <link.icon aria-hidden className="mr-2 hidden size-4 shrink-0 xl:block" /> : null}
+                {link.icon ? <link.icon aria-hidden className="mr-2 hidden size-4 shrink-0 min-[100rem]:block" /> : null}
                 {link.label}
               </Link>
             );
@@ -89,7 +103,7 @@ function HeaderBar({ pathname }: { pathname: string }) {
             <NotificationBell key={session.accountId} accountId={session.accountId} role={session.accountRole} />
           ) : null}
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className={cn("hidden items-center gap-3", bar.show)}>
             {status === "loading" || status === "error" ? (
               <span aria-hidden className="h-10 w-44 animate-pulse rounded-lg bg-enamel-raised" />
             ) : session ? (
@@ -111,7 +125,7 @@ function HeaderBar({ pathname }: { pathname: string }) {
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="onEnamel" size="icon" className="md:hidden">
+              <Button variant="onEnamel" size="icon" className={bar.hide}>
                 <MenuIcon aria-hidden className="size-5" />
                 <span className="sr-only">Open menu</span>
               </Button>

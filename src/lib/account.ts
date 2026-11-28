@@ -2,6 +2,7 @@ import {
   BookmarkIcon,
   BriefcaseBusinessIcon,
   Building2Icon,
+  CreditCardIcon,
   FileTextIcon,
   LayoutDashboardIcon,
   MailIcon,
@@ -67,6 +68,7 @@ export function primaryNav(session: Session | null): NavLink[] {
       { href: routes.dashboard, label: "Dashboard", icon: LayoutDashboardIcon },
       { href: routes.board, label: "Job seekers", icon: UsersIcon },
       { href: routes.sentInvitations, label: "Invitations", icon: MailIcon },
+      { href: routes.billing, label: "Billing", icon: CreditCardIcon },
     ];
   }
   if (session.accountRole === "admin") {
