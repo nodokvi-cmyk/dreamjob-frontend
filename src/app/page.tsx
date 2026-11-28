@@ -8,6 +8,7 @@ import { TopRatedCompanies } from "@/components/companies/TopRatedCompanies";
 import { LatestVacancies } from "@/components/vacancies/LatestVacancies";
 import { TopCategories, TopCategoriesSkeleton } from "@/components/vacancies/TopCategories";
 import { companySignUpHref } from "@/lib/account";
+import { guideHref } from "@/lib/guide";
 import { routes } from "@/lib/routes";
 import { canonicalFor, openGraphFor } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -169,6 +170,12 @@ export default function HomePage() {
                 </li>
               ))}
             </ol>
+            <Button asChild variant="onEnamel" className="mt-8">
+              <Link href={routes.guide}>
+                See how it works
+                <ArrowRightIcon aria-hidden />
+              </Link>
+            </Button>
             <div aria-hidden className="mt-8 flex gap-1.5">
               <span className="h-1.5 flex-1 rounded-full bg-line-scarlet" />
               <span className="h-1.5 flex-1 rounded-full bg-line-cobalt" />
@@ -231,6 +238,9 @@ export default function HomePage() {
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link href={routes.vacancies}>Browse vacancies</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href={guideHref("companies")}>How it works for companies</Link>
             </Button>
           </div>
         </div>

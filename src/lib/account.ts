@@ -5,6 +5,7 @@ import {
   CreditCardIcon,
   FileTextIcon,
   LayoutDashboardIcon,
+  MapIcon,
   MailIcon,
   NewspaperIcon,
   ShieldCheckIcon,
@@ -60,7 +61,8 @@ export function roleLabel(session: Session): string {
 export function primaryNav(session: Session | null): NavLink[] {
   const vacancies = { href: routes.vacancies, label: "Vacancies", icon: BriefcaseBusinessIcon };
   const companies = { href: routes.companies, label: "Companies", icon: Building2Icon };
-  if (!session) return [vacancies, companies];
+  const guide = { href: routes.guide, label: "How it works", icon: MapIcon };
+  if (!session) return [vacancies, companies, guide];
   if (session.accountRole === "company") {
     return [
       vacancies,
@@ -72,7 +74,7 @@ export function primaryNav(session: Session | null): NavLink[] {
     ];
   }
   if (session.accountRole === "admin") {
-    return [vacancies, companies, { href: routes.admin, label: "Admin", icon: ShieldCheckIcon }];
+    return [vacancies, companies, { href: routes.admin, label: "Admin", icon: ShieldCheckIcon }, guide];
   }
   return [
     vacancies,
@@ -91,6 +93,7 @@ export function accountMenu(session: Session): NavLink[] {
       { href: routes.profile, label: "Company profile" },
       { href: routes.sentInvitations, label: "Sent invitations" },
       { href: routes.billing, label: "Billing" },
+      { href: routes.guide, label: "How it works" },
     ];
   }
   if (session.accountRole === "admin") {
@@ -105,6 +108,7 @@ export function accountMenu(session: Session): NavLink[] {
     { href: routes.bookmarks, label: "Bookmarks" },
     { href: routes.publications, label: "Publications" },
     { href: routes.invitations, label: "Invitations" },
+    { href: routes.guide, label: "How it works" },
   ];
 }
 
