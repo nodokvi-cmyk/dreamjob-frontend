@@ -90,7 +90,7 @@ function HeaderBar({ pathname }: { pathname: string }) {
                   active && "text-on-enamel after:opacity-100",
                 )}
               >
-                {link.icon ? <link.icon aria-hidden className="mr-2 hidden size-4 shrink-0 min-[100rem]:block" /> : null}
+                {link.icon ? <link.icon aria-hidden className="mr-2 hidden size-4 shrink-0 xl:block" /> : null}
                 {link.label}
               </Link>
             );
