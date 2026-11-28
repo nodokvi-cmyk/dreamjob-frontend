@@ -136,6 +136,16 @@ export function parseGuideAudience(params: Record<string, string | string[] | un
   return first(params.for) === "companies" ? "companies" : "jobSeekers";
 }
 
-export function guideHref(audience: GuideAudience): string {
-  return audience === "companies" ? `${routes.guide}?for=companies` : routes.guide;
+export function parseGuideStep(params: Record<string, string | string[] | undefined>, audience: GuideAudience): number {
+  const value = first(params.step);
+  if (!/^[1-9]\d{0,2}$/.test(value)) return 1;
+  return Math.min(Number(value), GUIDE_STEPS[audience].length);
+}
+
+export function guideHref(audience: GuideAudience, step = 1): string {
+  const params = new URLSearchParams();
+  if (audience === "companies") params.set("for", "companies");
+  if (step > 1) params.set("step", String(step));
+  const query = params.toString();
+  return query ? `${routes.guide}?${query}` : routes.guide;
 }

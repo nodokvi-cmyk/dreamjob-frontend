@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { GuideSketch } from "@/components/guide/GuideSketch";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,9 +11,19 @@ import {
 } from "@/lib/guide";
 import { cn } from "@/lib/utils";
 
-const LINE_INK: Record<GuideAudience, { rail: string; station: string }> = {
-  jobSeekers: { rail: "bg-line-cobalt", station: "border-line-cobalt" },
-  companies: { rail: "bg-line-scarlet", station: "border-line-scarlet" },
+const LINE_INK: Record<GuideAudience, { dot: string; station: string; current: string; text: string }> = {
+  jobSeekers: {
+    dot: "bg-line-cobalt",
+    station: "border-line-cobalt/50",
+    current: "border-line-cobalt bg-line-cobalt text-white",
+    text: "text-cobalt-ink",
+  },
+  companies: {
+    dot: "bg-line-scarlet",
+    station: "border-line-scarlet/50",
+    current: "border-line-scarlet bg-line-scarlet text-white",
+    text: "text-line-scarlet",
+  },
 };
 
 export function GuideSwitch({ active }: { active: GuideAudience }) {
@@ -34,7 +44,7 @@ export function GuideSwitch({ active }: { active: GuideAudience }) {
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            <span aria-hidden className={cn("size-2 rounded-full", LINE_INK[audience].rail)} />
+            <span aria-hidden className={cn("size-2 rounded-full", LINE_INK[audience].dot)} />
             {GUIDE_AUDIENCE_LABELS[audience]}
           </Link>
         );
@@ -43,51 +53,98 @@ export function GuideSwitch({ active }: { active: GuideAudience }) {
   );
 }
 
-export function GuideSteps({ audience }: { audience: GuideAudience }) {
+export function GuideSteps({ audience, step }: { audience: GuideAudience; step: number }) {
   const steps = GUIDE_STEPS[audience];
   const ink = LINE_INK[audience];
+  const index = step - 1;
+  const current = steps[index];
+  const previous = steps[index - 1];
+  const next = steps[index + 1];
+
   return (
-    <ol className="flex flex-col">
-      {steps.map((step, index) => {
-        const last = index === steps.length - 1;
-        return (
-          <li key={step.title} className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
-            {last ? null : (
-              <span aria-hidden className={cn("absolute top-10 bottom-0 left-[1.125rem] w-1", ink.rail)} />
-            )}
-            <span
-              aria-hidden
-              className={cn(
-                "tabular relative grid size-10 place-items-center rounded-full border-4 bg-card font-display text-lg font-bold",
-                ink.station,
-              )}
-            >
-              {index + 1}
-            </span>
-            <div
-              className={cn(
-                "grid grid-cols-[minmax(0,1fr)] gap-5 pt-1 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-8",
-                last ? "pb-0" : "pb-12",
-              )}
-            >
-              <div className="flex flex-col items-start gap-3">
-                <h3 className="font-display text-2xl leading-tight font-bold tracking-[-0.01em] uppercase">
-                  <span className="sr-only">Step {index + 1}: </span>
-                  {step.title}
-                </h3>
-                <p className="max-w-prose text-[1.05rem] leading-relaxed text-muted-foreground">{step.body}</p>
-                <Button asChild variant="outline" size="sm">
-                  <Link href={step.link.href}>
-                    {step.link.label}
-                    <ArrowRight />
-                  </Link>
-                </Button>
-              </div>
-              <GuideSketch name={step.sketch} />
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+    <div className="grid gap-6 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-8">
+      <nav aria-label={`Steps for ${GUIDE_AUDIENCE_LABELS[audience].toLowerCase()}`} className="min-w-0">
+        <ol className="flex justify-between md:flex-col md:justify-start md:gap-1 md:rounded-2xl md:border md:border-border md:bg-card md:p-2">
+          {steps.map((item, itemIndex) => {
+            const active = itemIndex === index;
+            return (
+              <li key={item.title}>
+                <Link
+                  href={guideHref(audience, itemIndex + 1)}
+                  scroll={false}
+                  aria-current={active ? "step" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-full p-0.5 transition-colors md:rounded-xl md:px-3 md:py-2.5",
+                    active
+                      ? "bg-enamel text-on-enamel"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "tabular grid size-8 shrink-0 place-items-center rounded-full border-[3px] font-display text-sm font-bold md:size-7",
+                      active ? ink.current : ink.station,
+                    )}
+                  >
+                    {itemIndex + 1}
+                  </span>
+                  <span className="transit-label sr-only text-sm md:not-sr-only">{item.title}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <section
+        aria-labelledby="guide-step-title"
+        className="flex min-w-0 flex-col gap-6 rounded-2xl border border-border bg-card p-5 sm:p-8"
+      >
+        <div className="flex flex-col items-start gap-3">
+          <span className={cn("transit-label text-sm", ink.text)}>
+            Step {step} of {steps.length}
+          </span>
+          <h2
+            id="guide-step-title"
+            className="font-display text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-bold tracking-[-0.01em] uppercase"
+          >
+            {current.title}
+          </h2>
+          <p className="max-w-prose text-[1.05rem] leading-relaxed text-muted-foreground">{current.body}</p>
+          <Button asChild variant="outline" size="sm">
+            <Link href={current.link.href}>
+              {current.link.label}
+              <ArrowRightIcon />
+            </Link>
+          </Button>
+        </div>
+
+        <GuideSketch name={current.sketch} />
+
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
+          {previous ? (
+            <Button asChild variant="outline">
+              <Link href={guideHref(audience, step - 1)} scroll={false}>
+                <ArrowLeftIcon />
+                Back
+              </Link>
+            </Button>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Button asChild>
+              <Link href={guideHref(audience, step + 1)} scroll={false}>
+                <span>
+                  Next<span className="hidden sm:inline">: {next.title}</span>
+                </span>
+                <ArrowRightIcon />
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      </section>
+    </div>
   );
 }

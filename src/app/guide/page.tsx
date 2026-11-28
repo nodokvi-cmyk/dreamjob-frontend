@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { GuideSteps, GuideSwitch } from "@/components/guide/GuideSteps";
-import { GUIDE_AUDIENCE_LABELS, guideHref, parseGuideAudience } from "@/lib/guide";
+import { GUIDE_AUDIENCE_LABELS, guideHref, parseGuideAudience, parseGuideStep } from "@/lib/guide";
 import { canonicalFor, openGraphFor } from "@/lib/site";
 
 const DESCRIPTIONS = {
@@ -21,7 +21,9 @@ export async function generateMetadata({ searchParams }: PageProps<"/guide">): P
 }
 
 export default async function GuidePage({ searchParams }: PageProps<"/guide">) {
-  const audience = parseGuideAudience(await searchParams);
+  const params = await searchParams;
+  const audience = parseGuideAudience(params);
+  const step = parseGuideStep(params, audience);
 
   return (
     <>
@@ -40,17 +42,11 @@ export default async function GuidePage({ searchParams }: PageProps<"/guide">) {
         </div>
       </div>
 
-      <section
-        aria-labelledby="guide-heading"
-        className="mx-auto w-full max-w-7xl px-4 pt-10 pb-20 sm:px-6 lg:px-8"
-      >
-        <div className="flex max-w-5xl flex-col gap-8">
-          <h2 id="guide-heading" className="transit-label text-sm text-muted-foreground">
-            For {GUIDE_AUDIENCE_LABELS[audience].toLowerCase()}
-          </h2>
-          <GuideSteps audience={audience} />
+      <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-16 sm:px-6 lg:px-8">
+        <div className="max-w-6xl">
+          <GuideSteps audience={audience} step={step} />
         </div>
-      </section>
+      </div>
     </>
   );
 }
