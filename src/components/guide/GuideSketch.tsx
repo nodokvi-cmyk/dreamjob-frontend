@@ -83,7 +83,7 @@ interface SampleVacancy {
 const VACANCIES: SampleVacancy[] = [
   {
     title: "Frontend developer",
-    company: "Sample Tech",
+    company: "Nekresi Labs",
     city: "Tbilisi",
     type: "Full-time · Hybrid",
     tone: "open",
@@ -95,7 +95,7 @@ const VACANCIES: SampleVacancy[] = [
   },
   {
     title: "Hotel receptionist",
-    company: "Sample Hotels",
+    company: "Bayview Batumi",
     city: "Batumi",
     type: "Full-time · On-site",
     tone: "soon",
@@ -107,7 +107,7 @@ const VACANCIES: SampleVacancy[] = [
   },
   {
     title: "Accountant",
-    company: "Sample Finance",
+    company: "Rioni Accounting",
     city: "Kutaisi",
     type: "Part-time · Remote",
     tone: "open",
@@ -153,7 +153,7 @@ function SignUp() {
   return (
     <Panel className="mx-auto w-full max-w-72">
       <span className="font-display text-lg leading-none font-bold uppercase">Check your email</span>
-      <span className="text-xs text-muted-foreground">We sent a 6-digit code to nino@example.com</span>
+      <span className="text-xs text-muted-foreground">We sent a 6-digit code to nino.kapanadze@example.com</span>
       <span className="flex gap-1.5">
         {["4", "8", "1", "5", "", ""].map((digit, index) => (
           <span
@@ -178,13 +178,13 @@ function Profile() {
       <span className="flex items-center gap-3">
         <DefaultPicture kind="user" className="size-12 rounded-lg" />
         <span className="flex flex-col">
-          <span className="font-display text-lg leading-tight font-bold">Nino Sample</span>
+          <span className="font-display text-lg leading-tight font-bold">Nino Kapanadze</span>
           <span className="text-xs text-muted-foreground">Tbilisi · +995 555 00 00 00</span>
         </span>
       </span>
       <span className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
         <FileTextIcon className="size-4 text-line-scarlet" />
-        <span className="flex-1 truncate">nino-sample-cv.pdf</span>
+        <span className="flex-1 truncate">nino-kapanadze-cv.pdf</span>
         <span className="transit-label text-[0.7rem] text-success-ink">Uploaded</span>
       </span>
       {[
@@ -263,9 +263,9 @@ function Apply() {
 
 function Status() {
   const rows = [
-    { title: "Frontend developer", company: "Sample Tech", status: "interview" as const },
-    { title: "Hotel receptionist", company: "Sample Hotels", status: "viewed" as const },
-    { title: "Accountant", company: "Sample Finance", status: "submitted" as const },
+    { title: "Frontend developer", company: "Nekresi Labs", status: "interview" as const },
+    { title: "Hotel receptionist", company: "Bayview Batumi", status: "viewed" as const },
+    { title: "Accountant", company: "Rioni Accounting", status: "submitted" as const },
   ];
   return (
     <div className="flex w-full flex-col gap-2">
@@ -336,7 +336,7 @@ function Invitation() {
         <DefaultPicture kind="company" className="size-10 rounded-lg" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-display text-[1.05rem] leading-tight font-semibold">Brand designer</span>
-          <span className="text-xs text-muted-foreground">Sample Studio invited you</span>
+          <span className="text-xs text-muted-foreground">Ateni Studio invited you</span>
         </span>
         <InvitationLabel state="invited" />
       </span>
@@ -390,7 +390,7 @@ function Approval() {
       <span className="flex items-center gap-3">
         <DefaultPicture kind="company" className="size-10 rounded-lg" />
         <span className="flex flex-col">
-          <span className="font-display text-lg leading-tight font-bold">Sample Tech</span>
+          <span className="font-display text-lg leading-tight font-bold">Nekresi Labs</span>
           <span className="text-xs text-line-amber">Awaiting admin approval</span>
         </span>
       </span>
@@ -446,9 +446,9 @@ function Vacancy() {
 
 function Applicants() {
   const rows = [
-    { name: "Giorgi Sample", age: 27, status: "submitted" as const, fresh: true },
-    { name: "Ana Sample", age: 31, status: "interview" as const, fresh: false },
-    { name: "Luka Sample", age: 24, status: "viewed" as const, fresh: false },
+    { name: "Giorgi Beridze", age: 27, status: "submitted" as const, fresh: true },
+    { name: "Ana Lomidze", age: 31, status: "interview" as const, fresh: false },
+    { name: "Luka Gelashvili", age: 24, status: "viewed" as const, fresh: false },
   ];
   return (
     <div className="flex w-full flex-col gap-2">
@@ -484,7 +484,7 @@ function Board() {
       <span className="flex items-center gap-2.5">
         <DefaultPicture kind="user" className="size-9 rounded-full" />
         <span className="flex flex-col">
-          <span className="font-semibold leading-tight">Mariam Sample</span>
+          <span className="font-semibold leading-tight">Mariam Tsiklauri</span>
           <span className="text-xs text-muted-foreground">Marketing · 3 to 5 years</span>
         </span>
         
