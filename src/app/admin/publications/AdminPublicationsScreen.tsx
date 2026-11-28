@@ -25,6 +25,7 @@ import {
 } from "@/lib/publications";
 import { cn } from "@/lib/utils";
 import { STATUS_LABELS } from "@/lib/vacancy";
+import { ResultCount } from "@/components/layout/ResultCount";
 import { countPendingPublications, listAdminPublications } from "@/services/publications.service";
 import type { PublicationSort } from "@/types";
 
@@ -129,13 +130,12 @@ export function AdminPublicationsScreen() {
               {total === null ? (
                 state.status === "loading" ? "Loading publications" : "Publication list unavailable"
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {numbers.format(total)}
-                  </span>{" "}
-                  {total === 1 ? "publication" : "publications"}
-                  {query.status !== "all" ? ` · ${STATUS_LABELS[query.status]}` : null}
-                </>
+                <ResultCount
+                  total={total}
+                  singular="publication"
+                  plural="publications"
+                  filter={query.status !== "all" ? STATUS_LABELS[query.status] : undefined}
+                />
               )}
             </p>
             <Notice message={notice} />

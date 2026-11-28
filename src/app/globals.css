@@ -157,11 +157,16 @@
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
     scrollbar-color: var(--input) transparent;
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "tnum" 0;
     caret-color: var(--line-scarlet);
+  }
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+    --removed-body-scroll-bar-size: 0px !important;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

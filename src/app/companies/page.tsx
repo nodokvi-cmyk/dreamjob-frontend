@@ -12,6 +12,7 @@ import {
   parseCompanyQuery,
 } from "@/lib/companyQuery";
 import { canonicalFor, openGraphFor } from "@/lib/site";
+import { ResultCount } from "@/components/layout/ResultCount";
 import { listPublicCompanies } from "@/services/publicCompanies.service";
 import type { Paginated, PublicCompanyCard } from "@/types";
 
@@ -55,12 +56,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
               {result === null ? (
                 "Company list unavailable"
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {new Intl.NumberFormat("en-GB").format(result.total)}
-                  </span>{" "}
-                  {result.total === 1 ? "company" : "companies"}
-                </>
+                <ResultCount total={result.total} singular="company" plural="companies" />
               )}
             </p>
             <CompanySortSelect query={query} />

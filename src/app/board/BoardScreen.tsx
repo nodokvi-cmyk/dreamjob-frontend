@@ -22,10 +22,9 @@ import { adminPublicationHref, publicationHref, routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { getInvitationQuota } from "@/services/invitations.service";
+import { ResultCount } from "@/components/layout/ResultCount";
 import { listBoard } from "@/services/publications.service";
 import type { BoardQuery, CurrentCompany, InvitationQuota } from "@/types";
-
-const numbers = new Intl.NumberFormat("en-GB");
 
 export function BoardScreen() {
   const { session } = useAuth();
@@ -129,10 +128,7 @@ function Board({ admin }: { admin: boolean }) {
               state.status === "loading" ? "Loading publications" : null
             ) : (
               <>
-                <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                  {numbers.format(total)}
-                </span>{" "}
-                {total === 1 ? "publication" : "publications"}
+                <ResultCount total={total} singular="publication" plural="publications" />
                 {query.q && !query.sort ? " · best match first" : null}
               </>
             )}
