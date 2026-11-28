@@ -66,6 +66,7 @@ export function primaryNav(session: Session | null): NavLink[] {
       companies,
       { href: routes.dashboard, label: "Dashboard", icon: LayoutDashboardIcon },
       { href: routes.board, label: "Job seekers", icon: UsersIcon },
+      { href: routes.sentInvitations, label: "Invitations", icon: MailIcon },
     ];
   }
   if (session.accountRole === "admin") {
