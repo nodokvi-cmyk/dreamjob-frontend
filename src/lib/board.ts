@@ -40,7 +40,7 @@ export function parseBoardQuery(params: RawSearchParams): BoardQuery {
   const category = text(params.category, CATEGORY_MAX);
   return {
     q: text(params.q, QUERY_MAX),
-    category: category ? (matchCategory(category) ?? category) : undefined,
+    category: category ? matchCategory(category) : undefined,
     location: text(params.location, LOCATION_MAX),
     workMode: pick(params.workMode, WORK_MODES),
     employmentType: pick(params.employmentType, EMPLOYMENT_TYPES),

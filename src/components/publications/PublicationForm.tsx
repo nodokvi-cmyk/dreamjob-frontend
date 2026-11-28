@@ -21,7 +21,7 @@ import {
 import { Salary } from "@/components/vacancies/Salary";
 import { useAuth } from "@/context/AuthContext";
 import { APPLICATION_FILE_LABEL, applicationPdfProblem, countWords } from "@/lib/applications";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, matchCategory } from "@/lib/categories";
 import { formError, isUserGone } from "@/lib/errors";
 import { formatBytes, PDF_ACCEPT } from "@/lib/files";
 import { openInNewTab } from "@/lib/openLink";
@@ -38,7 +38,7 @@ import { CONTACT_NOTE, PUBLICATION_LIMITS, REVIEW_NOTE, editNeedsReview } from "
 import { publicationHref, routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { CURRENCIES, EMPLOYMENT_TYPE_LABELS, EMPLOYMENT_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/vacancy";
-import { OTHER_CATEGORY, parseAmount } from "@/lib/vacancyForm";
+import { parseAmount } from "@/lib/vacancyForm";
 import {
   createPublication,
   getPublicationFile,
@@ -258,7 +258,7 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
               <Select
                 value={draft.category}
                 onValueChange={(value) => {
-                  set("category", value);
+                  set("category", matchCategory(value) ?? "");
                   blur("category")();
                 }}
               >
@@ -270,7 +270,7 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
                   aria-describedby={describedBy(`${id}-category`, null, shown("category"))}
                 >
                   <SelectValue placeholder="Choose a category">
-                    {draft.category === OTHER_CATEGORY ? "Other" : draft.category || "Choose a category"}
+                    {draft.category || "Choose a category"}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent position="popper">
@@ -279,22 +279,9 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
                       {category}
                     </SelectItem>
                   ))}
-                  <SelectItem value={OTHER_CATEGORY}>Other</SelectItem>
                 </SelectContent>
               </Select>
             </FieldFrame>
-            {draft.category === OTHER_CATEGORY ? (
-              <TextField
-                label="Category name"
-                value={draft.customCategory}
-                maxLength={PUBLICATION_LIMITS.category}
-                onChange={(event) => set("customCategory", event.target.value)}
-                onBlur={blur("customCategory")}
-                error={shown("customCategory")}
-                hint="Name it the way companies would search for it."
-                className="sm:max-w-sm"
-              />
-            ) : null}
             <ChoiceGroup
               legend="Work mode"
               options={WORK_MODES}

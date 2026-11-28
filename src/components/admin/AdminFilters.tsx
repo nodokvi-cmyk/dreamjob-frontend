@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, matchCategory } from "@/lib/categories";
 import {
   EMPLOYMENT_TYPE_LABELS,
   EMPLOYMENT_TYPES,
@@ -44,10 +44,6 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor: string; c
 export function AdminFilters({ query, companyLabel, navigate }: AdminFiltersProps) {
   const id = useId();
   const search = useDraft(query.q ?? "", (value) => navigate({ q: value || undefined }));
-  const categories =
-    query.category && !CATEGORIES.includes(query.category)
-      ? [query.category, ...CATEGORIES]
-      : CATEGORIES;
 
   return (
     <div className="flex flex-col gap-4">
@@ -81,14 +77,14 @@ export function AdminFilters({ query, companyLabel, navigate }: AdminFiltersProp
         <Field label="Category" htmlFor={`${id}-category`}>
           <Select
             value={query.category ?? ANY}
-            onValueChange={(value) => navigate({ category: value === ANY ? undefined : value })}
+            onValueChange={(value) => navigate({ category: matchCategory(value) })}
           >
             <SelectTrigger id={`${id}-category`} className="h-11 w-full">
               <SelectValue placeholder="Any category">{query.category ?? "Any category"}</SelectValue>
             </SelectTrigger>
             <SelectContent position="popper">
               <SelectItem value={ANY}>Any category</SelectItem>
-              {categories.map((category) => (
+              {CATEGORIES.map((category) => (
                 <SelectItem key={category} value={category}>
                   {category}
                 </SelectItem>

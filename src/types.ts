@@ -1,3 +1,5 @@
+import type { Category } from "@/lib/categories";
+
 export type AuthRole = "user" | "admin" | "company";
 
 export type UserRole = "user" | "admin";
@@ -120,6 +122,11 @@ export interface RatingResult {
   myRating: number | null;
   rating: number | null;
   ratingCount: number;
+}
+
+export interface CategoryCount {
+  category: string;
+  count: number;
 }
 
 export interface TopRatedCompany {
@@ -359,7 +366,7 @@ export interface VacancyQuery {
   companyId?: string;
   period?: VacancyPeriod;
   q?: string;
-  category?: string;
+  category?: Category;
   location?: string;
   workMode?: WorkMode;
   employmentType?: EmploymentType;
@@ -375,7 +382,7 @@ export interface AdminVacancyQuery {
   q?: string;
   status: AdminStatusFilter;
   companyId?: string;
-  category?: string;
+  category?: Category;
   workMode?: WorkMode;
   employmentType?: EmploymentType;
   sort?: VacancySort;
@@ -671,7 +678,7 @@ export type BoardSort = "-date" | "date" | "salary" | "-salary" | "experience" |
 
 export interface BoardQuery {
   q?: string;
-  category?: string;
+  category?: Category;
   location?: string;
   workMode?: WorkMode;
   employmentType?: EmploymentType;

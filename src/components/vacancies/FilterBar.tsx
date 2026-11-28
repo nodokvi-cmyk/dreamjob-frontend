@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/sheet";
 import { useDraft } from "@/components/vacancies/useDraft";
 import { useVacancySearch } from "@/components/vacancies/VacancySearch";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, matchCategory } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 import {
   CURRENCIES,
@@ -175,10 +175,6 @@ function Field({ label, htmlFor, children, className }: { label: string; htmlFor
 function FilterControls({ query, layout }: { query: VacancyQuery; layout: "row" | "stack" }) {
   const { apply } = useVacancySearch();
   const id = useId();
-  const categories =
-    query.category && !CATEGORIES.includes(query.category)
-      ? [...CATEGORIES, query.category]
-      : CATEGORIES;
   const salary = useDraft(query.salaryMin === undefined ? "" : String(query.salaryMin), (value) => {
     const amount = Number(value);
     apply({ salaryMin: value && amount >= 1 && amount <= SALARY_MAX ? amount : undefined });
@@ -197,14 +193,14 @@ function FilterControls({ query, layout }: { query: VacancyQuery; layout: "row" 
       <Field label="Category" htmlFor={`${id}-category`}>
         <Select
           value={query.category ?? ANY}
-          onValueChange={(value) => apply({ category: value === ANY ? undefined : value })}
+          onValueChange={(value) => apply({ category: matchCategory(value) })}
         >
           <SelectTrigger id={`${id}-category`} className={trigger}>
             <SelectValue>{query.category ?? "All categories"}</SelectValue>
           </SelectTrigger>
           <SelectContent position="popper">
             <SelectItem value={ANY}>All categories</SelectItem>
-            {categories.map((category) => (
+            {CATEGORIES.map((category) => (
               <SelectItem key={category} value={category}>
                 {category}
               </SelectItem>

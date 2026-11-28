@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { VacancyList } from "@/components/vacancies/VacancyList";
 import { ViewerMarksProvider } from "@/components/vacancies/ViewerMarks";
+import { matchCategory } from "@/lib/categories";
 import { vacanciesHref } from "@/lib/vacancyQuery";
 import { listVacancies } from "@/services/publicVacancies.service";
 import type { VacancyCard, VacancyQuery } from "@/types";
@@ -28,8 +29,9 @@ export async function SimilarVacancies({
   category: string;
   now: number;
 }) {
-  if (!category) return null;
-  const query: VacancyQuery = { category, sort: "-date" };
+  const known = matchCategory(category);
+  if (!known) return null;
+  const query: VacancyQuery = { category: known, sort: "-date" };
   const items = await loadSimilar(query, id);
   if (items.length === 0) return null;
 
@@ -41,11 +43,11 @@ export async function SimilarVacancies({
             id="similar-title"
             className="font-display text-3xl font-bold tracking-[-0.01em] uppercase sm:text-4xl"
           >
-            More in {category}
+            More in {known}
           </h2>
           <Button asChild variant="outline" size="lg">
-            <Link href={vacanciesHref({ category })}>
-              See all {category}
+            <Link href={vacanciesHref({ category: known })}>
+              See all {known}
               <ArrowRightIcon aria-hidden />
             </Link>
           </Button>

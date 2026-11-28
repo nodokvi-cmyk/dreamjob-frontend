@@ -1,4 +1,4 @@
-import { matchCategory } from "@/lib/categories";
+import { matchCategory, type Category } from "@/lib/categories";
 import { addDays, endOfTbilisiDay, formatDay, tbilisiDay } from "@/lib/vacancy";
 import { SALARY_MAX } from "@/lib/vacancyQuery";
 import type {
@@ -13,14 +13,11 @@ import type {
 export const LIMITS = {
   title: 128,
   description: 5000,
-  category: 64,
   location: 128,
   requirement: 200,
   requirements: 20,
   photos: 3,
 } as const;
-
-export const OTHER_CATEGORY = "__other";
 
 const FIRST_DAY = 1;
 export const MAX_DEADLINE_DAYS = 60;
@@ -29,8 +26,7 @@ const LAST_DAY = MAX_DEADLINE_DAYS - 1;
 export interface VacancyDraft {
   title: string;
   description: string;
-  category: string;
-  customCategory: string;
+  category: Category | "";
   employmentType: EmploymentType;
   workMode: WorkMode;
   location: string;
@@ -50,7 +46,6 @@ export function emptyDraft(): VacancyDraft {
     title: "",
     description: "",
     category: "",
-    customCategory: "",
     employmentType: "full-time",
     workMode: "onsite",
     location: "",
@@ -67,12 +62,10 @@ function amountText(value: number | undefined): string {
 }
 
 export function draftFrom(vacancy: Vacancy): VacancyDraft {
-  const known = matchCategory(vacancy.category);
   return {
     title: vacancy.title,
     description: vacancy.description,
-    category: known ?? (vacancy.category ? OTHER_CATEGORY : ""),
-    customCategory: known ? "" : vacancy.category,
+    category: matchCategory(vacancy.category) ?? "",
     employmentType: vacancy.employmentType,
     workMode: vacancy.workMode,
     location: vacancy.location,
@@ -108,10 +101,6 @@ function amountValue(text: string): number | undefined {
   return amount.kind === "valid" ? amount.value : undefined;
 }
 
-export function categoryOf(draft: VacancyDraft): string {
-  return draft.category === OTHER_CATEGORY ? draft.customCategory.trim() : draft.category;
-}
-
 export function cleanRequirements(items: readonly string[]): string[] {
   return items.map((item) => item.trim()).filter((item) => item !== "");
 }
@@ -139,13 +128,6 @@ export function validateDraft(
   }
 
   if (draft.category === "") errors.category = "Choose a category.";
-  else if (draft.category === OTHER_CATEGORY) {
-    const custom = draft.customCategory.trim();
-    if (custom === "") errors.customCategory = "Name the category.";
-    else if (custom.length > LIMITS.category) {
-      errors.customCategory = `Keep the category to ${LIMITS.category} characters.`;
-    }
-  }
 
   const location = draft.location.trim();
   if (draft.workMode !== "remote" && location === "") {
@@ -187,7 +169,7 @@ export function toCreateInput(draft: VacancyDraft): VacancyInput {
   const input: VacancyInput = {
     title: draft.title.trim(),
     description: draft.description.trim(),
-    category: categoryOf(draft),
+    category: draft.category,
     employmentType: draft.employmentType,
     workMode: draft.workMode,
     location: draft.location.trim(),
@@ -212,7 +194,7 @@ export function toUpdateInput(draft: VacancyDraft, original: Vacancy): VacancyUp
   const input: VacancyUpdateInput = {};
   const title = draft.title.trim();
   const description = draft.description.trim();
-  const category = categoryOf(draft);
+  const category = draft.category;
   const location = draft.location.trim();
   const requirements = cleanRequirements(draft.requirements);
 

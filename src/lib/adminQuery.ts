@@ -37,7 +37,7 @@ export function parseAdminQuery(params: RawSearchParams): AdminVacancyQuery {
     q: text(params.q, QUERY_MAX),
     status,
     companyId: OBJECT_ID.test(companyId) ? companyId : undefined,
-    category: category ? (matchCategory(category) ?? category) : undefined,
+    category: category ? matchCategory(category) : undefined,
     workMode: pick(params.workMode, WORK_MODES),
     employmentType: pick(params.employmentType, EMPLOYMENT_TYPES),
     sort: sort === DEFAULT_SORT ? undefined : sort,

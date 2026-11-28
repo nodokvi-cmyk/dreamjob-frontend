@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { useDraft } from "@/components/vacancies/useDraft";
 import { BOARD_SORTS, BOARD_SORT_LABELS, boardHref, hasBoardFilters } from "@/lib/board";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, matchCategory } from "@/lib/categories";
 import {
   CURRENCIES,
   EMPLOYMENT_TYPE_LABELS,
@@ -59,8 +59,6 @@ export function BoardFilters({ query, navigate }: BoardFiltersProps) {
   const maxPay = useDraft(query.salaryMax === undefined ? "" : String(query.salaryMax), (value) =>
     navigate({ salaryMax: wholeAmount(value) }),
   );
-  const categories =
-    query.category && !CATEGORIES.includes(query.category) ? [query.category, ...CATEGORIES] : CATEGORIES;
   const defaultSortLabel = query.q ? "Best match" : BOARD_SORT_LABELS["-date"];
   const sortOptions = query.q ? BOARD_SORTS : BOARD_SORTS.filter((sort) => sort !== "-date");
   const paying = query.salaryMin !== undefined || query.salaryMax !== undefined;
@@ -97,14 +95,14 @@ export function BoardFilters({ query, navigate }: BoardFiltersProps) {
         <Field label="Category" htmlFor={`${id}-category`}>
           <Select
             value={query.category ?? ANY}
-            onValueChange={(value) => navigate({ category: value === ANY ? undefined : value })}
+            onValueChange={(value) => navigate({ category: matchCategory(value) })}
           >
             <SelectTrigger id={`${id}-category`} className="h-11 w-full">
               <SelectValue placeholder="Any category">{query.category ?? "Any category"}</SelectValue>
             </SelectTrigger>
             <SelectContent position="popper">
               <SelectItem value={ANY}>Any category</SelectItem>
-              {categories.map((category) => (
+              {CATEGORIES.map((category) => (
                 <SelectItem key={category} value={category}>
                   {category}
                 </SelectItem>

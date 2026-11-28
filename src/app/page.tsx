@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { TopRatedCompanies } from "@/components/companies/TopRatedCompanies";
 import { LatestVacancies } from "@/components/vacancies/LatestVacancies";
+import { TopCategories, TopCategoriesSkeleton } from "@/components/vacancies/TopCategories";
 import { companySignUpHref } from "@/lib/account";
 import { routes } from "@/lib/routes";
 import { canonicalFor, openGraphFor } from "@/lib/site";
@@ -177,6 +178,10 @@ export default function HomePage() {
           </aside>
         </div>
       </section>
+
+      <Suspense fallback={<TopCategoriesSkeleton />}>
+        <TopCategories />
+      </Suspense>
 
       <Suspense fallback={null}>
         <LatestVacancies />

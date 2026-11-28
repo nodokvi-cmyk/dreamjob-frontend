@@ -1,7 +1,7 @@
 import { countWords } from "@/lib/applications";
-import { matchCategory } from "@/lib/categories";
+import { matchCategory, type Category } from "@/lib/categories";
 import { PUBLICATION_LIMITS } from "@/lib/publications";
-import { OTHER_CATEGORY, parseAmount } from "@/lib/vacancyForm";
+import { parseAmount } from "@/lib/vacancyForm";
 import type {
   Currency,
   EmploymentType,
@@ -14,8 +14,7 @@ import type {
 export interface PublicationDraft {
   title: string;
   about: string;
-  category: string;
-  customCategory: string;
+  category: Category | "";
   employmentTypes: EmploymentType[];
   workModes: WorkMode[];
   locations: string[];
@@ -35,7 +34,6 @@ export function emptyPublicationDraft(): PublicationDraft {
     title: "",
     about: "",
     category: "",
-    customCategory: "",
     employmentTypes: [],
     workModes: [],
     locations: [""],
@@ -52,12 +50,10 @@ function numberText(value: number | null): string {
 }
 
 export function publicationDraftFrom(publication: Publication): PublicationDraft {
-  const known = matchCategory(publication.category);
   return {
     title: publication.title,
     about: publication.about,
-    category: known ?? (publication.category ? OTHER_CATEGORY : ""),
-    customCategory: known ? "" : publication.category,
+    category: matchCategory(publication.category) ?? "",
     employmentTypes: [...publication.employmentTypes],
     workModes: [...publication.workModes],
     locations: publication.locations.length > 0 ? [...publication.locations] : [""],
@@ -97,10 +93,6 @@ function experienceValue(text: string): number | undefined {
   return value <= PUBLICATION_LIMITS.experienceMax ? value : undefined;
 }
 
-export function publicationCategory(draft: PublicationDraft): string {
-  return draft.category === OTHER_CATEGORY ? draft.customCategory.trim() : draft.category;
-}
-
 const AMOUNT_HINT = "Enter a number from 1 to 1,000,000,000, with up to 2 decimals.";
 
 function listError(
@@ -129,11 +121,6 @@ export function validatePublicationDraft(draft: PublicationDraft): PublicationEr
   else if (countWords(about) > limits.aboutWords) errors.about = `Keep it to ${limits.aboutWords} words.`;
 
   if (draft.category === "") errors.category = "Choose a category.";
-  else if (draft.category === OTHER_CATEGORY) {
-    const custom = draft.customCategory.trim();
-    if (custom === "") errors.customCategory = "Name the category.";
-    else if (custom.length > limits.category) errors.customCategory = `Keep it to ${limits.category} characters.`;
-  }
 
   const locations = listError(draft.locations, "locations", limits.locations, limits.location);
   if (locations) errors.locations = locations;
@@ -158,7 +145,7 @@ export function toPublicationInput(draft: PublicationDraft): PublicationInput {
   const input: PublicationInput = {
     title: draft.title.trim(),
     about: draft.about.trim(),
-    category: publicationCategory(draft),
+    category: draft.category,
     employmentTypes: [...draft.employmentTypes],
     workModes: [...draft.workModes],
     locations: cleanList(draft.locations),

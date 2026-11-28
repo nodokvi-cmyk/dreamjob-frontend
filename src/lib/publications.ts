@@ -28,7 +28,6 @@ export const PUBLICATION_LIMITS = {
   title: 128,
   about: 3000,
   aboutWords: 500,
-  category: 64,
   location: 128,
   locations: 10,
   skill: 50,

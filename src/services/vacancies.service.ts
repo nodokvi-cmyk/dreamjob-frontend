@@ -33,6 +33,7 @@ import type {
   AdminVacancy,
   AdminVacancyCard,
   BillingResult,
+  CategoryCount,
   CompanyDisplay,
   MyApplicationMark,
   OwnVacancy,
@@ -195,6 +196,16 @@ export const parseVacancyPage = pageParser("vacancies", parseVacancyCard);
 export function parseLatestVacancies(data: unknown): VacancyCard[] {
   const source = object(data, "vacancies");
   return array(source.items, "items", parseVacancyCard);
+}
+
+function parseCategoryCount(entry: unknown): CategoryCount {
+  const source = object(entry, "category");
+  return { category: string(source, "category"), count: number(source, "count") };
+}
+
+export function parseTopCategories(data: unknown): CategoryCount[] {
+  const source = object(data, "categories");
+  return array(source.items, "items", parseCategoryCount);
 }
 
 export const parseOwnVacancyPage = pageParser("vacancies", parseOwnVacancyCard);

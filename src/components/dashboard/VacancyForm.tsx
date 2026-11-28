@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, matchCategory } from "@/lib/categories";
 import { formError } from "@/lib/errors";
 import { ownVacancyHref, routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,6 @@ import {
 import {
   LIMITS,
   NO_EARLIER_DATE,
-  OTHER_CATEGORY,
   changesContent,
   deadlineBounds,
   draftFrom,
@@ -267,9 +266,8 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
                 <Select
                   value={draft.category}
                   onValueChange={(value) => {
-                    set("category", value);
+                    set("category", matchCategory(value) ?? "");
                     blur("category")();
-                    if (value === OTHER_CATEGORY) focusSoon(() => document.getElementById(`${id}-custom`));
                   }}
                 >
                   <SelectTrigger
@@ -280,7 +278,7 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
                     aria-describedby={describedBy(`${id}-category`, null, shown("category"))}
                   >
                     <SelectValue placeholder="Choose a category">
-                      {draft.category === OTHER_CATEGORY ? "Other" : draft.category || "Choose a category"}
+                      {draft.category || "Choose a category"}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent position="popper">
@@ -289,7 +287,6 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
                         {category}
                       </SelectItem>
                     ))}
-                    <SelectItem value={OTHER_CATEGORY}>Other</SelectItem>
                   </SelectContent>
                 </Select>
               </FieldFrame>
@@ -314,18 +311,6 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
                 </Select>
               </FieldFrame>
             </div>
-            {draft.category === OTHER_CATEGORY ? (
-              <TextFieldWithId
-                id={`${id}-custom`}
-                label="Category name"
-                value={draft.customCategory}
-                maxLength={LIMITS.category}
-                onChange={(value) => set("customCategory", value)}
-                onBlur={blur("customCategory")}
-                error={shown("customCategory")}
-                hint="Name it the way seekers would search for it."
-              />
-            ) : null}
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-sm leading-none font-semibold">Work mode</legend>
               <div className="grid grid-cols-3 gap-2">
@@ -623,41 +608,6 @@ function AmountField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, null, error)}
         className="tabular"
-      />
-    </FieldFrame>
-  );
-}
-
-function TextFieldWithId({
-  id,
-  label,
-  value,
-  maxLength,
-  hint,
-  error,
-  onChange,
-  onBlur,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  maxLength: number;
-  hint: string;
-  error?: string;
-  onChange: (value: string) => void;
-  onBlur: () => void;
-}) {
-  return (
-    <FieldFrame id={id} label={label} hint={hint} error={error} className="sm:max-w-[calc(50%-0.75rem)]">
-      <Input
-        id={id}
-        autoComplete="off"
-        maxLength={maxLength}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onBlur={onBlur}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, hint, error)}
       />
     </FieldFrame>
   );

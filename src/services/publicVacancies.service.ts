@@ -1,8 +1,14 @@
 import { cacheLife } from "next/cache";
 import { apiSearch } from "@/lib/vacancyQuery";
 import { ApiError, api } from "@/services/api";
-import { OBJECT_ID, parseLatestVacancies, parseVacancyDetail, parseVacancyPage } from "@/services/vacancies.service";
-import type { Paginated, VacancyCard, VacancyDetail, VacancyQuery } from "@/types";
+import {
+  OBJECT_ID,
+  parseLatestVacancies,
+  parseTopCategories,
+  parseVacancyDetail,
+  parseVacancyPage,
+} from "@/services/vacancies.service";
+import type { CategoryCount, Paginated, VacancyCard, VacancyDetail, VacancyQuery } from "@/types";
 
 async function fetchVacancyPage(search: string): Promise<Paginated<VacancyCard>> {
   "use cache";
@@ -23,6 +29,10 @@ async function fetchVacancy(id: string): Promise<VacancyDetail | null> {
 
 export function listLatestVacancies(): Promise<VacancyCard[]> {
   return api("/vacancies/latest", parseLatestVacancies, { token: null, next: { revalidate: 60 } });
+}
+
+export function listTopCategories(): Promise<CategoryCount[]> {
+  return api("/vacancies/categories/top", parseTopCategories, { token: null, next: { revalidate: 60 } });
 }
 
 export function listVacancies(query: VacancyQuery, take: number): Promise<Paginated<VacancyCard>> {
