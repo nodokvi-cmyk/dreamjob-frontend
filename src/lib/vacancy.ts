@@ -96,18 +96,23 @@ export function formatMoney(amount: number, currency: Currency): string {
   return `${amountFormat.format(amount)} ${currency}`;
 }
 
-export function formatSalary({ salaryMin, salaryMax, currency }: SalaryRange): string | null {
+export function formatSalaryAmount({ salaryMin, salaryMax }: Omit<SalaryRange, "currency">): string | null {
   const hasMin = salaryMin !== undefined && salaryMin !== null;
   const hasMax = salaryMax !== undefined && salaryMax !== null;
   if (hasMin && hasMax) {
     const low = Math.min(salaryMin, salaryMax);
     const high = Math.max(salaryMin, salaryMax);
-    if (low === high) return formatMoney(low, currency);
-    return `${amountFormat.format(low)} - ${amountFormat.format(high)} ${currency}`;
+    if (low === high) return amountFormat.format(low);
+    return `${amountFormat.format(low)} - ${amountFormat.format(high)}`;
   }
-  if (hasMin) return `From ${formatMoney(salaryMin, currency)}`;
-  if (hasMax) return `Up to ${formatMoney(salaryMax, currency)}`;
+  if (hasMin) return `From ${amountFormat.format(salaryMin)}`;
+  if (hasMax) return `Up to ${amountFormat.format(salaryMax)}`;
   return null;
+}
+
+export function formatSalary(range: SalaryRange): string | null {
+  const amount = formatSalaryAmount(range);
+  return amount === null ? null : `${amount} ${range.currency}`;
 }
 
 const dateFormat = new Intl.DateTimeFormat(LOCALE, {
