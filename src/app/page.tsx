@@ -219,8 +219,8 @@ export default function HomePage() {
       </section>
 
       <section className="border-t border-border bg-card">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-          <div className="flex max-w-2xl flex-col gap-3">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-4 py-14 sm:px-6 lg:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-10">
+          <div className="flex max-w-2xl flex-col gap-3 xl:flex-1">
             <h2 className="font-display text-3xl font-bold tracking-[-0.01em] uppercase sm:text-4xl">
               Hiring in Georgia?
             </h2>
@@ -228,16 +228,23 @@ export default function HomePage() {
               Create a company account, get approved once, and follow every vacancy from pending
               review to published.
             </p>
+            <p className="text-[0.95rem] text-muted-foreground">
+              Looking for a job?{" "}
+              <Link
+                href={routes.vacancies}
+                className="inline-flex items-center gap-1 font-semibold text-cobalt-ink underline-offset-4 hover:underline"
+              >
+                Browse vacancies
+                <ArrowRightIcon aria-hidden className="size-4" />
+              </Link>
+            </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3 xl:shrink-0">
             <Button asChild size="lg">
               <Link href={companySignUpHref}>
                 Create a company account
                 <ArrowRightIcon aria-hidden />
               </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href={routes.vacancies}>Browse vacancies</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link href={guideHref("companies")}>How it works for companies</Link>
