@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { QUERY_MAX } from "@/lib/vacancyQuery";
 import { listMyApplications } from "@/services/applications.service";
 import type { MyApplicationSort, MyApplicationsQuery } from "@/types";
+import { ResultCount } from "@/components/layout/ResultCount";
 
 const SORT_LABELS: Record<MyApplicationSort, string> = { "-date": "Newest first", date: "Oldest first" };
 
@@ -116,13 +117,12 @@ export function MyApplicationsScreen() {
               {total === null ? (
                 state.status === "loading" ? "Loading your applications" : "Application list unavailable"
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {new Intl.NumberFormat("en-GB").format(total)}
-                  </span>{" "}
-                  {total === 1 ? "application" : "applications"}
-                  {query.status ? ` · ${APPLICATION_STATUS_LABELS[query.status]}` : null}
-                </>
+                <ResultCount
+                  total={total}
+                  singular="application"
+                  plural="applications"
+                  filter={query.status ? APPLICATION_STATUS_LABELS[query.status] : undefined}
+                />
               )}
             </p>
             <Notice message={notice} />

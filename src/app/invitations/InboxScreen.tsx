@@ -25,8 +25,7 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { listMyInvitations } from "@/services/invitations.service";
 import type { AcceptResult } from "@/types";
-
-const numbers = new Intl.NumberFormat("en-GB");
+import { ResultCount } from "@/components/layout/ResultCount";
 
 export function InboxScreen() {
   const searchParams = useSearchParams();
@@ -94,12 +93,7 @@ export function InboxScreen() {
               {total === null ? (
                 state.status === "loading" ? "Loading your invitations" : null
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {numbers.format(total)}
-                  </span>{" "}
-                  {total === 1 ? "invitation" : "invitations"}
-                </>
+                <ResultCount total={total} singular="invitation" plural="invitations" />
               )}
             </p>
             <Notice message={notice} />

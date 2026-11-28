@@ -15,6 +15,7 @@ import { formError } from "@/lib/errors";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { listBookmarks } from "@/services/bookmarks.service";
+import { ResultCount } from "@/components/layout/ResultCount";
 
 export function BookmarksScreen() {
   const searchParams = useSearchParams();
@@ -47,12 +48,7 @@ export function BookmarksScreen() {
               {total === null ? (
                 state.status === "loading" ? "Loading your bookmarks" : "Bookmarks unavailable"
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {new Intl.NumberFormat("en-GB").format(total)}
-                  </span>{" "}
-                  saved {total === 1 ? "vacancy" : "vacancies"}
-                </>
+                <ResultCount total={total} singular="saved vacancy" plural="saved vacancies" />
               )}
             </p>
             <Notice message={notice} />

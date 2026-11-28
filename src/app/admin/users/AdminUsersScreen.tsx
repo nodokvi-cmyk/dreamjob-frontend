@@ -15,8 +15,7 @@ import { USER_PAGE_SIZE, parseCompanyPage, usersHref } from "@/lib/adminQuery";
 import { formError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { listUsers } from "@/services/admin.service";
-
-const numbers = new Intl.NumberFormat("en-GB");
+import { ResultCount } from "@/components/layout/ResultCount";
 
 export function AdminUsersScreen() {
   const searchParams = useSearchParams();
@@ -53,12 +52,7 @@ export function AdminUsersScreen() {
               {total === null ? (
                 state.status === "loading" ? "Loading users" : "User list unavailable"
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {numbers.format(total)}
-                  </span>{" "}
-                  {total === 1 ? "user" : "users"}
-                </>
+                <ResultCount total={total} singular="user" plural="users" />
               )}
             </p>
             <Notice message={notice} />

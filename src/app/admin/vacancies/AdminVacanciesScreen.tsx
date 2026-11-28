@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { ADMIN_VACANCY_STATUSES, STATUS_LABELS } from "@/lib/vacancy";
 import { countPendingVacancies, listAdminVacancies } from "@/services/admin.service";
 import type { AdminVacancyQuery } from "@/types";
+import { ResultCount } from "@/components/layout/ResultCount";
 
 const numbers = new Intl.NumberFormat("en-GB");
 
@@ -120,13 +121,12 @@ export function AdminVacanciesScreen() {
               {total === null ? (
                 state.status === "loading" ? "Loading vacancies" : "Vacancy list unavailable"
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {numbers.format(total)}
-                  </span>{" "}
-                  {total === 1 ? "vacancy" : "vacancies"}
-                  {query.status !== "all" ? ` · ${STATUS_LABELS[query.status]}` : null}
-                </>
+                <ResultCount
+                  total={total}
+                  singular="vacancy"
+                  plural="vacancies"
+                  filter={query.status !== "all" ? STATUS_LABELS[query.status] : undefined}
+                />
               )}
             </p>
             <Notice message={notice} />

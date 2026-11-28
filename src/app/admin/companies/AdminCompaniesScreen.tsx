@@ -14,8 +14,7 @@ import { COMPANY_PAGE_SIZE, companiesHref, parseCompanyPage } from "@/lib/adminQ
 import { formError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { listCompanies } from "@/services/admin.service";
-
-const numbers = new Intl.NumberFormat("en-GB");
+import { ResultCount } from "@/components/layout/ResultCount";
 
 export function AdminCompaniesScreen() {
   const searchParams = useSearchParams();
@@ -67,12 +66,7 @@ export function AdminCompaniesScreen() {
               {total === null ? (
                 state.status === "loading" ? "Loading companies" : "Company list unavailable"
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {numbers.format(total)}
-                  </span>{" "}
-                  {total === 1 ? "company" : "companies"}
-                </>
+                <ResultCount total={total} singular="company" plural="companies" />
               )}
             </p>
             <Notice message={notice} />

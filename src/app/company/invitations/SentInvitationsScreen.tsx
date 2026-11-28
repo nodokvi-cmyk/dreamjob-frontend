@@ -28,8 +28,7 @@ import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime } from "@/lib/vacancy";
 import { getInvitationQuota, listSentInvitations } from "@/services/invitations.service";
 import type { SentInvitation } from "@/types";
-
-const numbers = new Intl.NumberFormat("en-GB");
+import { ResultCount } from "@/components/layout/ResultCount";
 
 export function SentInvitationsScreen() {
   const searchParams = useSearchParams();
@@ -97,12 +96,7 @@ export function SentInvitationsScreen() {
               {total === null ? (
                 state.status === "loading" ? "Loading invitations" : null
               ) : (
-                <>
-                  <span className="font-display text-[1.6rem] leading-none font-bold text-foreground tabular">
-                    {numbers.format(total)}
-                  </span>{" "}
-                  {total === 1 ? "invitation" : "invitations"}
-                </>
+                <ResultCount total={total} singular="invitation" plural="invitations" />
               )}
             </p>
             <Notice message={notice} />
