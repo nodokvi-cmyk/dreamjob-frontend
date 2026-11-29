@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { ResultsError } from "@/components/vacancies/ListStates";
 import { ApplyPanel } from "@/components/vacancies/apply/ApplyPanel";
 import { DetailActions } from "@/components/vacancies/DetailActions";
@@ -119,7 +120,9 @@ export default async function VacancyPage({ params }: PageProps<"/vacancies/[id]
           apply={<ApplyPanel vacancy={target} now={now} />}
         />
       </ViewerMarksProvider>
-      <SimilarVacancies id={vacancy.id} category={vacancy.category} now={now} />
+      <Suspense fallback={null}>
+        <SimilarVacancies id={vacancy.id} category={vacancy.category} now={now} />
+      </Suspense>
     </>
   );
 }
