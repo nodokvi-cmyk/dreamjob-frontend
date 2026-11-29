@@ -69,7 +69,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-enamel-seam">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-on-enamel-muted sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-5 pb-24 text-sm text-on-enamel-muted sm:px-6 lg:px-8">
           <p>GetDreamJob · Jobs in Georgia</p>
           <p>Salaries in GEL, USD and EUR</p>
         </div>

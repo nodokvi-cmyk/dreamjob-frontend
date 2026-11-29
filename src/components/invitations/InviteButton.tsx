@@ -150,7 +150,9 @@ function InviteFields({
       {state.status === "loading" ? (
         <Skeleton className="h-11 w-full" />
       ) : state.status === "failed" ? (
-        <p className="text-sm font-medium text-destructive">{formError(state.error).message}</p>
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {formError(state.error).message}
+        </p>
       ) : state.data.length === 0 ? (
         <p className="text-sm">
           You have no live vacancy to invite to.{" "}

@@ -129,10 +129,14 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                 disabled={pending}
                 onChange={(event) => setDay(event.target.value)}
                 aria-invalid={fieldError ? true : undefined}
-                aria-describedby={`${id}-note`}
+                aria-describedby={fieldError ? `${id}-error ${id}-note` : `${id}-note`}
                 className="tabular sm:max-w-xs"
               />
-              {fieldError ? <p className="text-sm font-medium text-destructive">{fieldError}</p> : null}
+              {fieldError ? (
+                <p id={`${id}-error`} role="alert" className="text-sm font-medium text-destructive">
+                  {fieldError}
+                </p>
+              ) : null}
               <p id={`${id}-note`} className="text-sm text-muted-foreground">
                 {pastWindow
                   ? "This date is past the free window, so it may cost 1 credit or a payment. The answer decides; you see a Stripe page only if a payment is needed."

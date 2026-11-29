@@ -1,7 +1,7 @@
 "use client";
 
 import { PlusIcon, XIcon } from "lucide-react";
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,7 @@ export function ListField({
   placeholder,
 }: ListFieldProps) {
   const listRef = useRef<HTMLOListElement>(null);
+  const errorId = useId();
   const filled = items.filter((item) => item.trim() !== "").length;
   const full = items.length >= max;
   const nearLimit = Math.max(1, maxLength - 40);
@@ -83,6 +84,7 @@ export function ListField({
                 onKeyDown={(event) => handleKey(event, index)}
                 aria-label={`${itemLabel} ${index + 1}`}
                 aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errorId : undefined}
                 placeholder={index === 0 ? placeholder : undefined}
               />
               <Button
@@ -110,7 +112,11 @@ export function ListField({
           </li>
         ))}
       </ol>
-      {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
+      {error ? (
+        <p id={errorId} className="text-sm font-medium text-destructive">
+          {error}
+        </p>
+      ) : null}
       <Button type="button" variant="outline" size="sm" onClick={add} disabled={full} className="w-fit">
         <PlusIcon aria-hidden />
         {full ? `Limit of ${max} reached` : addLabel}

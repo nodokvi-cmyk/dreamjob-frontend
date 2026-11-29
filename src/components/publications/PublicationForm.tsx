@@ -617,7 +617,15 @@ function PdfSlot({ kind, slot, existing, publicationId, onPick, onDiscard, onTog
             </Button>
           ) : (
             <>
-              <input id={inputId} type="file" accept={PDF_ACCEPT} onChange={onPick} className="peer sr-only" />
+              <input
+                id={inputId}
+                type="file"
+                accept={PDF_ACCEPT}
+                onChange={onPick}
+                aria-invalid={slot.pickError ? true : undefined}
+                aria-describedby={slot.pickError ? `${inputId}-error` : undefined}
+                className="peer sr-only"
+              />
               <Button asChild variant="outline" size="sm" className="peer-focus-visible:ring-3 peer-focus-visible:ring-ring/40">
                 <label htmlFor={inputId} className="cursor-pointer">
                   {existing ? "Replace" : "Choose PDF"}
@@ -633,8 +641,16 @@ function PdfSlot({ kind, slot, existing, publicationId, onPick, onDiscard, onTog
           ) : null}
         </div>
       </div>
-      {slot.pickError ? <p className="text-sm font-medium text-destructive">{slot.pickError}</p> : null}
-      {openError ? <p className="text-sm font-medium text-destructive">{openError}</p> : null}
+      {slot.pickError ? (
+        <p id={`${inputId}-error`} role="alert" className="text-sm font-medium text-destructive">
+          {slot.pickError}
+        </p>
+      ) : null}
+      {openError ? (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {openError}
+        </p>
+      ) : null}
     </div>
   );
 }
