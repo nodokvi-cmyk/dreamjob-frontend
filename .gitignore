@@ -47,9 +47,6 @@ next-env.d.ts
 CLAUDE.md
 .claude/
 
-# impeccable local state
-.impeccable/questions/
-.impeccable/config.local.json
-.impeccable/mocks/
-.impeccable/review/
+# impeccable
+.impeccable/
 AGENTS.md
