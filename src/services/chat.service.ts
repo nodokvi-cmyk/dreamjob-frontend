@@ -1,6 +1,7 @@
 import {
   DecodeError,
   array,
+  booleanOr,
   isoDate,
   object,
   oneOf,
@@ -41,6 +42,7 @@ export function parseChatCard(data: unknown): ChatCard {
       company: string(source, "company"),
       companyName: stringOr(source, "companyName", ""),
       logoUrl: stringOr(source, "logoUrl", ""),
+      companyApproved: booleanOr(source, "companyApproved", false),
     };
   }
   if (source.type === "publication") {

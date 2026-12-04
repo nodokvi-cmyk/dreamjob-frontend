@@ -6,7 +6,7 @@ import { SaveRow } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
 import { useAuth } from "@/context/AuthContext";
 import { problem } from "@/lib/errors";
-import { PHONE_HINT, PHONE_PATTERN, todayLocal } from "@/lib/form";
+import { BIRTH_DATE_TOO_OLD, oldestBirthDate, PHONE_HINT, PHONE_PATTERN, todayLocal } from "@/lib/form";
 import { updateUser } from "@/services/users.service";
 import type { CurrentUser, UserUpdateInput } from "@/types";
 
@@ -22,6 +22,7 @@ export function UserDetailsForm({ accountId, account }: { accountId: string; acc
   const [birthDate, setBirthDate] = useState(dateOnly(account.birthDate));
   const [phone, setPhone] = useState(account.phone);
   const today = todayLocal();
+  const oldest = oldestBirthDate();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,6 +35,7 @@ export function UserDetailsForm({ accountId, account }: { accountId: string; acc
     if (last === "" && account.lastName !== "") return fail(problem("Enter your last name."));
     if (birthDate === "" && account.birthDate) return fail(problem("Pick your birth date. It can't be removed."));
     if (birthDate > today) return fail(problem("Your birth date can't be in the future."));
+    if (birthDate !== "" && birthDate < oldest) return fail(problem(BIRTH_DATE_TOO_OLD));
 
     if (first !== account.firstName) input.firstName = first;
     if (last !== account.lastName) input.lastName = last;
@@ -82,6 +84,7 @@ export function UserDetailsForm({ accountId, account }: { accountId: string; acc
           type="date"
           name="bday"
           autoComplete="bday"
+          min={oldest}
           max={today}
           required={Boolean(account.birthDate)}
           value={birthDate}

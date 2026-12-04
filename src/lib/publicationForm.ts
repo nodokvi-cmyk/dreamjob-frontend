@@ -132,7 +132,7 @@ export function validatePublicationDraft(draft: PublicationDraft): PublicationEr
   if (min.kind === "invalid") errors.salaryMin = AMOUNT_HINT;
   if (max.kind === "invalid") errors.salaryMax = AMOUNT_HINT;
   if (min.kind === "valid" && max.kind === "valid" && min.value >= max.value) {
-    errors.salaryMax = "Make the maximum higher than the minimum. For one amount, fill only the minimum.";
+    errors.salaryMax = "The maximum must be higher than the minimum. For one amount, fill only the minimum.";
   }
 
   if (draft.experienceYears.trim() !== "" && experienceValue(draft.experienceYears) === undefined) {

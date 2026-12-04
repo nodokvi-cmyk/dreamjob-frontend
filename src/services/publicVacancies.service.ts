@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { apiSearch } from "@/lib/vacancyQuery";
+import { frontendSecretHeaders } from "@/lib/frontendSecret";
 import { ApiError, api } from "@/services/api";
 import {
   OBJECT_ID,
@@ -13,14 +14,14 @@ import type { CategoryCount, Paginated, VacancyCard, VacancyDetail, VacancyQuery
 async function fetchVacancyPage(search: string): Promise<Paginated<VacancyCard>> {
   "use cache";
   cacheLife("minutes");
-  return api(`/vacancies?${search}`, parseVacancyPage, { token: null });
+  return api(`/vacancies?${search}`, parseVacancyPage, { token: null, headers: frontendSecretHeaders() });
 }
 
 async function fetchVacancy(id: string): Promise<VacancyDetail | null> {
   "use cache";
   cacheLife("minutes");
   try {
-    return await api(`/vacancies/${id}`, parseVacancyDetail, { token: null });
+    return await api(`/vacancies/${id}`, parseVacancyDetail, { token: null, headers: frontendSecretHeaders() });
   } catch (error: unknown) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
     throw error;

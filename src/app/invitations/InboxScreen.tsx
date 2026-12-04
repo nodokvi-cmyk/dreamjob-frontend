@@ -12,8 +12,7 @@ import { useAction } from "@/components/profile/useAction";
 import { Button } from "@/components/ui/button";
 import { ListMessage, PastLastPage, ResultsError } from "@/components/vacancies/ListStates";
 import { Pagination } from "@/components/vacancies/Pagination";
-import { useAuth } from "@/context/AuthContext";
-import { formError, isUserGone } from "@/lib/errors";
+import { formError } from "@/lib/errors";
 import {
   INBOX_INVITATION_STATUSES,
   INVITATIONS_PAGE_SIZE,
@@ -29,7 +28,6 @@ import { ResultCount } from "@/components/layout/ResultCount";
 
 export function InboxScreen() {
   const searchParams = useSearchParams();
-  const { signOut } = useAuth();
   const query = useMemo(() => parseInboxQuery(Object.fromEntries(searchParams)), [searchParams]);
   const { state, reload } = useLoad(inboxHref(query), (signal) =>
     listMyInvitations(query, INVITATIONS_PAGE_SIZE, signal),
@@ -40,12 +38,6 @@ export function InboxScreen() {
   const base = { ...query, focus: undefined };
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.total : null;
-  const gone = state.status === "failed" && isUserGone(state.error);
-
-  useEffect(() => {
-    if (gone) signOut();
-  }, [gone, signOut]);
-
   useEffect(() => {
     if (state.status !== "ready" || !query.focus || scrolled.current === query.focus) return;
     scrolled.current = query.focus;
@@ -128,7 +120,6 @@ export function InboxScreen() {
                           setFailure(message);
                           reload();
                         }}
-                        onUserGone={signOut}
                       />
                     </li>
                   ))}

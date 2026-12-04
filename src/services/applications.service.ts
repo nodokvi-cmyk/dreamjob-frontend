@@ -25,6 +25,7 @@ import type {
   ApplicantItem,
   ApplicantsQuery,
   Application,
+  ApplicationStatus,
   ApplicationStatusChange,
   ApplyInput,
   CompanyApplicationStatus,
@@ -156,8 +157,8 @@ export function applyToVacancy(vacancyId: string, input: ApplyInput): Promise<Ap
   });
 }
 
-export function withdrawApplication(id: string): Promise<Application> {
-  return api(applicationPath(id, "withdraw"), parseApplication, { method: "PATCH" });
+export function withdrawApplication(id: string, status: ApplicationStatus): Promise<Application> {
+  return api(applicationPath(id, "withdraw"), parseApplication, { method: "PATCH", body: { status } });
 }
 
 export function listMyApplications(
@@ -195,8 +196,9 @@ export function listApplicants(
 export function changeApplicationStatus(
   id: string,
   status: CompanyApplicationStatus,
+  appliedAt: string,
 ): Promise<ApplicationStatusChange> {
-  return api(applicationPath(id, "status"), parseStatusChange, { method: "PATCH", body: { status } });
+  return api(applicationPath(id, "status"), parseStatusChange, { method: "PATCH", body: { status, appliedAt } });
 }
 
 export function getApplicationCv(id: string): Promise<CvLink> {

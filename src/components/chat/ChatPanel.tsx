@@ -1,11 +1,21 @@
 "use client";
 
 import { RotateCcwIcon, SendIcon, XIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { ChatCards } from "@/components/chat/ChatCards";
 import { Button } from "@/components/ui/button";
 import {
+  CHAT_COUNTER_FROM,
   CHAT_MESSAGE_MAX,
+  CHAT_PASTE_CUT,
   CHAT_TIMED_OUT,
   CHAT_TIMEOUT_MS,
   CHAT_TOO_FAST,
@@ -16,7 +26,8 @@ import {
   type ChatEntry,
 } from "@/lib/chat";
 import { formError } from "@/lib/errors";
-import { ApiError } from "@/services/api";
+import { cn } from "@/lib/utils";
+import { ApiError, DAILY_LIMIT_MESSAGE } from "@/services/api";
 import { sendChat } from "@/services/chat.service";
 import type { AuthRole } from "@/types";
 
@@ -28,7 +39,9 @@ interface ChatPanelProps {
 
 function errorText(error: unknown, timedOut: boolean): string {
   if (timedOut) return CHAT_TIMED_OUT;
-  if (error instanceof ApiError && error.status === 429) return CHAT_TOO_FAST;
+  if (error instanceof ApiError && error.status === 429) {
+    return error.message === DAILY_LIMIT_MESSAGE ? error.message : CHAT_TOO_FAST;
+  }
   if (error instanceof ApiError && error.status === 503) return error.message;
   return formError(error).message;
 }
@@ -38,11 +51,13 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
   const inputId = useId();
   const [entries, setEntries] = useState<ChatEntry[]>(() => chatStore.read(owner));
   const [draft, setDraft] = useState("");
+  const [cut, setCut] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const showCount = draft.length > CHAT_COUNTER_FROM;
 
   useEffect(() => {
     chatStore.write(owner, entries);
@@ -64,6 +79,7 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
     const next = [...previous, { id: newEntryId(), role: "user" as const, content: text, cards: [] }];
     setEntries(next);
     setDraft("");
+    setCut(false);
     setError(null);
     setPending(true);
     const current = new AbortController();
@@ -91,6 +107,17 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void send();
+  }
+
+  function handleChange(value: string) {
+    setDraft(value);
+    if (value.length < CHAT_MESSAGE_MAX) setCut(false);
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const pasted = event.clipboardData.getData("text").replace(/\r\n?/g, "\n").length;
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    if (value.length - (selectionEnd - selectionStart) + pasted > CHAT_MESSAGE_MAX) setCut(true);
   }
 
   function handleKey(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -201,14 +228,32 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
             rows={2}
             value={draft}
             maxLength={CHAT_MESSAGE_MAX}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => handleChange(event.target.value)}
+            onPaste={handlePaste}
             onKeyDown={handleKey}
+            aria-describedby={`${inputId}-count`}
             placeholder="Type a message"
             className="max-h-40 min-h-11 flex-1 resize-none rounded-[12px] border border-input bg-card px-3 py-2 text-[0.95rem] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
           />
           <Button type="submit" size="icon" disabled={pending || draft.trim() === ""} aria-label="Send message">
             <SendIcon aria-hidden />
           </Button>
+        </div>
+        <div className="flex min-h-5 flex-wrap items-baseline justify-between gap-x-3 text-xs tabular">
+          <span aria-live="polite" className="font-medium text-destructive">
+            {cut ? CHAT_PASTE_CUT : null}
+          </span>
+          <span
+            id={`${inputId}-count`}
+            aria-hidden={!showCount}
+            className={cn(
+              "ml-auto",
+              !showCount && "invisible",
+              draft.length >= CHAT_MESSAGE_MAX ? "font-medium text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {draft.length.toLocaleString("en-US")} / {CHAT_MESSAGE_MAX.toLocaleString("en-US")} characters
+          </span>
         </div>
       </form>
     </section>

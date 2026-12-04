@@ -3,7 +3,6 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
 import { StatusLine } from "@/components/dashboard/StatusLine";
 import { useLoad } from "@/components/dashboard/useLoad";
 import { MyPublicationRow } from "@/components/publications/MyPublicationRow";
@@ -11,8 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListMessage, PastLastPage, ResultsError } from "@/components/vacancies/ListStates";
 import { Pagination } from "@/components/vacancies/Pagination";
-import { useAuth } from "@/context/AuthContext";
-import { formError, isUserGone } from "@/lib/errors";
+import { formError } from "@/lib/errors";
 import {
   CONTACT_NOTE,
   LIMIT_REACHED,
@@ -28,7 +26,6 @@ import { countActivePublications, listMyPublications } from "@/services/publicat
 
 export function MyPublicationsScreen() {
   const searchParams = useSearchParams();
-  const { signOut } = useAuth();
   const query = parseMyPublicationsQuery(Object.fromEntries(searchParams));
   const { state, reload } = useLoad(myPublicationsHref(query), async (signal) => {
     const [result, active] = await Promise.all([
@@ -40,12 +37,6 @@ export function MyPublicationsScreen() {
   const busy = state.status !== "loading" && state.refreshing;
   const active = state.status === "ready" ? state.data.active : null;
   const full = active !== null && active >= MAX_ACTIVE_PUBLICATIONS;
-  const gone = state.status === "failed" && isUserGone(state.error);
-
-  useEffect(() => {
-    if (gone) signOut();
-  }, [gone, signOut]);
-
   return (
     <div className="flex flex-1 flex-col">
       <div className="border-b border-border bg-card">

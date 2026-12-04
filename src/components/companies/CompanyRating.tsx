@@ -7,7 +7,7 @@ import { Stars } from "@/components/companies/Stars";
 import { useLoad } from "@/components/dashboard/useLoad";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { formError, isUserGone } from "@/lib/errors";
+import { formError } from "@/lib/errors";
 import { formatRating, ratingCountText } from "@/lib/rating";
 import { companyHref, signInWithNext } from "@/lib/routes";
 import { ApiError } from "@/services/api";
@@ -26,7 +26,7 @@ interface Saved {
 }
 
 export function CompanyRating({ companyId, rating, ratingCount }: CompanyRatingProps) {
-  const { status, session, signOut } = useAuth();
+  const { status, session } = useAuth();
   const isUser = session?.accountRole === "user";
   const loadKey = isUser ? `${companyId}:${session.accountId}` : `${companyId}:none`;
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -51,10 +51,6 @@ export function CompanyRating({ companyId, rating, ratingCount }: CompanyRatingP
       const result = await action();
       setSaved({ key: loadKey, result });
     } catch (failure: unknown) {
-      if (isUserGone(failure)) {
-        signOut();
-        return;
-      }
       setError(formError(failure).message);
       if (failure instanceof ApiError && failure.status === 404) {
         setSaved(null);

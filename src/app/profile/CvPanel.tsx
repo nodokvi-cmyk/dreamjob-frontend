@@ -11,11 +11,10 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { formError, problem } from "@/lib/errors";
 import { formatBytes, MAX_PDF_LABEL, PDF_ACCEPT, pdfProblem } from "@/lib/files";
+import { openInNewTab } from "@/lib/openLink";
 import { cn } from "@/lib/utils";
 import { getCvLink, removeCv, setCvVisibility, uploadCv } from "@/services/users.service";
 import type { CurrentUser } from "@/types";
-
-const BLOCKED = "Your browser blocked the new tab. Allow pop-ups for GetDreamJob, then try again.";
 
 export function CvPanel({ accountId, account }: { accountId: string; account: CurrentUser }) {
   const { refresh } = useAuth();
@@ -48,7 +47,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
       await uploadCv(accountId, chosen);
       await refresh();
       pick(null);
-      return replacing ? "CV replaced." : "CV uploaded.";
+      return `${replacing ? "CV replaced" : "CV uploaded"}. It is private for now: turn on the switch below to share it with approved companies.`;
     });
   }
 
@@ -61,19 +60,11 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
   }
 
   async function handleView() {
-    const tab = window.open("", "_blank");
-    if (!tab) {
-      file.fail(problem(BLOCKED));
-      return;
-    }
-    tab.opener = null;
     setOpening(true);
     file.reset();
     try {
-      const { url } = await getCvLink(accountId);
-      tab.location.href = url;
+      await openInNewTab(() => getCvLink(accountId));
     } catch (reason: unknown) {
-      tab.close();
       file.fail(formError(reason));
     } finally {
       setOpening(false);

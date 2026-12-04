@@ -3,6 +3,7 @@ import { InvitationLabel } from "@/components/board/BoardCard";
 import { AccountPhoto } from "@/components/profile/AccountPhoto";
 import { experienceText } from "@/components/publications/PublicationView";
 import { Salary } from "@/components/vacancies/Salary";
+import { CompanyWarning } from "@/components/vacancies/VacancyEmployer";
 import { authorName } from "@/lib/board";
 import { adminPublicationHref, publicationHref, vacancyHref } from "@/lib/routes";
 import { formatDate, placeLabel } from "@/lib/vacancy";
@@ -28,6 +29,7 @@ function VacancyChatCard({ card }: { card: ChatVacancyCard }) {
         <AccountPhoto src={card.logoUrl} kind="company" alt="" size="xs" fit="contain" />
         <span className="min-w-0 truncate text-sm text-muted-foreground">{card.companyName.trim() || "Company"}</span>
       </div>
+      {card.companyApproved ? null : <CompanyWarning />}
       <Link
         href={vacancyHref(card.id)}
         className="font-display text-[1.1rem] leading-tight font-semibold break-words decoration-line-scarlet decoration-2 underline-offset-4 hover:underline"

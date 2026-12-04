@@ -19,10 +19,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Salary } from "@/components/vacancies/Salary";
-import { useAuth } from "@/context/AuthContext";
 import { APPLICATION_FILE_LABEL, applicationPdfProblem, countWords } from "@/lib/applications";
 import { CATEGORIES, matchCategory } from "@/lib/categories";
-import { formError, isUserGone } from "@/lib/errors";
+import { formError } from "@/lib/errors";
 import { formatBytes, PDF_ACCEPT } from "@/lib/files";
 import { openInNewTab } from "@/lib/openLink";
 import {
@@ -77,7 +76,6 @@ function failureMessage(kinds: PublicationFileKind[]): string {
 
 export function PublicationForm({ publication }: { publication?: Publication }) {
   const router = useRouter();
-  const { signOut } = useAuth();
   const id = useId();
   const creating = publication === undefined;
   const [base, setBase] = useState<Publication | undefined>(publication);
@@ -121,10 +119,6 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
   }
 
   function handleFailure(reason: unknown) {
-    if (isUserGone(reason)) {
-      signOut();
-      return;
-    }
     fail(formError(reason, FILE_TOO_BIG));
   }
 
@@ -156,7 +150,6 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
       return true;
     } catch (reason: unknown) {
       if (!alive.current) return false;
-      if (isUserGone(reason)) signOut();
       patchSlot(kind, { state: "failed", error: formError(reason, FILE_TOO_BIG).message });
       return false;
     }

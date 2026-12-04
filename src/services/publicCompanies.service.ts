@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { COMPANY_PAGE_SIZE, companyApiSearch } from "@/lib/companyQuery";
+import { frontendSecretHeaders } from "@/lib/frontendSecret";
 import { ApiError, api } from "@/services/api";
 import {
   parsePublicCompany,
@@ -13,7 +14,7 @@ async function fetchPublicCompany(id: string): Promise<PublicCompany | null> {
   "use cache";
   cacheLife("minutes");
   try {
-    return await api(`/companies/${id}/profile`, parsePublicCompany, { token: null });
+    return await api(`/companies/${id}/profile`, parsePublicCompany, { token: null, headers: frontendSecretHeaders() });
   } catch (error: unknown) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
     throw error;
@@ -23,7 +24,7 @@ async function fetchPublicCompany(id: string): Promise<PublicCompany | null> {
 async function fetchCompanyPage(search: string): Promise<Paginated<PublicCompanyCard>> {
   "use cache";
   cacheLife("minutes");
-  return api(`/companies/public?${search}`, parsePublicCompanyPage, { token: null });
+  return api(`/companies/public?${search}`, parsePublicCompanyPage, { token: null, headers: frontendSecretHeaders() });
 }
 
 export function listTopRatedCompanies(): Promise<TopRatedCompany[]> {

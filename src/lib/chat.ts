@@ -3,6 +3,8 @@ import { parseChatCard } from "@/services/chat.service";
 import type { AuthRole, ChatCard, ChatRole, ChatTurn } from "@/types";
 
 export const CHAT_MESSAGE_MAX = 3000;
+export const CHAT_COUNTER_FROM = 2700;
+export const CHAT_PASTE_CUT = "Only the first 3,000 characters fit";
 export const CHAT_TOTAL_MAX = 8000;
 export const CHAT_SENT_TURNS = 10;
 export const CHAT_TIMEOUT_MS = 30_000;

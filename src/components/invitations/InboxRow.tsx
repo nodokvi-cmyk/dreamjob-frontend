@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { CompanyWarning } from "@/components/vacancies/VacancyEmployer";
 import { ReasonTip } from "@/components/vacancies/ReasonTip";
 import { myApplicationsHref } from "@/lib/applicationQuery";
-import { isUserGone } from "@/lib/errors";
 import { ACCEPT_NOTE, acceptBlockedReason, invitationRowId, usesReapply } from "@/lib/invitations";
 import { companyHref, publicationHref, vacancyHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -25,7 +24,6 @@ interface InboxRowProps {
   onAccepted: (result: AcceptResult, title: string) => void;
   onDeclined: () => void;
   onStale: (message: string) => void;
-  onUserGone: () => void;
 }
 
 function vacancyLine(vacancy: InboxInvitation["vacancy"]): string | null {
@@ -36,7 +34,7 @@ function vacancyLine(vacancy: InboxInvitation["vacancy"]): string | null {
   return `Closes ${formatDate(vacancy.deadline)}`;
 }
 
-export function InboxRow({ invitation, focused, onAccepted, onDeclined, onStale, onUserGone }: InboxRowProps) {
+export function InboxRow({ invitation, focused, onAccepted, onDeclined, onStale }: InboxRowProps) {
   const { vacancy, company, publication, application } = invitation;
   const blocked = acceptBlockedReason(invitation);
   const reapply = usesReapply(invitation);
@@ -71,15 +69,7 @@ export function InboxRow({ invitation, focused, onAccepted, onDeclined, onStale,
       pendingLabel="Accepting"
       icon={<CheckIcon aria-hidden />}
       onConfirm={async () => {
-        try {
-          onAccepted(await acceptInvitation(invitation.id), vacancyTitle);
-        } catch (error: unknown) {
-          if (isUserGone(error)) {
-            onUserGone();
-            return;
-          }
-          throw error;
-        }
+        onAccepted(await acceptInvitation(invitation.id), vacancyTitle);
       }}
     />
   );

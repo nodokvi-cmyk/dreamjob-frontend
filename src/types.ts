@@ -699,7 +699,7 @@ export interface Invitation {
   sends: number;
   message: string;
   publication: string;
-  vacancy: string | null;
+  vacancy: string;
   company: string;
   applicationId: string | null;
   createdAt: string;
@@ -771,6 +771,7 @@ export interface ChatVacancyCard {
   company: string;
   companyName: string;
   logoUrl: string;
+  companyApproved: boolean;
 }
 
 export interface ChatPublicationCard {

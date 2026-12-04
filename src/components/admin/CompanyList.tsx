@@ -131,7 +131,7 @@ function CompanyRow({
               icon={<CheckIcon aria-hidden />}
               onConfirm={async () => {
                 try {
-                  await approveCompany(company._id);
+                  await approveCompany(company._id, company.updatedAt);
                 } catch (failure: unknown) {
                   const message = staleMessage(failure);
                   if (message === null) throw failure;

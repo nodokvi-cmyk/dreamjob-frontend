@@ -3,7 +3,16 @@
 import type { FormEvent } from "react";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { TextField } from "@/components/form/TextField";
-import { normalizeEmail, optional, PHONE_HINT, PHONE_PATTERN, readText, todayLocal } from "@/lib/form";
+import {
+  BIRTH_DATE_TOO_OLD,
+  normalizeEmail,
+  oldestBirthDate,
+  optional,
+  PHONE_HINT,
+  PHONE_PATTERN,
+  readText,
+  todayLocal,
+} from "@/lib/form";
 import { signUpUser } from "@/services/auth.service";
 import type { SignUpFormProps } from "./SignUpScreen";
 
@@ -15,6 +24,10 @@ export function UserSignUpForm({ pending, alert, onSubmit, onInvalid }: SignUpFo
     const birthDate = readText(data, "birthDate");
     if (birthDate > todayLocal()) {
       onInvalid("Your birth date can't be in the future.");
+      return;
+    }
+    if (birthDate < oldestBirthDate()) {
+      onInvalid(BIRTH_DATE_TOO_OLD);
       return;
     }
     onSubmit(email, () =>
@@ -44,7 +57,7 @@ export function UserSignUpForm({ pending, alert, onSubmit, onInvalid }: SignUpFo
         required
         hint="We send your 6-digit code here."
       />
-      <TextField label="Birth date" type="date" name="birthDate" autoComplete="bday" min="1900-01-01" required />
+      <TextField label="Birth date" type="date" name="birthDate" autoComplete="bday" min={oldestBirthDate()} required />
       <TextField
         label="Phone"
         type="tel"

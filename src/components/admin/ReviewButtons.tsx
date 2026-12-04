@@ -16,8 +16,8 @@ export const REASON_MAX = 1000;
 type ReviewKind = "vacancy" | "publication";
 
 interface ReviewCopy {
-  approve: (id: string) => Promise<void>;
-  reject: (id: string, reason: string) => Promise<void>;
+  approve: (id: string, updatedAt: string) => Promise<void>;
+  reject: (id: string, reason: string, updatedAt: string) => Promise<void>;
   approved: string;
   rejectTitle: string;
   rejectBody: string;
@@ -50,7 +50,7 @@ const COPY: Record<ReviewKind, ReviewCopy> = {
 };
 
 interface ReviewButtonsProps {
-  item: { id: string; title: string };
+  item: { id: string; title: string; updatedAt: string };
   kind?: ReviewKind;
   size?: "sm" | "default";
   onDone: (message: string) => void;
@@ -67,7 +67,7 @@ export function ReviewButtons({ item, kind = "vacancy", size = "sm", onDone, onS
     let stale = false;
     const done = await run(async () => {
       try {
-        await copy.approve(item.id);
+        await copy.approve(item.id, item.updatedAt);
       } catch (failure: unknown) {
         const message = staleMessage(failure);
         if (message === null) throw failure;
@@ -133,7 +133,7 @@ export function ReviewButtons({ item, kind = "vacancy", size = "sm", onDone, onS
           onConfirm={async () => {
             const note = reason.trim();
             try {
-              await copy.reject(item.id, note);
+              await copy.reject(item.id, note, item.updatedAt);
             } catch (failure: unknown) {
               const message = staleMessage(failure);
               if (message === null) throw failure;

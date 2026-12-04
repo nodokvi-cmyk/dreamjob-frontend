@@ -57,7 +57,7 @@ export function parseInvitation(data: unknown): Invitation {
   return {
     ...companyFields(source),
     publication: string(source, "publication"),
-    vacancy: nullableString(source, "vacancy"),
+    vacancy: string(source, "vacancy"),
   };
 }
 

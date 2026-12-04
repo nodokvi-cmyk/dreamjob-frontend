@@ -26,7 +26,7 @@ import { QUERY_MAX } from "@/lib/vacancyQuery";
 import { ApiError } from "@/services/api";
 import { listApplicants } from "@/services/applications.service";
 import { getOwnVacancy } from "@/services/vacancies.service";
-import type { ApplicantItem, ApplicantsQuery, ApplicationStatus } from "@/types";
+import type { ApplicantItem, ApplicantsQuery, ApplicationStatus, Paginated } from "@/types";
 
 const NOT_APPROVED = "Your company must be approved to manage applications";
 
@@ -44,10 +44,10 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
   const key = applicantsHref(id, query);
   const vacancy = useLoad(`${accountId}:${id}`, (signal) => getOwnVacancy(id, accountId, signal));
   const { state, reload } = useLoad(key, (signal) => listApplicants(id, query, APPLICANTS_PAGE_SIZE, signal));
-  const [changed, setChanged] = useState<{ key: string; statuses: ReadonlyMap<string, ApplicationStatus> }>({
-    key,
-    statuses: new Map(),
-  });
+  const [changed, setChanged] = useState<{
+    source: Paginated<ApplicantItem> | null;
+    statuses: ReadonlyMap<string, ApplicationStatus>;
+  }>({ source: null, statuses: new Map() });
   const [stale, setStale] = useState<string | null>(null);
   const scrolled = useRef<string | null>(null);
 
@@ -58,10 +58,11 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
     navigate({ ...query, q: value || undefined, page: undefined, focus: undefined }),
   );
 
-  const statuses = changed.key === key ? changed.statuses : null;
+  const source = state.status === "ready" ? state.data : null;
+  const statuses = source !== null && changed.source === source ? changed.statuses : null;
   const items: ApplicantItem[] =
-    state.status === "ready"
-      ? state.data.items.map((item) => {
+    source !== null
+      ? source.items.map((item) => {
           const status = statuses?.get(item.id);
           return status ? { ...item, status } : item;
         })
@@ -196,8 +197,8 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
                         focused={item.id === query.focus}
                         onStatusChanged={(itemId, status) =>
                           setChanged((current) => {
-                            const base = current.key === key ? current.statuses : new Map<string, ApplicationStatus>();
-                            return { key, statuses: new Map(base).set(itemId, status) };
+                            const base = current.source === source ? current.statuses : new Map<string, ApplicationStatus>();
+                            return { source, statuses: new Map(base).set(itemId, status) };
                           })
                         }
                         onStale={(message) => {

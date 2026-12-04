@@ -50,10 +50,13 @@ function messagesFrom(data: unknown): string[] {
 
 const COOLDOWN_MESSAGE = /^Wait \d+ seconds?\b/;
 
+export const DAILY_LIMIT_MESSAGE = "Too many requests today, try again tomorrow";
+
 const DEFAULT_SERVER_ERROR = "Internal server error";
 
 function messageFrom(messages: string[], status: number): string {
   if (status === 429) {
+    if (messages.includes(DAILY_LIMIT_MESSAGE)) return DAILY_LIMIT_MESSAGE;
     const cooldown = messages.find((message) => COOLDOWN_MESSAGE.test(message));
     return cooldown ? `${cooldown}.` : TOO_MANY_MESSAGE;
   }
@@ -99,12 +102,26 @@ export function onPasswordSetupRequired(listener: () => void): () => void {
   };
 }
 
-export function apiErrorFrom(status: number, data: unknown): ApiError {
+const ACCOUNT_GONE_MESSAGE = "Permission denied";
+
+const accountGoneListeners = new Set<(token: string) => void>();
+
+export function onAccountGone(listener: (token: string) => void): () => void {
+  accountGoneListeners.add(listener);
+  return () => {
+    accountGoneListeners.delete(listener);
+  };
+}
+
+export function apiErrorFrom(status: number, data: unknown, sentToken: string | null = null): ApiError {
   const messages = messagesFrom(data);
   const details = status === 400 && messages.length > 1 ? messages : [];
   const code = codeFrom(data);
   if (status === 403 && code === PASSWORD_SETUP_REQUIRED) {
     for (const listener of passwordSetupListeners) listener();
+  }
+  if (status === 401 && sentToken && messages.includes(ACCOUNT_GONE_MESSAGE)) {
+    for (const listener of accountGoneListeners) listener(sentToken);
   }
   return new ApiError(messageFrom(messages, status), status, code, details);
 }
@@ -148,6 +165,6 @@ export async function api<T>(
   }
 
   const data = await readBody(response);
-  if (!response.ok) throw apiErrorFrom(response.status, data);
+  if (!response.ok) throw apiErrorFrom(response.status, data, token);
   return parse(data);
 }

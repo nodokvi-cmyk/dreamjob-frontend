@@ -1,26 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
 import { useLoad } from "@/components/dashboard/useLoad";
 import { GateMessage } from "@/components/guards/GateStates";
 import { ResultsError } from "@/components/vacancies/ListStates";
-import { useAuth } from "@/context/AuthContext";
-import { formError, isUserGone } from "@/lib/errors";
+import { formError } from "@/lib/errors";
 import { routes } from "@/lib/routes";
 import { ApiError } from "@/services/api";
 import { getPublication } from "@/services/publications.service";
 
 export function usePublication(id: string) {
-  const { signOut } = useAuth();
-  const result = useLoad(`publication:${id}`, async (signal) => {
+  return useLoad(`publication:${id}`, async (signal) => {
     const publication = await getPublication(id, signal);
     return { publication, now: Date.now() };
   });
-  const gone = result.state.status === "failed" && isUserGone(result.state.error);
-  useEffect(() => {
-    if (gone) signOut();
-  }, [gone, signOut]);
-  return result;
 }
 
 export function PublicationLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {

@@ -75,7 +75,7 @@ function VisibleRow({ item, frame, onStatusChanged, onStale }: VisibleRowProps) 
     setPending(true);
     setError(null);
     try {
-      const result = await changeApplicationStatus(item.id, next);
+      const result = await changeApplicationStatus(item.id, next, item.appliedAt);
       onStatusChanged(result.id, result.status);
     } catch (caught: unknown) {
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 400)) {

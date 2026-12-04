@@ -1,6 +1,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { isObject } from "@/lib/decode";
+import { frontendSecretHeaders } from "@/lib/frontendSecret";
 import {
   GOOGLE_ERROR_PARAM,
   googleCallbackPath,
@@ -102,9 +103,7 @@ function backendHeaders(request: NextRequest): Record<string, string> {
   const headers: Record<string, string> = {};
   const visitorIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
   if (visitorIp !== "") headers["X-Visitor-IP"] = visitorIp;
-  const secret = process.env.FRONTEND_SHARED_SECRET ?? "";
-  if (secret !== "") headers["X-Frontend-Secret"] = secret;
-  return headers;
+  return { ...headers, ...frontendSecretHeaders() };
 }
 
 export function startGoogleSignIn(request: NextRequest): NextResponse {

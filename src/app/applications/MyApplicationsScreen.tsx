@@ -3,7 +3,8 @@
 import { SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { StaleAlert } from "@/components/admin/StaleAlert";
 import { ApplicationStatusLine } from "@/components/applications/ApplicationStatusLine";
 import { MyApplicationRow, myApplicationRowId } from "@/components/applications/MyApplicationRow";
 import { useLoad } from "@/components/dashboard/useLoad";
@@ -34,6 +35,7 @@ export function MyApplicationsScreen() {
   const base: MyApplicationsQuery = { ...query, focus: undefined };
   const key = myApplicationsHref(base);
   const scrolled = useRef<string | null>(null);
+  const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
   const { state, reload } = useLoad(key, (signal) => listMyApplications(query, MY_APPLICATIONS_PAGE_SIZE, signal));
 
   const navigate = (next: MyApplicationsQuery) => {
@@ -126,6 +128,7 @@ export function MyApplicationsScreen() {
               )}
             </p>
             <Notice message={notice} />
+            <StaleAlert message={stale?.key === key ? stale.message : null} />
           </div>
 
           <div
@@ -148,7 +151,12 @@ export function MyApplicationsScreen() {
                         application={application}
                         focused={application.id === query.focus}
                         onWithdrawn={(item) => {
+                          setStale(null);
                           succeed(`Your application for “${item.vacancy.title}” is withdrawn.`);
+                          reload();
+                        }}
+                        onStale={(message) => {
+                          setStale({ key, message });
                           reload();
                         }}
                       />

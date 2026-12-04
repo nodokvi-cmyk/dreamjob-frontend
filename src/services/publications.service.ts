@@ -260,11 +260,11 @@ function ignore(): null {
   return null;
 }
 
-export async function approvePublication(id: string): Promise<void> {
-  await api(publicationPath(id, "approve"), ignore, { method: "PATCH" });
+export async function approvePublication(id: string, updatedAt: string): Promise<void> {
+  await api(publicationPath(id, "approve"), ignore, { method: "PATCH", body: { updatedAt } });
 }
 
-export async function rejectPublication(id: string, reason: string): Promise<void> {
-  const body = reason ? { reason } : {};
+export async function rejectPublication(id: string, reason: string, updatedAt: string): Promise<void> {
+  const body = reason ? { reason, updatedAt } : { updatedAt };
   await api(publicationPath(id, "reject"), ignore, { method: "PATCH", body });
 }

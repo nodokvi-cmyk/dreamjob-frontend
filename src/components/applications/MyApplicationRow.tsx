@@ -12,6 +12,7 @@ import { VacancyEmployer } from "@/components/vacancies/VacancyEmployer";
 import { companyHref, vacancyHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/vacancy";
+import { ApiError } from "@/services/api";
 import { withdrawApplication } from "@/services/applications.service";
 import type { MyApplication } from "@/types";
 
@@ -39,10 +40,11 @@ export function myApplicationRowId(id: string): string {
 interface MyApplicationRowProps {
   application: MyApplication;
   onWithdrawn: (application: MyApplication) => void;
+  onStale: (message: string) => void;
   focused?: boolean;
 }
 
-export function MyApplicationRow({ application, onWithdrawn, focused = false }: MyApplicationRowProps) {
+export function MyApplicationRow({ application, onWithdrawn, onStale, focused = false }: MyApplicationRowProps) {
   const [fileError, setFileError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const { vacancy } = application;
@@ -163,7 +165,13 @@ export function MyApplicationRow({ application, onWithdrawn, focused = false }: 
         pendingLabel="Withdrawing..."
         cancelLabel="Keep it"
         onConfirm={async () => {
-          await withdrawApplication(application.id);
+          try {
+            await withdrawApplication(application.id, application.status);
+          } catch (failure: unknown) {
+            if (!(failure instanceof ApiError) || failure.status !== 409) throw failure;
+            onStale(failure.message);
+            return;
+          }
           onWithdrawn(application);
         }}
       />

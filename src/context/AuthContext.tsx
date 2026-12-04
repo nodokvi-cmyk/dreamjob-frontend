@@ -13,7 +13,7 @@ import {
 import { emailChangeDraft } from "@/lib/authDraft";
 import { chatStore } from "@/lib/chat";
 import { decodeToken, tokenStore } from "@/lib/token";
-import { ApiError, onPasswordSetupRequired } from "@/services/api";
+import { ApiError, onAccountGone, onPasswordSetupRequired } from "@/services/api";
 import { getSession } from "@/services/auth.service";
 import type { Session } from "@/types";
 
@@ -147,6 +147,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       }),
     [refresh],
+  );
+
+  useEffect(
+    () =>
+      onAccountGone((sentToken) => {
+        if (tokenStore.get() === sentToken) signOut();
+      }),
+    [signOut],
   );
 
   const fresh = loaded !== null && loaded.token === token ? loaded : null;

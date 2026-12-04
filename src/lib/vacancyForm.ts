@@ -140,8 +140,8 @@ export function validateDraft(
   const max = parseAmount(draft.salaryMax);
   if (min.kind === "invalid") errors.salaryMin = AMOUNT_HINT;
   if (max.kind === "invalid") errors.salaryMax = AMOUNT_HINT;
-  if (min.kind === "valid" && max.kind === "valid" && min.value > max.value) {
-    errors.salaryMax = "The maximum can't be lower than the minimum.";
+  if (min.kind === "valid" && max.kind === "valid" && min.value >= max.value) {
+    errors.salaryMax = "The maximum must be higher than the minimum. For one amount, fill only the minimum.";
   }
 
   const requirements = cleanRequirements(draft.requirements);

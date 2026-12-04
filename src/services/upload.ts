@@ -35,7 +35,7 @@ export function uploadWithProgress<T>(
       settle();
       const data = parseBody(request.responseText);
       if (request.status < 200 || request.status >= 300) {
-        reject(apiErrorFrom(request.status, data));
+        reject(apiErrorFrom(request.status, data, token));
         return;
       }
       try {

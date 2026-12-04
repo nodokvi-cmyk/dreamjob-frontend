@@ -49,12 +49,12 @@ export function getAdminVacancy(id: string, signal?: AbortSignal): Promise<Admin
   return api(vacancyPath(id), parseAdminVacancy, { signal, cache: "no-store" });
 }
 
-export async function approveVacancy(id: string): Promise<void> {
-  await api(vacancyPath(id, "approve"), ignore, { method: "PATCH" });
+export async function approveVacancy(id: string, updatedAt: string): Promise<void> {
+  await api(vacancyPath(id, "approve"), ignore, { method: "PATCH", body: { updatedAt } });
 }
 
-export async function rejectVacancy(id: string, reason: string): Promise<void> {
-  const body = reason ? { reason } : {};
+export async function rejectVacancy(id: string, reason: string, updatedAt: string): Promise<void> {
+  const body = reason ? { reason, updatedAt } : { updatedAt };
   await api(vacancyPath(id, "reject"), ignore, { method: "PATCH", body });
 }
 
@@ -71,8 +71,8 @@ export function getCompanyById(id: string, signal?: AbortSignal): Promise<Compan
   return api(companyPath(id), parseCompany, { signal, cache: "no-store" });
 }
 
-export async function approveCompany(id: string): Promise<void> {
-  await api(companyPath(id, "approve"), ignore, { method: "PATCH" });
+export async function approveCompany(id: string, updatedAt: string): Promise<void> {
+  await api(companyPath(id, "approve"), ignore, { method: "PATCH", body: { updatedAt } });
 }
 
 export async function revokeCompany(id: string): Promise<void> {

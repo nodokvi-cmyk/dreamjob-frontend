@@ -1,6 +1,7 @@
-import { BriefcaseIcon, FileTextIcon, MapPinIcon } from "lucide-react";
+import { BriefcaseIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BoardFiles } from "@/components/board/BoardFiles";
 import { AccountPhoto } from "@/components/profile/AccountPhoto";
 import { experienceText } from "@/components/publications/PublicationView";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -44,9 +45,6 @@ export function BoardCard({ publication, href, action }: BoardCardProps) {
   const { author } = publication;
   const headingId = `board-${publication.id}`;
   const extraSkills = publication.skills.length - SKILLS_SHOWN;
-  const files = [publication.hasCv ? "CV" : null, publication.hasCoverLetter ? "Cover letter" : null].filter(
-    (item): item is string => item !== null,
-  );
 
   return (
     <article
@@ -103,12 +101,11 @@ export function BoardCard({ publication, href, action }: BoardCardProps) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 sm:flex-col sm:items-end sm:justify-start sm:border-t-0 sm:pt-0 sm:text-right">
         <Salary range={publication} className="text-[1.4rem] text-foreground" />
-        {files.length > 0 ? (
-          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <FileTextIcon aria-hidden className="size-4" />
-            {files.join(" · ")}
-          </span>
-        ) : null}
+        <BoardFiles
+          publicationId={publication.id}
+          hasCv={publication.hasCv}
+          hasCoverLetter={publication.hasCoverLetter}
+        />
         <InvitationLabel state={publication.invitation} />
         {action}
       </div>
