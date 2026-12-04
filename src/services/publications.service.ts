@@ -10,6 +10,7 @@ import {
   object,
   oneOf,
   optionalNumber,
+  optionalOneOf,
   pageParser,
   string,
   stringArray,
@@ -30,6 +31,7 @@ import type {
   PublicationCard,
   MyPublicationsQuery,
   Paginated,
+  ProfilePublication,
   Publication,
   PublicationInput,
   PublicationStatus,
@@ -111,6 +113,26 @@ function nullableString(source: JsonObject, key: string): string | null {
 export function parsePublicationCard(data: unknown): PublicationCard {
   const source = object(data, "publication");
   return {
+    ...cardFields(source),
+    author: parseAuthor(source.author),
+    invitation: oneOf(source, "invitation", INVITATION_STATES),
+    canInvite: booleanOr(source, "canInvite", false),
+  };
+}
+
+export function parseProfilePublication(data: unknown): ProfilePublication {
+  const source = object(data, "publication");
+  return {
+    ...cardFields(source),
+    author: null,
+    invitation: optionalOneOf(source, "invitation", INVITATION_STATES) ?? "none",
+    canInvite: booleanOr(source, "canInvite", false),
+    status: oneOf(source, "status", PUBLICATION_STATUSES),
+  };
+}
+
+function cardFields(source: JsonObject): Omit<PublicationCard, "author" | "invitation" | "canInvite"> {
+  return {
     id: string(source, "id"),
     title: string(source, "title"),
     excerpt: stringOr(source, "excerpt", ""),
@@ -127,9 +149,6 @@ export function parsePublicationCard(data: unknown): PublicationCard {
     hasCoverLetter: booleanOr(source, "hasCoverLetter", false),
     expiresAt: nullableIsoDate(source, "expiresAt"),
     createdAt: isoDate(source, "createdAt"),
-    author: parseAuthor(source.author),
-    invitation: oneOf(source, "invitation", INVITATION_STATES),
-    canInvite: booleanOr(source, "canInvite", false),
   };
 }
 

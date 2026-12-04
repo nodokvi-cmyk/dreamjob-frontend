@@ -39,9 +39,11 @@ interface BoardCardProps {
   publication: PublicationCard;
   href: string;
   action?: ReactNode;
+  showAuthor?: boolean;
+  titleAs?: "h2" | "h3";
 }
 
-export function BoardCard({ publication, href, action }: BoardCardProps) {
+export function BoardCard({ publication, href, action, showAuthor = true, titleAs: Title = "h2" }: BoardCardProps) {
   const { author } = publication;
   const headingId = `board-${publication.id}`;
   const extraSkills = publication.skills.length - SKILLS_SHOWN;
@@ -52,21 +54,23 @@ export function BoardCard({ publication, href, action }: BoardCardProps) {
       className="flex min-w-0 flex-col gap-4 rounded-[17px] border border-border bg-card p-5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-8 sm:p-6"
     >
       <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <AccountPhoto src={author?.avatarUrl ?? ""} kind="user" alt="" size="sm" fit="cover" />
-          {author ? (
-            <Link href={userHref(author.id)} className="min-w-0 truncate text-[0.95rem] font-medium underline-offset-4 hover:underline">
-              {authorName(author)}
-            </Link>
-          ) : (
-            <span className="text-[0.95rem] text-muted-foreground">{authorName(null)}</span>
-          )}
-        </div>
-        <h2 id={headingId} className="font-display text-[1.5rem] leading-[1.1] font-semibold tracking-[-0.005em] break-words">
+        {showAuthor ? (
+          <div className="flex min-w-0 items-center gap-3">
+            <AccountPhoto src={author?.avatarUrl ?? ""} kind="user" alt="" size="sm" fit="cover" />
+            {author ? (
+              <Link href={userHref(author.id)} className="min-w-0 truncate text-[0.95rem] font-medium underline-offset-4 hover:underline">
+                {authorName(author)}
+              </Link>
+            ) : (
+              <span className="text-[0.95rem] text-muted-foreground">{authorName(null)}</span>
+            )}
+          </div>
+        ) : null}
+        <Title id={headingId} className="font-display text-[1.5rem] leading-[1.1] font-semibold tracking-[-0.005em] break-words">
           <Link href={href} className="rounded-sm decoration-line-scarlet decoration-2 underline-offset-4 hover:underline">
             {publication.title}
           </Link>
-        </h2>
+        </Title>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.95rem] text-muted-foreground">
           {publication.category ? <span className="font-medium text-foreground">{publication.category}</span> : null}
           <span className="inline-flex items-center gap-1.5">

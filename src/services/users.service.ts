@@ -1,4 +1,5 @@
 import {
+  array,
   boolean,
   booleanOr,
   number,
@@ -11,6 +12,7 @@ import {
 } from "@/lib/decode";
 import { api } from "@/services/api";
 import { parseMessage } from "@/services/auth.service";
+import { parseProfilePublication } from "@/services/publications.service";
 import type {
   ChangePasswordInput,
   ContactVisibilityInput,
@@ -93,6 +95,9 @@ export function parsePublicUser(data: unknown): PublicUser {
     firstName: string(source, "firstName"),
     lastName: stringOr(source, "lastName", ""),
     avatarUrl: stringOr(source, "avatarUrl", ""),
+    ...(source.publications === undefined || source.publications === null
+      ? {}
+      : { publications: array(source.publications, "publications", parseProfilePublication) }),
   };
   if (booleanOr(source, "isPrivate", false)) return { ...base, isPrivate: true };
   return {

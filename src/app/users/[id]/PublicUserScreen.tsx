@@ -3,18 +3,24 @@
 import { ExternalLinkIcon, LockIcon, MailIcon, PhoneIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { BoardCard } from "@/components/board/BoardCard";
 import { useLoad } from "@/components/dashboard/useLoad";
+import { StatusBadge } from "@/components/dashboard/VacancyStatus";
+import { InviteButton } from "@/components/invitations/InviteButton";
 import { AccountPhoto } from "@/components/profile/AccountPhoto";
+import { Notice } from "@/components/profile/SaveRow";
+import { useAction } from "@/components/profile/useAction";
 import { Button } from "@/components/ui/button";
 import { ListMessage, ResultsError } from "@/components/vacancies/ListStates";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { formError } from "@/lib/errors";
 import { openInNewTab } from "@/lib/openLink";
-import { routes } from "@/lib/routes";
+import { adminPublicationHref, publicationHref, routes } from "@/lib/routes";
 import { ApiError } from "@/services/api";
+import { getInvitationQuota } from "@/services/invitations.service";
 import { getCvLink, getPublicUser } from "@/services/users.service";
-import type { PublicUser } from "@/types";
+import type { InvitationQuota, ProfilePublication, PublicUser } from "@/types";
 
 export function PublicUserScreen({ id }: { id: string }) {
   const { status, session } = useAuth();
@@ -42,13 +48,20 @@ export function PublicUserScreen({ id }: { id: string }) {
           <ResultsError title="This profile didn't load" body={formError(state.error).message} onRetry={reload} />
         )
       ) : (
-        <ProfileView user={state.data} owner={owner} />
+        <ProfileView user={state.data} owner={owner} admin={session?.accountRole === "admin"} onInvited={reload} />
       )}
     </div>
   );
 }
 
-function ProfileView({ user, owner }: { user: PublicUser; owner: boolean }) {
+interface ProfileViewProps {
+  user: PublicUser;
+  owner: boolean;
+  admin: boolean;
+  onInvited: () => void;
+}
+
+function ProfileView({ user, owner, admin, onInvited }: ProfileViewProps) {
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
   return (
     <article className="flex flex-col gap-10">
@@ -61,6 +74,10 @@ function ProfileView({ user, owner }: { user: PublicUser; owner: boolean }) {
           <p className="transit-label text-sm text-muted-foreground">Job seeker</p>
         </div>
       </header>
+
+      {user.publications ? (
+        <ProfilePublications publications={user.publications} admin={admin} onInvited={onInvited} />
+      ) : null}
 
       {owner ? (
         <p className="rounded-xl border border-border bg-card px-4 py-3.5 text-[0.95rem]">
@@ -84,6 +101,64 @@ function ProfileView({ user, owner }: { user: PublicUser; owner: boolean }) {
         <ProfileDetails user={user} />
       )}
     </article>
+  );
+}
+
+interface ProfilePublicationsProps {
+  publications: ProfilePublication[];
+  admin: boolean;
+  onInvited: () => void;
+}
+
+function ProfilePublications({ publications, admin, onInvited }: ProfilePublicationsProps) {
+  const needsQuota = !admin && publications.some((publication) => publication.canInvite);
+  const quota = useLoad(needsQuota ? "quota" : "quota:none", async (signal): Promise<InvitationQuota | null> =>
+    needsQuota ? getInvitationQuota(signal) : null,
+  );
+  const quotaValue = quota.state.status === "ready" ? quota.state.data : null;
+  const { notice, succeed } = useAction();
+
+  const invited = (title: string) => {
+    succeed(`Invitation sent to “${title}”.`);
+    onInvited();
+    quota.reload();
+  };
+
+  return (
+    <section aria-labelledby="publications-title" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2 id="publications-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
+          Publications
+        </h2>
+        <Notice message={notice} />
+      </div>
+      {publications.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          {publications.map((publication) => (
+            <BoardCard
+              key={publication.id}
+              publication={publication}
+              href={admin ? adminPublicationHref(publication.id) : publicationHref(publication.id)}
+              showAuthor={false}
+              titleAs="h3"
+              action={
+                admin ? (
+                  <StatusBadge status={publication.status} />
+                ) : publication.canInvite ? (
+                  <InviteButton
+                    publication={publication}
+                    quota={quotaValue}
+                    onInvited={() => invited(publication.title)}
+                  />
+                ) : undefined
+              }
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="text-muted-foreground">{admin ? "No active publications." : "No publications on the board."}</p>
+      )}
+    </section>
   );
 }
 

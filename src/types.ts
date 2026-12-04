@@ -141,6 +141,7 @@ interface PublicUserBase {
   firstName: string;
   lastName: string;
   avatarUrl: string;
+  publications?: ProfilePublication[];
 }
 
 export type PublicUser =
@@ -664,6 +665,10 @@ export interface PublicationCard {
   author: PublicationAuthor | null;
   invitation: InvitationState;
   canInvite: boolean;
+}
+
+export interface ProfilePublication extends PublicationCard {
+  status: PublicationStatus;
 }
 
 export interface CompanyPublication extends Omit<Publication, "rejectionReason" | "timerPaused" | "updatedAt"> {
