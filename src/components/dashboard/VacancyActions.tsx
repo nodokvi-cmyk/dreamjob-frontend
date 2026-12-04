@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { applicantsPath, editVacancyHref, ownVacancyHref } from "@/lib/routes";
 import { canClose, formatDay } from "@/lib/vacancy";
 import { canEdit, canExtend, canSubmit, wasPublished } from "@/lib/vacancyLifecycle";
+import { ApiError } from "@/services/api";
 import { closeVacancy, deleteVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
@@ -31,6 +32,7 @@ interface VacancyActionsProps {
   onClosed: () => void;
   onDeleted: () => void;
   onUpdated: (message: string) => void;
+  onStale: (message: string) => void;
 }
 
 export function VacancyActions({
@@ -41,6 +43,7 @@ export function VacancyActions({
   onClosed,
   onDeleted,
   onUpdated,
+  onStale,
 }: VacancyActionsProps) {
   const editable = canEdit(vacancy);
   const approved = account.approved;
@@ -128,8 +131,8 @@ export function VacancyActions({
           description={
             <p>
               <span className="font-semibold text-foreground">{title}</span> leaves the vacancy list
-              right away, and its page shows it as closed. A closed vacancy can&apos;t be reopened or
-              edited.
+              right away, and its page shows it as closed. Invitations that haven&apos;t been answered yet
+              are cancelled. A closed vacancy can&apos;t be reopened or edited.
             </p>
           }
           confirmLabel="Close vacancy"
@@ -165,7 +168,15 @@ export function VacancyActions({
         tone="danger"
         icon={<Trash2Icon aria-hidden />}
         onConfirm={async () => {
-          await deleteVacancy(vacancy.id);
+          try {
+            await deleteVacancy(vacancy.id);
+          } catch (failure: unknown) {
+            if (failure instanceof ApiError && failure.status === 409) {
+              onStale(failure.message);
+              return;
+            }
+            throw failure;
+          }
           onDeleted();
         }}
       />

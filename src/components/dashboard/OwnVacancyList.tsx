@@ -19,9 +19,10 @@ interface OwnVacancyListProps {
   onClosed: (vacancy: OwnVacancyCard) => void;
   onDeleted: (vacancy: OwnVacancyCard) => void;
   onUpdated: (message: string) => void;
+  onStale: (message: string) => void;
 }
 
-export function OwnVacancyList({ vacancies, now, account, onClosed, onDeleted, onUpdated }: OwnVacancyListProps) {
+export function OwnVacancyList({ vacancies, now, account, onClosed, onDeleted, onUpdated, onStale }: OwnVacancyListProps) {
   return (
     <ol className="relative flex flex-col gap-1">
       <span
@@ -45,6 +46,7 @@ export function OwnVacancyList({ vacancies, now, account, onClosed, onDeleted, o
             onClosed={() => onClosed(vacancy)}
             onDeleted={() => onDeleted(vacancy)}
             onUpdated={onUpdated}
+            onStale={onStale}
           />
         </li>
       ))}
@@ -59,6 +61,7 @@ function OwnVacancyRow({
   onClosed,
   onDeleted,
   onUpdated,
+  onStale,
 }: {
   vacancy: OwnVacancyCard;
   now: number;
@@ -66,6 +69,7 @@ function OwnVacancyRow({
   onClosed: () => void;
   onDeleted: () => void;
   onUpdated: (message: string) => void;
+  onStale: (message: string) => void;
 }) {
   const rejected = vacancy.status === "rejected";
   const approved = account.approved;
@@ -144,6 +148,7 @@ function OwnVacancyRow({
         onClosed={onClosed}
         onDeleted={onDeleted}
         onUpdated={onUpdated}
+        onStale={onStale}
       />
     </article>
   );

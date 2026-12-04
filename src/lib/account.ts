@@ -74,7 +74,13 @@ export function primaryNav(session: Session | null): NavLink[] {
     ];
   }
   if (session.accountRole === "admin") {
-    return [vacancies, companies, { href: routes.admin, label: "Admin", icon: ShieldCheckIcon }, guide];
+    return [
+      vacancies,
+      companies,
+      { href: routes.admin, label: "Admin", icon: ShieldCheckIcon },
+      { href: routes.board, label: "Job seekers", icon: UsersIcon },
+      guide,
+    ];
   }
   return [
     vacancies,

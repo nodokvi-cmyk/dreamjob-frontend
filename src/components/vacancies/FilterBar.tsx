@@ -42,11 +42,13 @@ import {
 } from "@/lib/vacancy";
 import {
   LOCATION_MAX,
+  PAY_CURRENCY_DEFAULT,
   QUERY_MAX,
   SALARY_MAX,
   activeFilters,
   clearedQuery,
   isPastQuery,
+  needsCurrency,
   type FilterKey,
 } from "@/lib/vacancyQuery";
 import type { VacancyQuery } from "@/types";
@@ -180,6 +182,8 @@ function FilterControls({ query, layout }: { query: VacancyQuery; layout: "row" 
     apply({ salaryMin: value && amount >= 1 && amount <= SALARY_MAX ? amount : undefined });
   });
   const trigger = "w-full";
+  const currencyRequired = salary.draft !== "" || needsCurrency(query);
+  const currency = query.currency ?? (currencyRequired ? PAY_CURRENCY_DEFAULT : undefined);
 
   return (
     <div
@@ -266,19 +270,17 @@ function FilterControls({ query, layout }: { query: VacancyQuery; layout: "row" 
             className="h-11 w-full min-w-0 rounded-[10px] border border-input bg-card px-3 text-base text-foreground tabular transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-muted-foreground hover:border-foreground/35 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
           />
           <Select
-            value={query.currency ?? ANY}
-            onValueChange={(value) =>
-              apply({ currency: CURRENCIES.find((currency) => currency === value) })
-            }
+            value={currency ?? ANY}
+            onValueChange={(value) => apply({ currency: CURRENCIES.find((option) => option === value) })}
           >
             <SelectTrigger aria-label="Currency" className="w-[6.5rem] shrink-0">
-              <SelectValue>{query.currency ?? "Any"}</SelectValue>
+              <SelectValue>{currency ?? "Any"}</SelectValue>
             </SelectTrigger>
             <SelectContent position="popper" align="end">
-              <SelectItem value={ANY}>Any</SelectItem>
-              {CURRENCIES.map((currency) => (
-                <SelectItem key={currency} value={currency}>
-                  {currency}
+              {currencyRequired ? null : <SelectItem value={ANY}>Any</SelectItem>}
+              {CURRENCIES.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
                 </SelectItem>
               ))}
             </SelectContent>

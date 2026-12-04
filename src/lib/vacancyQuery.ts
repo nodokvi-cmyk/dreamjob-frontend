@@ -12,7 +12,7 @@ import {
   WORK_MODE_LABELS,
   WORK_MODES,
 } from "@/lib/vacancy";
-import type { OwnVacancyQuery, VacancyQuery } from "@/types";
+import type { Currency, OwnVacancyQuery, VacancyQuery } from "@/types";
 
 export const PAGE_SIZE = 10;
 export const QUERY_MAX = 64;
@@ -24,6 +24,28 @@ export const PAGE_MAX = 10_000;
 const COMPANY_ID = /^[a-f\d]{24}$/;
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
+
+export const PAY_CURRENCY_DEFAULT: Currency = "USD";
+
+interface PayFilter {
+  salaryMin?: number;
+  salaryMax?: number;
+  currency?: Currency;
+  sort?: string;
+}
+
+export function needsCurrency(query: PayFilter): boolean {
+  return (
+    query.salaryMin !== undefined ||
+    query.salaryMax !== undefined ||
+    query.sort === "salary" ||
+    query.sort === "-salary"
+  );
+}
+
+export function payCurrency(query: PayFilter): Currency | undefined {
+  return query.currency ?? (needsCurrency(query) ? PAY_CURRENCY_DEFAULT : undefined);
+}
 
 export function first(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? "";
@@ -103,6 +125,8 @@ export function apiSearch(query: VacancyQuery, take: number): string {
   for (const [key, value] of Object.entries(queryParams(query))) {
     if (value) params.set(key, value);
   }
+  const currency = payCurrency(query);
+  if (currency) params.set("currency", currency);
   if (!isPastQuery(query)) params.set("sort", query.sort ?? DEFAULT_SORT);
   params.set("take", String(take));
   return params.toString();
@@ -154,8 +178,6 @@ export interface ActiveFilter {
   clears: FilterKey[];
 }
 
-const salaryNumber = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
-
 export function activeFilters(query: VacancyQuery): ActiveFilter[] {
   const filters: ActiveFilter[] = [];
   if (query.q) filters.push({ key: "q", label: `“${query.q}”`, clears: ["q"] });
@@ -176,9 +198,7 @@ export function activeFilters(query: VacancyQuery): ActiveFilter[] {
     });
   }
   if (query.salaryMin !== undefined) {
-    const amount = query.currency
-      ? formatMoney(query.salaryMin, query.currency)
-      : salaryNumber.format(query.salaryMin);
+    const amount = formatMoney(query.salaryMin, query.currency ?? PAY_CURRENCY_DEFAULT);
     filters.push({
       key: "salaryMin",
       label: `Pay from ${amount}`,

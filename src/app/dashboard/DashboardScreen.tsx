@@ -3,7 +3,8 @@
 import { CreditCardIcon, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { StaleAlert } from "@/components/admin/StaleAlert";
 import { CompanyStanding } from "@/components/dashboard/CompanyStanding";
 import { OwnVacancyList } from "@/components/dashboard/OwnVacancyList";
 import { StatusLine } from "@/components/dashboard/StatusLine";
@@ -43,6 +44,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const { notice, succeed } = useAction();
+  const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
   const query = useMemo(() => parseOwnVacancyQuery(Object.fromEntries(searchParams)), [searchParams]);
   const key = ownApiSearch(query, PAGE_SIZE);
   const { state, reload } = useLoad(key, async (signal) => {
@@ -139,6 +141,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
               )}
             </p>
             <Notice message={notice} />
+            <StaleAlert message={stale?.key === key ? stale.message : null} />
           </div>
 
           <div
@@ -159,15 +162,22 @@ function Dashboard({ account }: { account: CurrentCompany }) {
                   now={state.data.now}
                   account={account}
                   onClosed={(vacancy) => {
+                    setStale(null);
                     succeed(`“${vacancy.title}” is closed.`);
                     reload();
                   }}
                   onUpdated={(message) => {
+                    setStale(null);
                     succeed(message);
                     reload();
                   }}
                   onDeleted={(vacancy) => {
+                    setStale(null);
                     succeed(`“${vacancy.title}” is deleted.`);
+                    reload();
+                  }}
+                  onStale={(message) => {
+                    setStale({ key, message });
                     reload();
                   }}
                 />

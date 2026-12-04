@@ -46,14 +46,14 @@ function CurrentHeader() {
 
 const BAR_BREAKPOINTS = {
   visitor: { show: "min-[55rem]:flex", hide: "min-[55rem]:hidden" },
-  lg: { show: "lg:flex", hide: "lg:hidden" },
+  admin: { show: "min-[68rem]:flex", hide: "min-[68rem]:hidden" },
   company: { show: "min-[86rem]:flex", hide: "min-[86rem]:hidden" },
   user: { show: "min-[95rem]:flex", hide: "min-[95rem]:hidden" },
 } as const;
 
 function barBreakpoint(session: Session | null) {
   if (!session) return BAR_BREAKPOINTS.visitor;
-  if (session.accountRole === "admin") return BAR_BREAKPOINTS.lg;
+  if (session.accountRole === "admin") return BAR_BREAKPOINTS.admin;
   if (session.accountRole === "company") return BAR_BREAKPOINTS.company;
   return BAR_BREAKPOINTS.user;
 }

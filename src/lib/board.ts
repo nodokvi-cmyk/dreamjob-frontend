@@ -7,6 +7,7 @@ import {
   PAGE_MAX,
   QUERY_MAX,
   SALARY_MAX,
+  payCurrency,
   pick,
   positiveInt,
   text,
@@ -76,6 +77,8 @@ export function boardApiSearch(query: BoardQuery, take: number): string {
   for (const [key, value] of Object.entries(boardParams(query))) {
     if (value) params.set(key, value);
   }
+  const currency = payCurrency(query);
+  if (currency) params.set("currency", currency);
   params.set("page", String(query.page));
   params.set("take", String(take));
   return params.toString();

@@ -3,6 +3,8 @@
 import { ArrowRightIcon, ExternalLinkIcon, PencilIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { StaleAlert } from "@/components/admin/StaleAlert";
 import { OwnerLoadError, useOwnVacancy } from "@/components/dashboard/OwnerStates";
 import { VacancyActions } from "@/components/dashboard/VacancyActions";
 import { LifecycleTrack, StatusBadge } from "@/components/dashboard/VacancyStatus";
@@ -35,6 +37,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
   const router = useRouter();
   const { state, reload } = useOwnVacancy(id, accountId);
   const { notice, succeed } = useAction();
+  const [stale, setStale] = useState<string | null>(null);
 
   if (state.status === "loading") return <VacancyDetailSkeleton />;
   if (state.status === "failed") return <OwnerLoadError error={state.error} onRetry={reload} />;
@@ -120,16 +123,23 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                 account={account}
                 showPreview={false}
                 onClosed={() => {
+                  setStale(null);
                   succeed("Vacancy closed.");
                   reload();
                 }}
                 onDeleted={() => router.push(routes.dashboard)}
                 onUpdated={(message) => {
+                  setStale(null);
                   succeed(message);
+                  reload();
+                }}
+                onStale={(message) => {
+                  setStale(message);
                   reload();
                 }}
               />
               <Notice message={notice} />
+              <StaleAlert message={stale} />
             </div>
           </div>
           <div className="rounded-[17px] border border-border bg-card p-5">
