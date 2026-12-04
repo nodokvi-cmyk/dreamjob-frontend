@@ -14,15 +14,6 @@ const BOX: Record<PhotoSize, string> = {
   lg: "size-32 rounded-[17px]",
 };
 
-const PADDING: Record<PhotoSize, string> = {
-  xs: "p-0.5",
-  sm: "p-0.5",
-  row: "p-1",
-  tile: "p-1.5",
-  md: "p-2",
-  lg: "p-2",
-};
-
 interface AccountPhotoProps {
   src: string;
   kind: PictureKind;
@@ -44,7 +35,7 @@ export function AccountPhoto({ src, kind, alt, size, fit, className }: AccountPh
       className={cn(
         "shrink-0 border border-border",
         BOX[size],
-        fit === "cover" ? "object-cover" : cn("bg-white object-contain", PADDING[size]),
+        fit === "cover" ? "object-cover" : "bg-white object-contain",
         className,
       )}
     />
