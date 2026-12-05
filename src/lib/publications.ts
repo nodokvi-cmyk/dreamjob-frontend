@@ -35,8 +35,6 @@ export const PUBLICATION_LIMITS = {
   experienceMax: 60,
 } as const;
 
-export const PUBLICATION_FILE_MAX_MB = 2;
-
 export const CONTACT_NOTE = "Companies can invite you; your email and phone are shared only if you accept.";
 
 export const REVIEW_NOTE = "Changes need a new admin review; meanwhile companies cannot see this publication.";

@@ -1,5 +1,6 @@
 import { applicantsHref } from "@/lib/applicantQuery";
 import { myApplicationsHref } from "@/lib/applicationQuery";
+import { APPLICATION_STATUS_LABELS } from "@/lib/applications";
 import { inboxHref, sentInvitationsHref } from "@/lib/invitations";
 import { ownVacancyHref, publicationHref, routes } from "@/lib/routes";
 import { formatDateTime } from "@/lib/vacancy";
@@ -52,7 +53,7 @@ export function notificationText(notification: AppNotification): string {
       return `Your bank needs a confirmation for your ${data.planName ?? "plan"} renewal. Check your email within 5 days to keep your plan.`;
     case "applicationStatusChanged": {
       const company = data.companyName?.trim() || "The company";
-      const status = data.status ?? "a new status";
+      const status = data.status ? APPLICATION_STATUS_LABELS[data.status] : "a new status";
       return `${company} moved your application for ${title} to ${status}`;
     }
     case "applicantCompanyRevoked":
