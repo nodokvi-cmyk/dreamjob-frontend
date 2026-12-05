@@ -1,6 +1,7 @@
 import { matchCategory } from "@/lib/categories";
 import { routes, withQuery } from "@/lib/routes";
 import {
+  CURRENCIES,
   DEFAULT_SORT,
   EMPLOYMENT_TYPES,
   VACANCY_SORTS,
@@ -12,6 +13,7 @@ import {
   PAGE_MAX,
   QUERY_MAX,
   first,
+  payCurrency,
   pick,
   positiveInt,
   text,
@@ -40,6 +42,7 @@ export function parseAdminQuery(params: RawSearchParams): AdminVacancyQuery {
     category: category ? matchCategory(category) : undefined,
     workMode: pick(params.workMode, WORK_MODES),
     employmentType: pick(params.employmentType, EMPLOYMENT_TYPES),
+    currency: pick(params.currency, CURRENCIES),
     sort: sort === DEFAULT_SORT ? undefined : sort,
     page: page === 1 ? undefined : page,
   };
@@ -53,6 +56,7 @@ function adminParams(query: AdminVacancyQuery): Record<string, string | undefine
     category: query.category,
     workMode: query.workMode,
     employmentType: query.employmentType,
+    currency: query.currency,
     sort: query.sort === DEFAULT_SORT ? undefined : query.sort,
     page: query.page === undefined || query.page <= 1 ? undefined : String(query.page),
   };
@@ -68,6 +72,8 @@ export function adminApiSearch(query: AdminVacancyQuery, take: number): string {
     if (value && key !== "status") params.set(key, value);
   }
   if (query.status !== "all") params.set("status", query.status);
+  const currency = payCurrency(query);
+  if (currency) params.set("currency", currency);
   params.set("sort", query.sort ?? DEFAULT_SORT);
   params.set("take", String(take));
   return params.toString();
@@ -79,7 +85,8 @@ export function hasAdminFilters(query: AdminVacancyQuery): boolean {
     query.companyId !== undefined ||
     query.category !== undefined ||
     query.workMode !== undefined ||
-    query.employmentType !== undefined
+    query.employmentType !== undefined ||
+    query.currency !== undefined
   );
 }
 

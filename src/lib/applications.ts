@@ -92,7 +92,8 @@ export function repeatsPrevious(next: Resubmission, previous: SentContent | null
   if (next.keepPrevious && !newFiles && !message) return true;
   if (!previous) return false;
   if (isEmptyContent(previous) && !newFiles && !message) return true;
-  return !newFiles && message !== "" && message === previous.message.trim();
+  const sameFiles = next.keepPrevious || (!previous.hasCv && !previous.hasCoverLetter);
+  return !newFiles && sameFiles && message !== "" && message === previous.message.trim();
 }
 
 export const REPEAT_WARNING =

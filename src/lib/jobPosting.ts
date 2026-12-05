@@ -1,3 +1,4 @@
+import { vacancyHref } from "@/lib/routes";
 import { SITE_URL } from "@/lib/site";
 import type { EmploymentType, VacancyDetail } from "@/types";
 
@@ -51,7 +52,7 @@ export function jobPostingJson(vacancy: VacancyDetail): string | null {
     validThrough: vacancy.deadline,
     employmentType: EMPLOYMENT_TYPES[vacancy.employmentType],
     hiringOrganization: organization,
-    url: `${SITE_URL}/vacancies/${vacancy.id}`,
+    url: new URL(vacancyHref(vacancy.id), SITE_URL).toString(),
     ...place(vacancy),
     ...(pay ? { baseSalary: pay } : {}),
   };

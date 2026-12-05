@@ -386,6 +386,7 @@ export interface AdminVacancyQuery {
   category?: Category;
   workMode?: WorkMode;
   employmentType?: EmploymentType;
+  currency?: Currency;
   sort?: VacancySort;
   page?: number;
 }

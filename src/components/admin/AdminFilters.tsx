@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { CATEGORIES, matchCategory } from "@/lib/categories";
 import {
+  CURRENCIES,
   EMPLOYMENT_TYPE_LABELS,
   EMPLOYMENT_TYPES,
   SORT_LABELS,
@@ -19,7 +20,7 @@ import {
   WORK_MODE_LABELS,
   WORK_MODES,
 } from "@/lib/vacancy";
-import { QUERY_MAX } from "@/lib/vacancyQuery";
+import { QUERY_MAX, needsCurrency, payCurrency } from "@/lib/vacancyQuery";
 import type { AdminVacancyQuery } from "@/types";
 
 const ANY = "any";
@@ -44,6 +45,8 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor: string; c
 export function AdminFilters({ query, companyLabel, navigate }: AdminFiltersProps) {
   const id = useId();
   const search = useDraft(query.q ?? "", (value) => navigate({ q: value || undefined }));
+  const currencyRequired = needsCurrency(query);
+  const currency = payCurrency(query);
 
   return (
     <div className="flex flex-col gap-4">
@@ -73,7 +76,7 @@ export function AdminFilters({ query, companyLabel, navigate }: AdminFiltersProp
         />
       </form>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Field label="Category" htmlFor={`${id}-category`}>
           <Select
             value={query.category ?? ANY}
@@ -129,6 +132,24 @@ export function AdminFilters({ query, companyLabel, navigate }: AdminFiltersProp
               {EMPLOYMENT_TYPES.map((type) => (
                 <SelectItem key={type} value={type}>
                   {EMPLOYMENT_TYPE_LABELS[type]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Currency" htmlFor={`${id}-currency`}>
+          <Select
+            value={currency ?? ANY}
+            onValueChange={(value) => navigate({ currency: CURRENCIES.find((option) => option === value) })}
+          >
+            <SelectTrigger id={`${id}-currency`} className="h-11 w-full">
+              <SelectValue placeholder="Any currency">{currency ?? "Any currency"}</SelectValue>
+            </SelectTrigger>
+            <SelectContent position="popper">
+              {currencyRequired ? null : <SelectItem value={ANY}>Any currency</SelectItem>}
+              {CURRENCIES.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
                 </SelectItem>
               ))}
             </SelectContent>

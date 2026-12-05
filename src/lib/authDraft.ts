@@ -138,15 +138,18 @@ export const googleReturn = {
 };
 
 const GOOGLE_PENDING_KEY = "dreamjob.googlePending";
+const GOOGLE_PENDING_MAX_AGE_MS = 10 * 60 * 1000;
 
 export const googlePending = {
   mark() {
     writeJson(GOOGLE_PENDING_KEY, { startedAt: Date.now() });
   },
   take(): boolean {
-    const waiting = isObject(readJson(GOOGLE_PENDING_KEY));
+    const data = readJson(GOOGLE_PENDING_KEY);
     remove(GOOGLE_PENDING_KEY);
-    return waiting;
+    if (!isObject(data) || typeof data.startedAt !== "number") return false;
+    const age = Date.now() - data.startedAt;
+    return age >= 0 && age <= GOOGLE_PENDING_MAX_AGE_MS;
   },
   clear() {
     remove(GOOGLE_PENDING_KEY);
