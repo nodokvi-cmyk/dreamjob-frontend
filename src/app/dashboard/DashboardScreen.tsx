@@ -3,7 +3,7 @@
 import { CreditCardIcon, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { StaleAlert } from "@/components/admin/StaleAlert";
 import { CompanyStanding } from "@/components/dashboard/CompanyStanding";
 import { OwnVacancyList } from "@/components/dashboard/OwnVacancyList";
@@ -43,8 +43,14 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [, startTransition] = useTransition();
+  const { refresh } = useAuth();
   const { notice, succeed } = useAction();
   const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
+
+  useEffect(() => {
+    refresh().catch(() => undefined);
+  }, [refresh]);
+
   const query = useMemo(() => parseOwnVacancyQuery(Object.fromEntries(searchParams)), [searchParams]);
   const key = ownApiSearch(query, PAGE_SIZE);
   const { state, reload } = useLoad(key, async (signal) => {

@@ -30,6 +30,22 @@ function describe(result: PaymentConfirmation): Outcome {
       body: "Nothing changed on your vacancy. You can try again from your dashboard.",
     };
   }
+  if (result.kind === "vacancy" && result.vacancyId && !result.vacancyStatus) {
+    return {
+      kind: "done",
+      tone: "info",
+      title: "Payment received",
+      body: "The vacancy was deleted before the payment went through, so the payment was added to your account as one purchased credit.",
+    };
+  }
+  if (result.kind === "vacancy" && !result.vacancyId) {
+    return {
+      kind: "done",
+      tone: "success",
+      title: "Payment received",
+      body: "Your dashboard shows the result.",
+    };
+  }
   if (result.kind === "vacancy" && result.purpose === "extend") {
     return {
       kind: "done",

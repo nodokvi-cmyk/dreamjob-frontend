@@ -8,6 +8,7 @@ import { NotificationItem } from "@/components/notifications/NotificationItem";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageCount } from "@/components/vacancies/Pagination";
+import { useAuth } from "@/context/AuthContext";
 import { formError } from "@/lib/errors";
 import { notificationTarget } from "@/lib/notifications";
 import { ApiError } from "@/services/api";
@@ -20,7 +21,7 @@ import {
 } from "@/services/notifications.service";
 import { getPublication } from "@/services/publications.service";
 import { getOwnVacancy } from "@/services/vacancies.service";
-import type { AppNotification } from "@/types";
+import type { AppNotification, NotificationType } from "@/types";
 
 interface NotificationPanelProps {
   accountId: string;
@@ -30,8 +31,16 @@ interface NotificationPanelProps {
 
 const GONE = "This item no longer exists.";
 
+const ACCOUNT_CHANGES: ReadonlySet<NotificationType> = new Set([
+  "companyApproved",
+  "companyRevoked",
+  "planEnded",
+  "planPaymentActionRequired",
+]);
+
 export function NotificationPanel({ accountId, role, onNavigate }: NotificationPanelProps) {
   const router = useRouter();
+  const { refresh } = useAuth();
   const [page, setPage] = useState(1);
   const { state, reload } = useLoad(`${accountId}:${page}`, (signal) => listNotifications(page, signal));
   const [patched, setPatched] = useState<{ key: string; items: ReadonlyMap<string, AppNotification> }>({
@@ -98,6 +107,7 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
         }
       }
     }
+    if (ACCOUNT_CHANGES.has(item.type)) refresh().catch(() => undefined);
     onNavigate();
     router.push(target.href);
   }

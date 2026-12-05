@@ -36,7 +36,10 @@ export function MyApplicationsScreen() {
   const key = myApplicationsHref(base);
   const scrolled = useRef<string | null>(null);
   const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
-  const { state, reload } = useLoad(key, (signal) => listMyApplications(query, MY_APPLICATIONS_PAGE_SIZE, signal));
+  const { state, reload } = useLoad(`${key}#${query.focus ?? ""}`, (signal) =>
+    listMyApplications(query, MY_APPLICATIONS_PAGE_SIZE, signal),
+  );
+  const settled = state.status === "ready" && !state.refreshing;
 
   const navigate = (next: MyApplicationsQuery) => {
     startTransition(() => router.push(myApplicationsHref(next), { scroll: false }));
@@ -48,13 +51,13 @@ export function MyApplicationsScreen() {
   const sort = query.sort ?? "-date";
 
   useEffect(() => {
-    if (state.status !== "ready" || !query.focus || scrolled.current === query.focus) return;
+    if (!settled || !query.focus || scrolled.current === query.focus) return;
     scrolled.current = query.focus;
     const row = document.getElementById(myApplicationRowId(query.focus));
     if (!row) return;
     row.scrollIntoView({ behavior: "smooth", block: "center" });
     row.focus({ preventScroll: true });
-  }, [state.status, query.focus]);
+  }, [settled, query.focus]);
 
   return (
     <div className="flex flex-1 flex-col">

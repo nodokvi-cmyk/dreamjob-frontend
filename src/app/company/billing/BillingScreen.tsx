@@ -45,6 +45,12 @@ function useCheckoutReturn(): ReturnNotice | null {
   const handled = useRef(false);
   const status = searchParams.get("status");
   const sessionId = searchParams.get("session_id");
+  const returning = useRef(status === "success");
+
+  useEffect(() => {
+    if (returning.current) return;
+    refresh().catch(() => undefined);
+  }, [refresh]);
 
   useEffect(() => {
     if (handled.current || !status) return;
