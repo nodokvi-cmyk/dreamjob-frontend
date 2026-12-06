@@ -2,7 +2,7 @@
 
 import { BriefcaseBusinessIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { AccountPhoto } from "@/components/profile/AccountPhoto";
 import { ApplyConfirm } from "@/components/vacancies/apply/ApplyConfirm";
 import { ApplyButton, type ApplyKind } from "@/components/vacancies/ApplyButton";
@@ -27,6 +27,7 @@ interface VacancyCardRowProps {
 export function VacancyCardRow({ vacancy, now, headingLevel, onBookmarkChange }: VacancyCardRowProps) {
   const [confirm, setConfirm] = useState<ApplyKind | null>(null);
   const { marksFor } = useViewerMarks();
+  useLayoutEffect(() => () => setConfirm(null), []);
   const marks = marksFor(vacancy.id, {
     companyApproved: vacancy.companyApproved,
     myApplication: vacancy.myApplication,

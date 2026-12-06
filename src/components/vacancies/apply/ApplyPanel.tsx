@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { scrollBehavior } from "@/lib/motion";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FormAlert } from "@/components/form/FormAlert";
 import { ApplyForm } from "@/components/vacancies/apply/ApplyForm";
 import { useViewerMarks } from "@/components/vacancies/ViewerMarks";
@@ -19,7 +20,7 @@ type ApplyTarget = Pick<
 export function focusApplySection() {
   const heading = document.getElementById(`${APPLY_SECTION_ID}-title`);
   if (!heading) return;
-  heading.scrollIntoView({ behavior: "smooth", block: "start" });
+  heading.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   heading.focus({ preventScroll: true });
 }
 
@@ -29,6 +30,8 @@ export function ApplyPanel({ vacancy, now }: { vacancy: ApplyTarget; now: number
   const [sent, setSent] = useState(false);
   const scrolled = useRef(false);
   const visible = viewer === "user" && ready;
+
+  useLayoutEffect(() => () => setSent(false), []);
 
   useEffect(() => {
     if (!visible || scrolled.current || window.location.hash !== `#${APPLY_SECTION_ID}`) return;

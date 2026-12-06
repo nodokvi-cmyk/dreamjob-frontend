@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollBehavior } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +61,7 @@ export function SectionNav({ sections }: { sections: readonly NavSection[] }) {
     if (!strip || !link || strip.scrollWidth <= strip.clientWidth) return;
     strip.scrollTo({
       left: link.offsetLeft - strip.clientWidth / 2 + link.clientWidth / 2,
-      behavior: "smooth",
+      behavior: scrollBehavior(),
     });
   }, [active]);
 

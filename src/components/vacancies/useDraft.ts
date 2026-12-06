@@ -29,5 +29,12 @@ export function useDraft(incoming: string, commit: (value: string) => void) {
     return () => window.clearTimeout(timer);
   }, [draft, sent]);
 
-  return { draft, setDraft, markSent: setSent };
+  const flush = () => {
+    const value = draft.trim();
+    if (value === sent) return;
+    setSent(value);
+    commit(value);
+  };
+
+  return { draft, setDraft, markSent: setSent, flush };
 }

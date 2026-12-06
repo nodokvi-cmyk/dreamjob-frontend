@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollBehavior } from "@/lib/motion";
 import { SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -55,7 +56,7 @@ export function MyApplicationsScreen() {
     scrolled.current = query.focus;
     const row = document.getElementById(myApplicationRowId(query.focus));
     if (!row) return;
-    row.scrollIntoView({ behavior: "smooth", block: "center" });
+    row.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     row.focus({ preventScroll: true });
   }, [settled, query.focus]);
 

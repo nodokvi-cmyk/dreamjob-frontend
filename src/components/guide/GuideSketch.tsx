@@ -6,7 +6,7 @@ import {
   CheckIcon,
   CreditCardIcon,
   FileTextIcon,
-  HeartIcon,
+  BookmarkIcon,
   MailIcon,
   MapPinIcon,
   SearchIcon,
@@ -119,7 +119,7 @@ const VACANCIES: SampleVacancy[] = [
   },
 ];
 
-function VacancyRow({ vacancy, heart = false }: { vacancy: SampleVacancy; heart?: boolean }) {
+function VacancyRow({ vacancy, bookmarked = false }: { vacancy: SampleVacancy; bookmarked?: boolean }) {
   return (
     <Panel className="flex-row gap-3 p-3">
       <DefaultPicture kind="company" className="size-10 rounded-lg" />
@@ -143,7 +143,7 @@ function VacancyRow({ vacancy, heart = false }: { vacancy: SampleVacancy; heart?
       </div>
       <div className="flex flex-col items-end justify-between gap-2">
         <Salary range={vacancy} className="text-sm whitespace-nowrap text-foreground" />
-        {heart ? <HeartIcon className="size-4 fill-line-scarlet text-line-scarlet" /> : null}
+        {bookmarked ? <BookmarkIcon className="size-4 fill-line-scarlet text-line-scarlet" /> : null}
       </div>
     </Panel>
   );
@@ -295,8 +295,8 @@ function Status() {
 function Bookmark() {
   return (
     <div className="flex w-full flex-col gap-2">
-      <VacancyRow vacancy={VACANCIES[1]} heart />
-      <VacancyRow vacancy={VACANCIES[2]} heart />
+      <VacancyRow vacancy={VACANCIES[1]} bookmarked />
+      <VacancyRow vacancy={VACANCIES[2]} bookmarked />
     </div>
   );
 }

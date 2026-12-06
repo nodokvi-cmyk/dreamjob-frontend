@@ -69,7 +69,7 @@ export const GUIDE_STEPS: Record<GuideAudience, readonly GuideStep[]> = {
     },
     {
       title: "Save vacancies for later",
-      body: "Tap the heart on any vacancy to keep it in Bookmarks, even after it closes.",
+      body: "Tap the bookmark icon on any vacancy to keep it in Bookmarks, even after it closes.",
       link: { href: routes.bookmarks, label: "Your bookmarks" },
       sketch: "bookmark",
     },

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { StarPicker } from "@/components/companies/StarPicker";
 import { Stars } from "@/components/companies/Stars";
 import { useLoad } from "@/components/dashboard/useLoad";
@@ -32,6 +32,8 @@ export function CompanyRating({ companyId, rating, ratingCount }: CompanyRatingP
   const [saved, setSaved] = useState<Saved | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useLayoutEffect(() => () => setError(null), []);
 
   const { state, reload } = useLoad(loadKey, (signal) =>
     isUser ? getMyCompanyProfile(companyId, signal) : Promise.resolve(null),

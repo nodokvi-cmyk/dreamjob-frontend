@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollBehavior } from "@/lib/motion";
 import { Google_Sans } from "next/font/google";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -36,7 +37,7 @@ function GoogleButtonInner({ accountType }: GoogleButtonProps) {
   }, [accountType, next]);
 
   useEffect(() => {
-    if (error) alertRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (error) alertRef.current?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
   }, [error]);
 
   return (

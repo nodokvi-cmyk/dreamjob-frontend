@@ -103,7 +103,13 @@ export function VacancyTrack({ vacancy, now }: { vacancy: Vacancy; now: number }
         />
         <span className="flex flex-col gap-1">
           <span className={cn("transit-label text-base leading-none", !ended && "text-on-enamel-muted")}>
-            {endName} <time dateTime={vacancy.deadline}>{formatDate(vacancy.deadline)}</time>
+            {endName}
+            {vacancy.status === "closed" ? null : (
+              <>
+                {" "}
+                <time dateTime={vacancy.deadline}>{formatDate(vacancy.deadline)}</time>
+              </>
+            )}
           </span>
           {ended ? null : (
             <span

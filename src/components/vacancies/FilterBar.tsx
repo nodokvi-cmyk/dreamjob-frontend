@@ -65,9 +65,18 @@ export function FilterBar({ query, total }: { query: VacancyQuery; total: number
   const [sheetOpen, setSheetOpen] = useState(false);
   const keyword = useDraft(query.q ?? "", (value) => apply({ q: value || undefined }));
   const place = useDraft(query.location ?? "", (value) => apply({ location: value || undefined }));
+  const salary = useDraft(query.salaryMin === undefined ? "" : String(query.salaryMin), (value) => {
+    const amount = Number(value);
+    apply({ salaryMin: value && amount >= 1 && amount <= SALARY_MAX ? amount : undefined });
+  });
   const extraCount = sheetFilterCount(query);
 
   useLayoutEffect(() => () => setSheetOpen(false), []);
+
+  const changeSheet = (open: boolean) => {
+    if (!open) salary.flush();
+    setSheetOpen(open);
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -120,11 +129,11 @@ export function FilterBar({ query, total }: { query: VacancyQuery; total: number
       </form>
 
       <div className="hidden md:block">
-        <FilterControls query={query} layout="row" />
+        <FilterControls query={query} layout="row" salary={salary} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <Sheet open={sheetOpen} onOpenChange={changeSheet}>
           <SheetTrigger asChild>
             <Button variant="outline" className="md:hidden">
               <SlidersHorizontalIcon aria-hidden />
@@ -147,11 +156,11 @@ export function FilterBar({ query, total }: { query: VacancyQuery; total: number
               <SheetDescription>Every change updates the list right away.</SheetDescription>
             </SheetHeader>
             <div className="overflow-y-auto px-5 py-5">
-              <FilterControls query={query} layout="stack" />
+              <FilterControls query={query} layout="stack" salary={salary} />
             </div>
             <SheetFooter className="flex-row gap-3 border-t border-border px-5 py-4">
               <ClearAll query={query} className="flex-1" variant="outline" size="lg" />
-              <Button size="lg" className="flex-[2]" onClick={() => setSheetOpen(false)}>
+              <Button size="lg" className="flex-[2]" onClick={() => changeSheet(false)}>
                 {pending ? "Updating…" : total === null ? "Show vacancies" : `Show ${total} ${total === 1 ? "vacancy" : "vacancies"}`}
               </Button>
             </SheetFooter>
@@ -174,13 +183,17 @@ function Field({ label, htmlFor, children, className }: { label: string; htmlFor
   );
 }
 
-function FilterControls({ query, layout }: { query: VacancyQuery; layout: "row" | "stack" }) {
+function FilterControls({
+  query,
+  layout,
+  salary,
+}: {
+  query: VacancyQuery;
+  layout: "row" | "stack";
+  salary: ReturnType<typeof useDraft>;
+}) {
   const { apply } = useVacancySearch();
   const id = useId();
-  const salary = useDraft(query.salaryMin === undefined ? "" : String(query.salaryMin), (value) => {
-    const amount = Number(value);
-    apply({ salaryMin: value && amount >= 1 && amount <= SALARY_MAX ? amount : undefined });
-  });
   const trigger = "w-full";
   const currencyRequired = salary.draft !== "" || needsCurrency(query);
   const currency = query.currency ?? (currencyRequired ? PAY_CURRENCY_DEFAULT : undefined);
