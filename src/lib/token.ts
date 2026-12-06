@@ -1,6 +1,7 @@
 import type { AuthRole, TokenPayload } from "@/types";
 
 const TOKEN_KEY = "token";
+const SKEW_KEY = "tokenClockSkew";
 const AUTH_ROLES: readonly AuthRole[] = ["user", "admin", "company"];
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
@@ -18,13 +19,29 @@ function read(): string | null {
   }
 }
 
+function readSkew(): number {
+  try {
+    const skew = Number(window.localStorage.getItem(SKEW_KEY));
+    return Number.isFinite(skew) ? skew : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function localExpiry(payload: TokenPayload): number {
+  return payload.exp * 1000 + readSkew();
+}
+
 export const tokenStore = {
   get(): string | null {
     if (typeof window === "undefined") return null;
     return read();
   },
   set(token: string) {
+    const issuedAt = decodeToken(token)?.iat;
     try {
+      if (issuedAt === undefined) window.localStorage.removeItem(SKEW_KEY);
+      else window.localStorage.setItem(SKEW_KEY, String(Date.now() - issuedAt * 1000));
       window.localStorage.setItem(TOKEN_KEY, token);
     } catch {}
     emit();
@@ -32,6 +49,7 @@ export const tokenStore = {
   clear() {
     try {
       window.localStorage.removeItem(TOKEN_KEY);
+      window.localStorage.removeItem(SKEW_KEY);
     } catch {}
     emit();
   },
@@ -66,10 +84,13 @@ export function decodeToken(token: string): TokenPayload | null {
       return null;
     }
     const { accountId, accountRole, exp } = data;
+    const iat = "iat" in data && typeof data.iat === "number" ? data.iat : undefined;
     const role = AUTH_ROLES.find((option) => option === accountRole);
     if (typeof accountId !== "string" || !OBJECT_ID.test(accountId)) return null;
     if (role === undefined || typeof exp !== "number") return null;
-    return { accountId, accountRole: role, exp };
+    return iat === undefined
+      ? { accountId, accountRole: role, exp }
+      : { accountId, accountRole: role, exp, iat };
   } catch {
     return null;
   }

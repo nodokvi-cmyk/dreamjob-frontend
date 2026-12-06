@@ -10,6 +10,7 @@ export interface TokenPayload {
   accountId: string;
   accountRole: AuthRole;
   exp: number;
+  iat?: number;
 }
 
 export interface TokenResponse {

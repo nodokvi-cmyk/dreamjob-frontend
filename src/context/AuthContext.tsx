@@ -12,7 +12,7 @@ import {
 } from "react";
 import { emailChangeDraft } from "@/lib/authDraft";
 import { chatStore } from "@/lib/chat";
-import { decodeToken, tokenStore } from "@/lib/token";
+import { decodeToken, localExpiry, tokenStore } from "@/lib/token";
 import { ApiError, onAccountGone, onPasswordSetupRequired } from "@/services/api";
 import { getSession } from "@/services/auth.service";
 import type { Session } from "@/types";
@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!payload) return;
-    const remaining = payload.exp * 1000 - Date.now();
+    const remaining = localExpiry(payload) - Date.now();
     if (remaining <= 0) {
       tokenStore.clear();
       return;
