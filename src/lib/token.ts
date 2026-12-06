@@ -37,14 +37,17 @@ export const tokenStore = {
     if (typeof window === "undefined") return null;
     return read();
   },
-  set(token: string) {
+  set(token: string): boolean {
     const issuedAt = decodeToken(token)?.iat;
+    let saved = false;
     try {
       if (issuedAt === undefined) window.localStorage.removeItem(SKEW_KEY);
       else window.localStorage.setItem(SKEW_KEY, String(Date.now() - issuedAt * 1000));
       window.localStorage.setItem(TOKEN_KEY, token);
+      saved = true;
     } catch {}
     emit();
+    return saved;
   },
   clear() {
     try {

@@ -40,6 +40,8 @@ interface Loaded {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const MAX_TIMEOUT = 2_147_483_647;
+const EXPIRY_GRACE = 60_000;
+const STORAGE_BLOCKED = "Your browser is blocking site storage, allow it to sign in.";
 
 function getServerToken(): undefined {
   return undefined;
@@ -73,11 +75,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       tokenStore.clear();
       return;
     }
+    const check = () => {
+      if (localExpiry(payload) <= Date.now()) tokenStore.clear();
+    };
     const timer = window.setTimeout(
       () => tokenStore.clear(),
       Math.min(remaining, MAX_TIMEOUT),
     );
-    return () => window.clearTimeout(timer);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
   }, [payload]);
 
   useEffect(() => {
@@ -113,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (nextToken: string) => {
       const session = await load(nextToken);
       chatStore.clear();
-      tokenStore.set(nextToken);
+      if (!tokenStore.set(nextToken)) throw new Error(STORAGE_BLOCKED);
       return session;
     },
     [load],
@@ -152,7 +163,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(
     () =>
       onAccountGone((sentToken) => {
-        if (tokenStore.get() === sentToken) signOut();
+        if (tokenStore.get() !== sentToken) return;
+        const sent = decodeToken(sentToken);
+        if (sent && localExpiry(sent) - Date.now() <= EXPIRY_GRACE) tokenStore.clear();
+        else signOut();
       }),
     [signOut],
   );
