@@ -2,7 +2,7 @@
 
 import { ShieldAlertIcon } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { FormAlert } from "@/components/form/FormAlert";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,9 @@ export function ApplyForm({ vacancy, kind, previousStatus, hasProfileCv, onSent 
   const [keepPrevious, setKeepPrevious] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const [repeatOpen, setRepeatOpen] = useState(false);
+  const pickerId = useId();
+  const cvPickerId = `${pickerId}-cv`;
+  const letterPickerId = `${pickerId}-letter`;
 
   const keep = afterReject && keepPrevious;
   const newCv = cvSource === "profile" || (cvSource === "upload" && cvFile !== null);
@@ -92,7 +95,9 @@ export function ApplyForm({ vacancy, kind, previousStatus, hasProfileCv, onSent 
     event.preventDefault();
     const found = validate();
     setErrors((current) => ({ ...found, coverLetter: current.coverLetter }));
-    if (found.message || found.cv) return;
+    const fileProblem = found.cv ? cvPickerId : errors.coverLetter ? letterPickerId : null;
+    if (fileProblem) document.getElementById(fileProblem)?.focus();
+    if (found.message || fileProblem) return;
     const repeat =
       afterReject &&
       repeatsPrevious({ message, newCv, newCoverLetter: letter !== null, keepPrevious }, previous);
@@ -153,6 +158,7 @@ export function ApplyForm({ vacancy, kind, previousStatus, hasProfileCv, onSent 
           {cvSource === "upload" ? (
             <PdfPicker
               label="Choose CV"
+              buttonId={cvPickerId}
               file={cvFile}
               error={errors.cv}
               disabled={pending}
@@ -176,6 +182,7 @@ export function ApplyForm({ vacancy, kind, previousStatus, hasProfileCv, onSent 
         </p>
         <PdfPicker
           label="Choose cover letter"
+          buttonId={letterPickerId}
           file={letter}
           error={errors.coverLetter}
           disabled={pending}

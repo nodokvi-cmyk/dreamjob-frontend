@@ -11,10 +11,11 @@ interface PdfPickerProps {
   file: File | null;
   error?: string;
   disabled?: boolean;
+  buttonId?: string;
   onPick: (file: File | null, problem: string | null) => void;
 }
 
-export function PdfPicker({ label, file, error, disabled, onPick }: PdfPickerProps) {
+export function PdfPicker({ label, file, error, disabled, buttonId, onPick }: PdfPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
 
@@ -56,6 +57,7 @@ export function PdfPicker({ label, file, error, disabled, onPick }: PdfPickerPro
         </div>
       ) : (
         <Button
+          id={buttonId}
           type="button"
           variant="outline"
           size="sm"
@@ -69,9 +71,23 @@ export function PdfPicker({ label, file, error, disabled, onPick }: PdfPickerPro
         </Button>
       )}
       {error ? (
-        <p id={`${id}-error`} className="text-sm font-medium text-destructive">
-          {error}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p id={`${id}-error`} role="alert" className="text-sm font-medium text-destructive">
+            {error}
+          </p>
+          {file ? null : (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={disabled}
+              aria-describedby={`${id}-error`}
+              onClick={() => onPick(null, null)}
+            >
+              Remove
+            </Button>
+          )}
+        </div>
       ) : null}
     </div>
   );
