@@ -68,10 +68,14 @@ async function loadCompanyName(companyId: string | undefined): Promise<string | 
   if (!companyId) return null;
   try {
     const company = await getPublicCompany(companyId);
-    return company?.companyName.trim() || "Company";
+    return company?.companyName.trim() || null;
   } catch {
-    return "Company";
+    return null;
   }
+}
+
+function companyLabel(fromProfile: string | null, result: Paginated<VacancyCard> | null): string {
+  return fromProfile || result?.items[0]?.companyName.trim() || "Company";
 }
 
 export default async function VacanciesPage({ searchParams }: PageProps<"/vacancies">) {
@@ -90,16 +94,14 @@ export default async function VacanciesPage({ searchParams }: PageProps<"/vacanc
             </h1>
             {query.companyId ? (
               <div className="flex flex-wrap items-center gap-3">
-                {companyName ? (
-                  <Link
-                    href={vacanciesHref(withoutCompany(query))}
-                    className="inline-flex h-9 w-fit max-w-full items-center gap-1.5 rounded-full border border-foreground/20 bg-card pr-2 pl-3.5 text-sm font-medium text-foreground transition-colors hover:border-foreground/45 hover:bg-muted"
-                  >
-                    <span className="truncate">Company: {companyName}</span>
-                    <XIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="sr-only">Remove company filter</span>
-                  </Link>
-                ) : null}
+                <Link
+                  href={vacanciesHref(withoutCompany(query))}
+                  className="inline-flex h-9 w-fit max-w-full items-center gap-1.5 rounded-full border border-foreground/20 bg-card pr-2 pl-3.5 text-sm font-medium text-foreground transition-colors hover:border-foreground/45 hover:bg-muted"
+                >
+                  <span className="truncate">Company: {companyLabel(companyName, result)}</span>
+                  <XIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="sr-only">Remove company filter</span>
+                </Link>
                 <PeriodSwitch query={query} />
               </div>
             ) : null}
