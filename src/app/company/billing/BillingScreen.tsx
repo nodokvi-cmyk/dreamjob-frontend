@@ -65,7 +65,7 @@ function useCheckoutReturn(): ReturnNotice | null {
     }
     confirmPayment(sessionId)
       .then(async (result) => {
-        await refresh();
+        await refresh().catch(() => undefined);
         if (!result.paid) {
           setNotice({ tone: "attention", message: "Payment not completed." });
         } else if (result.kind === "subscription" && result.plan) {

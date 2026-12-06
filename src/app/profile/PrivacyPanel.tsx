@@ -47,7 +47,7 @@ export function PrivacyPanel({ accountId, account }: { accountId: string; accoun
     <div className="flex flex-col gap-8">
       <ToggleRow
         label="Public profile"
-        hint="When this is off, everyone except you sees only your name and photo, and companies can't open your CV."
+        hint="When this is off, everyone except you sees only your name and photo, and companies can't open your CV. Approved companies still see your publications that are live and open to invites, and our admins see your active ones."
         checked={account.isProfilePublic}
         disabled={busy}
         onToggle={toggleProfile}

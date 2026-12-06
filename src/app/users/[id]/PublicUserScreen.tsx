@@ -94,7 +94,10 @@ function ProfileView({ user, owner, admin, onInvited }: ProfileViewProps) {
           <LockIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-1">
             <p className="font-semibold">This profile is private</p>
-            <p className="text-muted-foreground">Only the name and photo are shown.</p>
+            <p className="text-muted-foreground">
+              Only the name and photo are shown. Approved companies also see publications that are live and open to
+              invites.
+            </p>
           </div>
         </div>
       ) : (

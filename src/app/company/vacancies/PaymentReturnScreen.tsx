@@ -91,7 +91,7 @@ export function PaymentReturnScreen() {
     }
     confirmPayment(sessionId)
       .then(async (result) => {
-        await refresh();
+        await refresh().catch(() => undefined);
         setOutcome(describe(result));
       })
       .catch((error: unknown) => setOutcome({ kind: "failed", message: formError(error).message }));

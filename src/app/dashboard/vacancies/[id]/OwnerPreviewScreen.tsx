@@ -15,7 +15,7 @@ import { VacancyDetailSkeleton, VacancyDetailView } from "@/components/vacancies
 import { useAuth } from "@/context/AuthContext";
 import { companyHref, editVacancyHref, routes, vacancyHref } from "@/lib/routes";
 import { formatDate, formatDateTime } from "@/lib/vacancy";
-import { canEdit, needsExtendToEdit, rejectedEditNote } from "@/lib/vacancyLifecycle";
+import { canEdit, needsExtendToEdit, rejectedEditNote, wasPublished } from "@/lib/vacancyLifecycle";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
 const STATUS_COPY: Record<OwnVacancy["status"], string> = {
@@ -26,6 +26,13 @@ const STATUS_COPY: Record<OwnVacancy["status"], string> = {
   closed: "It's off the vacancy list. Its public page shows it as closed.",
   expired: "Its closing date has passed, so it's off the vacancy list.",
 };
+
+const REJECTED_DRAFT_COPY = "Only you can see this page. Edit it, then submit it again to send it for review.";
+
+function statusCopy(vacancy: OwnVacancy): string {
+  if (vacancy.status === "rejected" && !wasPublished(vacancy)) return REJECTED_DRAFT_COPY;
+  return STATUS_COPY[vacancy.status];
+}
 
 export function OwnerPreviewScreen({ id }: { id: string }) {
   const { session } = useAuth();
@@ -57,7 +64,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
               </span>
             </div>
             <p className="max-w-[62ch] text-[1.02rem]">
-              {STATUS_COPY[vacancy.status]}{" "}
+              {statusCopy(vacancy)}{" "}
               {publicPage ? (
                 <Link
                   href={vacancyHref(vacancy.id)}
