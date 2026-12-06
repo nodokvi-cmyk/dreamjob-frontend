@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyListCard } from "@/components/companies/CompanyListCard";
 import { CompanySearch } from "@/components/companies/CompanySearch";
+import { CompanySearchProvider } from "@/components/companies/CompanySearchProvider";
 import { CompanySortSelect } from "@/components/companies/CompanySortSelect";
 import { Button } from "@/components/ui/button";
 import { ListMessage, PastLastPage, ResultsError } from "@/components/vacancies/ListStates";
@@ -37,7 +38,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
   }
 
   return (
-    <>
+    <CompanySearchProvider query={query}>
       <div className="border-b border-border bg-card">
         <div className="mx-auto w-full max-w-7xl px-4 pt-10 pb-6 sm:px-6 md:pt-12 lg:px-8">
           <div className="flex max-w-5xl flex-col gap-6">
@@ -103,6 +104,6 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
           </div>
         </div>
       </div>
-    </>
+    </CompanySearchProvider>
   );
 }

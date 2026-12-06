@@ -7,6 +7,7 @@ import {
   useEffect,
   useEffectEvent,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -29,9 +30,14 @@ interface Keyed {
   map: MarksMap;
 }
 
+interface Patch {
+  patch: Partial<ViewerMarks>;
+  stamp: number;
+}
+
 interface PatchKeyed {
   key: string;
-  map: ReadonlyMap<string, Partial<ViewerMarks>>;
+  map: ReadonlyMap<string, Patch>;
 }
 
 interface ViewerMarksValue {
@@ -67,6 +73,12 @@ async function loadMarks(source: MarksSource, signal: AbortSignal): Promise<Mark
   return new Map();
 }
 
+function dropBefore(current: PatchKeyed | null, stamp: number): PatchKeyed | null {
+  if (!current) return null;
+  const kept = new Map([...current.map].filter(([, entry]) => entry.stamp > stamp));
+  return kept.size === current.map.size ? current : { key: current.key, map: kept };
+}
+
 export function ViewerMarksProvider({ source, children }: { source: MarksSource; children: ReactNode }) {
   const { status, session } = useAuth();
   const viewer: Viewer =
@@ -82,14 +94,19 @@ export function ViewerMarksProvider({ source, children }: { source: MarksSource;
 
   const [loaded, setLoaded] = useState<Keyed | null>(null);
   const [overrides, setOverrides] = useState<PatchKeyed | null>(null);
+  const stamp = useRef(0);
   const run = useEffectEvent(loadMarks);
   const currentSource = useEffectEvent(() => source);
 
   useEffect(() => {
     if (!key) return;
     const controller = new AbortController();
+    const startedAt = stamp.current;
     run(currentSource(), controller.signal).then(
-      (map) => setLoaded({ key, map }),
+      (map) => {
+        setLoaded({ key, map });
+        setOverrides((current) => dropBefore(current, startedAt));
+      },
       () => {
         if (!controller.signal.aborted) setLoaded({ key, map: new Map() });
       },
@@ -106,18 +123,20 @@ export function ViewerMarksProvider({ source, children }: { source: MarksSource;
     (id: string, fallback: ViewerMarks): ViewerMarks => ({
       ...fallback,
       ...loadedMap?.get(id),
-      ...overrideMap?.get(id),
+      ...overrideMap?.get(id)?.patch,
     }),
     [loadedMap, overrideMap],
   );
 
   const update = useCallback(
     (id: string, patch: Partial<ViewerMarks>) => {
+      stamp.current += 1;
+      const now = stamp.current;
       setOverrides((current) => {
-        const base = current?.key === overrideKey ? current.map : new Map<string, Partial<ViewerMarks>>();
+        const base = current?.key === overrideKey ? current.map : new Map<string, Patch>();
         const next = new Map(base);
         const previous = next.get(id);
-        next.set(id, { ...previous, ...patch });
+        next.set(id, { patch: { ...previous?.patch, ...patch }, stamp: now });
         return { key: overrideKey, map: next };
       });
     },

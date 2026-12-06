@@ -1,30 +1,15 @@
 "use client";
 
 import { ArrowRightIcon, MapPinIcon, SearchIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useTransition, type FormEvent } from "react";
+import { type FormEvent } from "react";
+import { useCompanySearch } from "@/components/companies/CompanySearchProvider";
 import { Button } from "@/components/ui/button";
 import { useDraft } from "@/components/vacancies/useDraft";
-import { companiesHref } from "@/lib/companyQuery";
 import { LOCATION_MAX, QUERY_MAX } from "@/lib/vacancyQuery";
 import type { CompanyQuery } from "@/types";
 
 export function CompanySearch({ query }: { query: CompanyQuery }) {
-  const router = useRouter();
-  const [, startTransition] = useTransition();
-  const target = useRef(query);
-
-  useEffect(() => {
-    target.current = query;
-  }, [query]);
-
-  const go = (patch: CompanyQuery) => {
-    const next: CompanyQuery = { ...target.current, ...patch, page: undefined };
-    target.current = next;
-    startTransition(() => {
-      router.push(companiesHref(next), { scroll: false });
-    });
-  };
+  const { apply: go } = useCompanySearch();
 
   const keyword = useDraft(query.q ?? "", (value) => go({ q: value || undefined }));
   const place = useDraft(query.location ?? "", (value) => go({ location: value || undefined }));

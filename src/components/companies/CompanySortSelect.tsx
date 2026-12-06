@@ -1,18 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useTransition } from "react";
+import { useCompanySearch } from "@/components/companies/CompanySearchProvider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  COMPANY_SORTS,
-  COMPANY_SORT_LABELS,
-  DEFAULT_COMPANY_SORT,
-  companiesHref,
-} from "@/lib/companyQuery";
+import { COMPANY_SORTS, COMPANY_SORT_LABELS, DEFAULT_COMPANY_SORT } from "@/lib/companyQuery";
 import type { CompanyQuery, CompanySort } from "@/types";
 
 export function CompanySortSelect({ query }: { query: CompanyQuery }) {
-  const router = useRouter();
+  const { apply } = useCompanySearch();
   const id = useId();
   const [pending, startTransition] = useTransition();
   const current = query.sort ?? DEFAULT_COMPANY_SORT;
@@ -20,9 +15,7 @@ export function CompanySortSelect({ query }: { query: CompanyQuery }) {
   function change(value: string) {
     const next: CompanySort | undefined = COMPANY_SORTS.find((sort) => sort === value);
     if (!next) return;
-    startTransition(() => {
-      router.push(companiesHref({ ...query, sort: next, page: undefined }), { scroll: false });
-    });
+    apply({ sort: next }, startTransition);
   }
 
   return (
