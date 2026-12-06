@@ -50,7 +50,10 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
   if (state.status === "failed") return <OwnerLoadError error={state.error} onRetry={reload} />;
 
   const { vacancy, now } = state.data;
-  const publicPage = vacancy.status === "published" || vacancy.status === "closed";
+  const publicPage =
+    vacancy.status === "published" ||
+    vacancy.status === "closed" ||
+    (vacancy.status === "expired" && wasPublished(vacancy));
 
   return (
     <div className="flex flex-1 flex-col">

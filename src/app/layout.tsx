@@ -1,48 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed, Noto_Sans_Georgian } from "next/font/google";
 import Script from "next/script";
 import { CompanyNotice } from "@/components/layout/CompanyNotice";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { AuthProvider } from "@/context/AuthContext";
+import { fontStacks, fontVariables } from "@/lib/fonts";
 import { SITE_URL } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
-
-const barlow = Barlow({
-  variable: "--font-barlow",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-
-const lari = Noto_Sans_Georgian({
-  subsets: ["latin-ext"],
-  axes: ["wdth"],
-  preload: false,
-  adjustFontFallback: false,
-});
-
-function familyParts(family: string): string[] {
-  return family.split(",").map((part) => part.trim());
-}
-
-function withLari(family: string): string {
-  const [primary, ...fallbacks] = familyParts(family);
-  const [lariFamily] = familyParts(lari.style.fontFamily);
-  return [primary, lariFamily, ...fallbacks, "sans-serif"].join(", ");
-}
-
-const fontStacks = {
-  "--font-stack-sans": withLari(barlow.style.fontFamily),
-  "--font-stack-display": withLari(barlowCondensed.style.fontFamily),
-};
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
@@ -66,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${barlow.variable} ${barlowCondensed.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
       style={fontStacks}
     >
       <body className="flex min-h-full flex-col">
