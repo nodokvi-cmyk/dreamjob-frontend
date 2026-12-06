@@ -56,6 +56,15 @@ export function DeleteAccount({ accountId, accountType, plan }: DeleteAccountPro
       <ul className="flex max-w-[62ch] list-disc flex-col gap-1.5 pl-5 text-muted-foreground">
         <li>Your profile, {company ? "logo" : "photo, CV"} and sign-in are removed for good.</li>
         {company ? <li>All your vacancies, their photos, applications and bookmarks are deleted too.</li> : null}
+        {company ? null : (
+          <li>
+            Your publications with their files, the invitations you received, your bookmarks, company ratings and
+            notifications are deleted too.
+          </li>
+        )}
+        {company ? null : (
+          <li>Companies keep your applications as &ldquo;Deleted user&rdquo;, without your name, files or message.</li>
+        )}
         {company ? <li>Your billing account is closed at once and your saved cards are removed.</li> : null}
         {paidPlan ? (
           <li>Your paid plan is cancelled: no more monthly charges, no refund for the rest of the month, and unused credits are lost.</li>
@@ -83,7 +92,7 @@ export function DeleteAccount({ accountId, accountType, plan }: DeleteAccountPro
                     <p>
                       {company
                         ? "This deletes your company profile, logo, every vacancy you posted with its photos and applications. It can't be undone."
-                        : "This deletes your profile, photo and CV. It can't be undone."}
+                        : "This deletes your profile, photo, CV, publications, received invitations, bookmarks and ratings. Companies keep your applications as “Deleted user”, without your name, files or message. It can't be undone."}
                     </p>
                     {company ? (
                       <p className="text-foreground">
