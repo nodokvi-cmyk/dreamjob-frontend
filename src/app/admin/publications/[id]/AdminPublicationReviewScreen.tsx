@@ -132,6 +132,7 @@ export function AdminPublicationReviewScreen({ id }: { id: string }) {
               size="default"
               onDone={(message) => {
                 setFailure(null);
+                setProblem(null);
                 succeed(message);
                 reload();
               }}

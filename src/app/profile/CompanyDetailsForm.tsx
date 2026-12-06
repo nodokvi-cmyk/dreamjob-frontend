@@ -1,13 +1,17 @@
 "use client";
 
+import { CreditCardIcon } from "lucide-react";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { FormAlert } from "@/components/form/FormAlert";
 import { TextAreaField, TextField } from "@/components/form/TextField";
 import { SaveRow } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { problem } from "@/lib/errors";
 import { PHONE_HINT, PHONE_PATTERN, splitList } from "@/lib/form";
+import { routes } from "@/lib/routes";
 import { updateCompany } from "@/services/companies.service";
 import type { CompanyUpdateInput, CurrentCompany } from "@/types";
 
@@ -20,6 +24,41 @@ function isWebUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+function ProfileGap({ account }: { account: CurrentCompany }) {
+  if (account.isProfileComplete) return null;
+  const missing = [
+    account.companyName.trim() ? null : "your company name",
+    account.description.trim() ? null : "a description",
+  ].filter((item): item is string => item !== null);
+  const needsPlan = !account.plan;
+  const details = missing.join(" and ");
+
+  let title = "Complete your company profile";
+  let body = "Our team reviews your company once your profile is complete.";
+  if (missing.length > 0 && needsPlan) {
+    body = `Add ${details}, then choose a plan on the Billing page. Our team reviews your company once all are done.`;
+  } else if (missing.length > 0) {
+    body = `Add ${details}. Our team reviews your company once ${missing.length > 1 ? "both are" : "it is"} saved.`;
+  } else if (needsPlan) {
+    title = "Choose a plan";
+    body = "Your details are saved. Choose a plan to finish your profile, and our team reviews your company after that.";
+  }
+
+  return (
+    <FormAlert tone="attention" message={title}>
+      <p>{body}</p>
+      {needsPlan ? (
+        <Button asChild size="sm" variant="outline" className="mt-3 w-fit">
+          <Link href={routes.billing}>
+            <CreditCardIcon aria-hidden />
+            Go to Billing
+          </Link>
+        </Button>
+      ) : null}
+    </FormAlert>
+  );
 }
 
 export function CompanyDetailsForm({
@@ -98,12 +137,7 @@ export function CompanyDetailsForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      {account.isProfileComplete ? null : (
-        <FormAlert tone="attention" message="Complete your company profile">
-          Add your company name and a description. Our team reviews your company once both are
-          saved.
-        </FormAlert>
-      )}
+      <ProfileGap account={account} />
       <TextField
         label="Company name"
         name="organization"

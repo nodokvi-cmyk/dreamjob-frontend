@@ -111,6 +111,7 @@ function OwnerPublication({ id }: { id: string }) {
             now={now}
             onError={setProblem}
             onChanged={(_, message) => {
+              setProblem(null);
               succeed(message);
               reload();
             }}
