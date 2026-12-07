@@ -31,6 +31,19 @@ export function CompanyList({ companies, onDone, onStale }: CompanyListProps) {
   );
 }
 
+function approvalBlockedReason(company: Pick<Company, "companyName" | "description" | "plan">): string {
+  const fields = [
+    company.companyName.trim() ? null : "name",
+    company.description.trim() ? null : "description",
+  ].filter((field) => field !== null);
+  const steps = [
+    fields.length > 0 ? `adds its ${fields.join(" and ")}` : null,
+    company.plan ? null : "chooses a plan",
+  ].filter((step) => step !== null);
+  if (steps.length === 0) return "Approval is off until the company profile is complete.";
+  return `Approval is off until the company ${steps.join(" and ")}.`;
+}
+
 function CompanyRow({
   company,
   onDone,
@@ -151,9 +164,7 @@ function CompanyRow({
         {!company.approved && !company.isProfileComplete ? (
           <p id={reasonId} className="flex max-w-xs items-start gap-2 text-sm text-muted-foreground md:text-right">
             <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 md:order-2" />
-            {company.companyName.trim() && company.description.trim() && !company.plan
-              ? "Approval is off until the company chooses a plan."
-              : "Approval is off until the company adds its name and description and chooses a plan."}
+            {approvalBlockedReason(company)}
           </p>
         ) : null}
       </div>
