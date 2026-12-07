@@ -104,10 +104,14 @@ function UserRow({ user, self, onDeleted }: { user: User; self: boolean; onDelet
                 <span className="font-semibold text-foreground">{name}</span> ({user.email}) is deleted for good. It
                 can&apos;t be undone.
               </p>
-              <p>
-                Their profile, photo, CV, bookmarks, notifications, publications and received invitations are removed. Their applications stay for companies
-                as &ldquo;Deleted user&rdquo;, with no name, files or message.
-              </p>
+              {admin ? (
+                <p>Their admin account is removed, and they can no longer sign in.</p>
+              ) : (
+                <p>
+                  Their profile, photo, CV, bookmarks, notifications, publications and received invitations are removed. Their applications stay for companies
+                  as &ldquo;Deleted user&rdquo;, with no name, files or message.
+                </p>
+              )}
             </div>
           }
           confirmLabel="Delete for good"
