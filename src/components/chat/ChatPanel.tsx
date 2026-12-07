@@ -11,24 +11,16 @@ import {
   type KeyboardEvent,
 } from "react";
 import { ChatCards } from "@/components/chat/ChatCards";
-import { Button } from "@/components/ui/button";
 import {
-  CHAT_COUNTER_FROM,
-  CHAT_MESSAGE_MAX,
-  CHAT_PASTE_CUT,
-  CHAT_TIMED_OUT,
-  CHAT_TIMEOUT_MS,
-  CHAT_TOO_FAST,
-  chatGreeting,
-  chatStore,
-  chatWindow,
-  newEntryId,
-  type ChatEntry,
-} from "@/lib/chat";
-import { formError } from "@/lib/errors";
+  clearChatFailure,
+  lastChatFailure,
+  runningChat,
+  sendChatMessage,
+  type ChatOutcome,
+} from "@/components/chat/chatRequest";
+import { Button } from "@/components/ui/button";
+import { CHAT_COUNTER_FROM, CHAT_MESSAGE_MAX, CHAT_PASTE_CUT, chatGreeting, chatStore, type ChatEntry } from "@/lib/chat";
 import { cn } from "@/lib/utils";
-import { ApiError, DAILY_LIMIT_MESSAGE } from "@/services/api";
-import { sendChat } from "@/services/chat.service";
 import type { AuthRole } from "@/types";
 
 interface ChatPanelProps {
@@ -37,24 +29,15 @@ interface ChatPanelProps {
   onClose: () => void;
 }
 
-function errorText(error: unknown, timedOut: boolean): string {
-  if (timedOut) return CHAT_TIMED_OUT;
-  if (error instanceof ApiError && error.status === 429) {
-    return error.message === DAILY_LIMIT_MESSAGE ? error.message : CHAT_TOO_FAST;
-  }
-  if (error instanceof ApiError && error.status === 503) return error.message;
-  return formError(error).message;
-}
-
 export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
   const titleId = useId();
   const inputId = useId();
   const [entries, setEntries] = useState<ChatEntry[]>(() => chatStore.read(owner));
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(() => lastChatFailure(owner)?.text ?? "");
   const [cut, setCut] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const controller = useRef<AbortController | null>(null);
+  const [pending, setPending] = useState(() => runningChat(owner) !== null);
+  const [error, setError] = useState<string | null>(() => lastChatFailure(owner)?.error ?? null);
+  const alive = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const showCount = draft.length > CHAT_COUNTER_FROM;
@@ -68,40 +51,36 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
   }, [entries.length, pending]);
 
   useEffect(() => {
+    alive.current = true;
+    clearChatFailure();
     inputRef.current?.focus();
-    return () => controller.current?.abort();
-  }, []);
+    const running = runningChat(owner);
+    if (running) void running.then(settle);
+    return () => {
+      alive.current = false;
+    };
+  }, [owner]);
+
+  function settle(outcome: ChatOutcome) {
+    if (!alive.current) return;
+    setEntries(outcome.entries);
+    setPending(false);
+    if (outcome.ok) return;
+    clearChatFailure();
+    setDraft(outcome.text);
+    setError(outcome.error);
+  }
 
   async function send() {
     const text = draft.trim();
     if (!text || pending) return;
-    const previous = entries;
-    const next = [...previous, { id: newEntryId(), role: "user" as const, content: text, cards: [] }];
+    const { next, done } = sendChatMessage(owner, entries, text);
     setEntries(next);
     setDraft("");
     setCut(false);
     setError(null);
     setPending(true);
-    const current = new AbortController();
-    controller.current = current;
-    let timedOut = false;
-    const timer = window.setTimeout(() => {
-      timedOut = true;
-      current.abort();
-    }, CHAT_TIMEOUT_MS);
-    try {
-      const reply = await sendChat(chatWindow(next), current.signal);
-      setEntries([...next, { id: newEntryId(), role: "assistant", content: reply.reply, cards: reply.cards }]);
-    } catch (caught: unknown) {
-      if (current.signal.aborted && !timedOut) return;
-      setEntries(previous);
-      setDraft(text);
-      setError(errorText(caught, timedOut));
-    } finally {
-      window.clearTimeout(timer);
-      if (controller.current === current) controller.current = null;
-      setPending(false);
-    }
+    settle(await done);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -231,7 +210,7 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
             onChange={(event) => handleChange(event.target.value)}
             onPaste={handlePaste}
             onKeyDown={handleKey}
-            aria-describedby={`${inputId}-count`}
+            aria-describedby={showCount ? `${inputId}-count` : undefined}
             placeholder="Type a message"
             className="max-h-40 min-h-11 flex-1 resize-none rounded-[12px] border border-input bg-card px-3 py-2 text-[0.95rem] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
           />

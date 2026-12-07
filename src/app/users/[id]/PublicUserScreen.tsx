@@ -152,6 +152,7 @@ function ProfilePublications({ publications, admin, onInvited }: ProfilePublicat
                     publication={publication}
                     quota={quotaValue}
                     onInvited={() => invited(publication.title)}
+                    onFailed={quota.reload}
                   />
                 ) : undefined
               }

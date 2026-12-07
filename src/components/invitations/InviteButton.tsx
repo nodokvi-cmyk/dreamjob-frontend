@@ -2,7 +2,7 @@
 
 import { MailIcon } from "lucide-react";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { useLoad } from "@/components/dashboard/useLoad";
 import { FieldFrame } from "@/components/form/TextField";
@@ -37,13 +37,22 @@ interface InviteButtonProps {
   publication: { id: string; title: string; invitation: InvitationState };
   quota: InvitationQuota | null;
   onInvited: () => void;
+  onFailed: () => void;
   excludeVacancyId?: string | null;
   size?: "sm" | "default";
 }
 
-export function InviteButton({ publication, quota, onInvited, excludeVacancyId = null, size = "sm" }: InviteButtonProps) {
+export function InviteButton({
+  publication,
+  quota,
+  onInvited,
+  onFailed,
+  excludeVacancyId = null,
+  size = "sm",
+}: InviteButtonProps) {
   const [vacancyId, setVacancyId] = useState("");
   const [message, setMessage] = useState("");
+  const failed = useRef(false);
   const out = quota !== null && quotaLeft(quota) === 0;
   const again = publication.invitation !== "none";
   const label = again ? "Invite again" : "Invite";
@@ -70,6 +79,9 @@ export function InviteButton({ publication, quota, onInvited, excludeVacancyId =
         if (open) return;
         setVacancyId("");
         setMessage("");
+        if (!failed.current) return;
+        failed.current = false;
+        onFailed();
       }}
       title={again ? "Invite again" : "Invite to apply"}
       description={
@@ -93,7 +105,12 @@ export function InviteButton({ publication, quota, onInvited, excludeVacancyId =
         if (countWords(text) > INVITE_MESSAGE_MAX_WORDS) {
           throw new Error(`Keep the message to ${INVITE_MESSAGE_MAX_WORDS} words.`);
         }
-        await invitePublication(publication.id, vacancyId, text);
+        try {
+          await invitePublication(publication.id, vacancyId, text);
+        } catch (error: unknown) {
+          failed.current = true;
+          throw error;
+        }
         onInvited();
       }}
     />

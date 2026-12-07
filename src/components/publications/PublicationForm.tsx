@@ -144,12 +144,10 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
     patchSlot(kind, { state: "uploading", error: null });
     try {
       const next = await uploadPublicationFile(publicationId, kind, file);
-      if (!alive.current) return false;
       setBase(next);
       patchSlot(kind, { state: "done" });
       return true;
     } catch (reason: unknown) {
-      if (!alive.current) return false;
       patchSlot(kind, { state: "failed", error: formError(reason, FILE_TOO_BIG).message });
       return false;
     }
@@ -182,7 +180,6 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
 
     let failures = 0;
     for (const kind of uploads) {
-      if (!alive.current) return;
       const ok = await uploadOne(publicationId, kind);
       if (!ok) failures += 1;
     }
@@ -489,15 +486,24 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
             </p>
           ) : null}
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-            <Button type="submit" size="lg" disabled={locked} className="w-full sm:w-auto">
+            <Button
+              type="submit"
+              size="lg"
+              aria-disabled={locked}
+              className={cn("w-full sm:w-auto", locked && "pointer-events-none opacity-50")}
+            >
               {phase === "saving" ? "Saving..." : creating ? "Create publication" : reviewNote ? "Save and send to review" : "Save changes"}
               {phase === "saving" ? null : <ArrowRightIcon aria-hidden />}
             </Button>
-            <Button asChild variant="outline" size="lg" className={cn("w-full sm:w-auto", locked && "pointer-events-none opacity-50")}>
-              <Link href={doneHref} aria-disabled={locked}>
+            {locked ? (
+              <Button type="button" variant="outline" size="lg" disabled className="w-full sm:w-auto">
                 Cancel
-              </Link>
-            </Button>
+              </Button>
+            ) : (
+              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+                <Link href={doneHref}>Cancel</Link>
+              </Button>
+            )}
             <Notice message={notice} />
           </div>
         </div>

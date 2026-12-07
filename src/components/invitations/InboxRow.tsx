@@ -69,7 +69,15 @@ export function InboxRow({ invitation, focused, onAccepted, onDeclined, onStale 
       pendingLabel="Accepting"
       icon={<CheckIcon aria-hidden />}
       onConfirm={async () => {
-        onAccepted(await acceptInvitation(invitation.id), vacancyTitle);
+        try {
+          onAccepted(await acceptInvitation(invitation.id), vacancyTitle);
+        } catch (error: unknown) {
+          if (error instanceof ApiError && (error.status === 400 || error.status === 404)) {
+            onStale(error.message);
+            return;
+          }
+          throw error;
+        }
       }}
     />
   );
@@ -190,7 +198,7 @@ export function InboxRow({ invitation, focused, onAccepted, onDeclined, onStale 
               try {
                 await declineInvitation(invitation.id);
               } catch (error: unknown) {
-                if (error instanceof ApiError && (error.status === 400 || error.status === 409)) {
+                if (error instanceof ApiError && (error.status === 400 || error.status === 404 || error.status === 409)) {
                   onStale(error.message);
                   return;
                 }

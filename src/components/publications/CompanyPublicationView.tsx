@@ -3,6 +3,7 @@
 import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { StaleAlert } from "@/components/admin/StaleAlert";
 import { FileButtons } from "@/components/applications/ApplicationFiles";
 import { InvitationLabel } from "@/components/board/BoardCard";
 import { useLoad } from "@/components/dashboard/useLoad";
@@ -48,9 +49,12 @@ function CompanyPublication({ id }: { id: string }) {
   const quota = useLoad("quota", (signal) => getInvitationQuota(signal));
   const quotaValue = quota.state.status === "ready" ? quota.state.data : null;
   const [problem, setProblem] = useState<string | null>(null);
+  const [stale, setStale] = useState<string | null>(null);
   const { notice, succeed } = useAction();
 
   const refresh = (message: string) => {
+    setProblem(null);
+    setStale(null);
     succeed(message);
     reload();
     quota.reload();
@@ -108,6 +112,7 @@ function CompanyPublication({ id }: { id: string }) {
                 size="default"
                 excludeVacancyId={publication.invitation === "declined" ? publication.invitedVacancyId : null}
                 onInvited={() => refresh("Invitation sent.")}
+                onFailed={quota.reload}
               />
               {quotaValue ? <p className="text-sm text-on-enamel-muted">{quotaText(quotaValue)}</p> : null}
             </>
@@ -119,7 +124,7 @@ function CompanyPublication({ id }: { id: string }) {
                 invitationId={publication.invitationId}
                 onDone={() => refresh("Invitation cancelled.")}
                 onStale={(message) => {
-                  setProblem(message);
+                  setStale(message);
                   reload();
                 }}
               />
@@ -179,6 +184,7 @@ function CompanyPublication({ id }: { id: string }) {
             </div>
             {problem ? <FormAlert tone="error" message={problem} /> : null}
           </div>
+          <StaleAlert message={stale} />
           <Notice message={notice} />
         </div>
       }
