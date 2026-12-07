@@ -17,7 +17,7 @@ import { extendVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
 interface ExtendVacancyProps {
-  vacancy: Pick<OwnVacancy, "id" | "title" | "deadline" | "freeWindowEndsAt">;
+  vacancy: Pick<OwnVacancy, "id" | "title" | "status" | "deadline" | "firstPublishedAt" | "freeWindowEndsAt">;
   account: Pick<CurrentCompany, "approved">;
   now: number;
   onExtended: (day: string) => void;
@@ -33,6 +33,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
   const dayAfter = addDays(currentDay, 1);
   const min = dayAfter > tomorrow ? dayAfter : tomorrow;
   const freeDay = vacancy.freeWindowEndsAt ? tbilisiDay(Date.parse(vacancy.freeWindowEndsAt)) : null;
+  const windowPaused = Boolean(vacancy.firstPublishedAt) && vacancy.status === "pending";
   const max = addDays(freeDay !== null && freeDay > today ? freeDay : today, MAX_DEADLINE_DAYS);
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(min);
@@ -113,6 +114,9 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                   <p>
                     It closes on <span className="font-medium text-foreground">{formatDate(vacancy.deadline)}</span>.
                     {freeDay ? ` Extending is free until about ${formatDay(freeDay)}.` : null}
+                    {freeDay && windowPaused
+                      ? " The free period is paused during review. The days come back when it is approved."
+                      : null}
                   </p>
                   <p>A date past that may cost 1 credit or a payment, and adds 60 days to the free window.</p>
                 </div>
