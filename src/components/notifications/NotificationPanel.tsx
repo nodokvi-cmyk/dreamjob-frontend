@@ -54,6 +54,7 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
   const clearAllRef = useRef<HTMLButtonElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
   const confirmTouched = useRef(false);
+  const opening = useRef(false);
   const loadKey = `${accountId}:${page}`;
   const overrides = patched.key === loadKey ? patched.items : null;
 
@@ -80,6 +81,16 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
   }
 
   async function open(item: AppNotification) {
+    if (opening.current) return;
+    opening.current = true;
+    try {
+      await openTarget(item);
+    } finally {
+      opening.current = false;
+    }
+  }
+
+  async function openTarget(item: AppNotification) {
     setMessage(null);
     if (!item.read) {
       markNotificationRead(item.id).then(patch, () => undefined);

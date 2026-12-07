@@ -19,6 +19,7 @@ import { REJECTED_NOTE, canEditPublication, publicationTiming } from "@/lib/publ
 import { editPublicationHref, routes } from "@/lib/routes";
 import { formatDateTime } from "@/lib/vacancy";
 import { getPublicationFile } from "@/services/publications.service";
+import type { Publication } from "@/types";
 
 export function PublicationScreen({ id }: { id: string }) {
   const { session } = useAuth();
@@ -32,11 +33,13 @@ function OwnerPublication({ id }: { id: string }) {
   const { state, reload } = usePublication(id);
   const { notice, succeed } = useAction();
   const [problem, setProblem] = useState<string | null>(null);
+  const [invites, setInvites] = useState<{ source: Publication; on: boolean } | null>(null);
 
   if (state.status === "loading") return <PublicationSkeleton />;
   if (state.status === "failed") return <PublicationLoadError error={state.error} onRetry={reload} />;
 
   const { publication, now } = state.data;
+  const acceptingInvites = invites?.source === publication ? invites.on : publication.acceptingInvites;
   const closedOrExpired = publication.status === "closed" || publication.status === "expired";
 
   return (
@@ -47,9 +50,10 @@ function OwnerPublication({ id }: { id: string }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <StatusBadge status={publication.status} />
           <InvitesSwitch
-            publication={publication}
+            publication={{ id: publication.id, acceptingInvites }}
             onError={setProblem}
             onChanged={(next) => {
+              setInvites({ source: publication, on: next.acceptingInvites });
               succeed(next.acceptingInvites ? "Companies can find and invite you again." : "Hidden from companies.");
               reload();
             }}
@@ -65,7 +69,7 @@ function OwnerPublication({ id }: { id: string }) {
               · Updated <time dateTime={publication.updatedAt}>{formatDateTime(publication.updatedAt)}</time>
             </span>
           </p>
-          {publication.acceptingInvites || closedOrExpired ? null : (
+          {acceptingInvites || closedOrExpired ? null : (
             <p className="text-[0.95rem] text-muted-foreground">
               Companies can&apos;t find or open it, and no new invitations come in. Invitations you already
               received stay. The 60-day timer keeps running.

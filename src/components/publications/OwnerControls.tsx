@@ -2,7 +2,7 @@
 
 import { CalendarPlusIcon, CircleStopIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { formError } from "@/lib/errors";
@@ -28,7 +28,6 @@ interface InvitesSwitchProps {
 }
 
 export function InvitesSwitch({ publication, onChanged, onError }: InvitesSwitchProps) {
-  const labelId = useId();
   const [pending, setPending] = useState(false);
   const on = publication.acceptingInvites;
 
@@ -50,7 +49,7 @@ export function InvitesSwitch({ publication, onChanged, onError }: InvitesSwitch
         type="button"
         role="switch"
         aria-checked={on}
-        aria-labelledby={labelId}
+        aria-label="Open to invites"
         onClick={toggle}
         disabled={pending}
         className={cn(
@@ -66,7 +65,7 @@ export function InvitesSwitch({ publication, onChanged, onError }: InvitesSwitch
           )}
         />
       </button>
-      <span id={labelId} className="transit-label text-[0.85rem]">
+      <span aria-hidden className="transit-label text-[0.85rem]">
         <span className={on ? "text-success-ink" : "text-muted-foreground"}>
           {on ? "Open to invites" : "Hidden from companies"}
         </span>
