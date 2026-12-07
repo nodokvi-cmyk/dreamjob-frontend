@@ -121,7 +121,7 @@ export function NotificationItem({ item, onOpen, onToggleLock, onDelete }: Notif
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={item.locked ? `Unlock. ${countdownText(item)}` : "Lock to keep it"}
+                  aria-label={item.locked ? `${countdownText(item)}. Unlock` : "Lock to keep it"}
                   onClick={onToggleLock}
                   className={item.locked ? "text-foreground" : "text-muted-foreground"}
                 >
