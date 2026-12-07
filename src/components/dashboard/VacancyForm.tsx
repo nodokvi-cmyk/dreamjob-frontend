@@ -25,7 +25,6 @@ import {
 import { CATEGORIES, matchCategory } from "@/lib/categories";
 import { formError } from "@/lib/errors";
 import { ownVacancyHref, routes } from "@/lib/routes";
-import { cn } from "@/lib/utils";
 import {
   CURRENCIES,
   EMPLOYMENT_TYPE_LABELS,
@@ -545,11 +544,15 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
               {phase === "saving" ? (uploading ? "Uploading photos" : pendingLabel) : submitLabel}
               {phase === "saving" ? null : <ArrowRightIcon aria-hidden />}
             </Button>
-            <Button asChild variant="outline" size="lg" className={cn("w-full sm:w-auto", locked && "pointer-events-none opacity-50")}>
-              <Link href={base ? ownVacancyHref(base.id) : routes.dashboard} aria-disabled={locked}>
+            {locked ? (
+              <Button type="button" variant="outline" size="lg" disabled className="w-full sm:w-auto">
                 Cancel
-              </Link>
-            </Button>
+              </Button>
+            ) : (
+              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+                <Link href={base ? ownVacancyHref(base.id) : routes.dashboard}>Cancel</Link>
+              </Button>
+            )}
             <Notice message={notice} />
           </div>
         </div>
