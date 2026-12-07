@@ -33,7 +33,13 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
   const dayAfter = addDays(currentDay, 1);
   const min = dayAfter > tomorrow ? dayAfter : tomorrow;
   const freeDay = vacancy.freeWindowEndsAt ? tbilisiDay(Date.parse(vacancy.freeWindowEndsAt)) : null;
-  const windowPaused = Boolean(vacancy.firstPublishedAt) && vacancy.status === "pending";
+  const pausedNote = !vacancy.firstPublishedAt
+    ? null
+    : vacancy.status === "pending"
+      ? " The free period is paused during review. The days come back when it is approved."
+      : vacancy.status === "rejected"
+        ? " The free period is paused until it is approved again. The days come back then."
+        : null;
   const max = addDays(freeDay !== null && freeDay > today ? freeDay : today, MAX_DEADLINE_DAYS);
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(min);
@@ -114,9 +120,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                   <p>
                     It closes on <span className="font-medium text-foreground">{formatDate(vacancy.deadline)}</span>.
                     {freeDay ? ` Extending is free until about ${formatDay(freeDay)}.` : null}
-                    {freeDay && windowPaused
-                      ? " The free period is paused during review. The days come back when it is approved."
-                      : null}
+                    {freeDay ? pausedNote : null}
                   </p>
                   <p>A date past that may cost 1 credit or a payment, and adds 60 days to the free window.</p>
                 </div>
