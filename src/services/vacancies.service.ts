@@ -115,6 +115,7 @@ function parseViewerMarks(source: JsonObject): ViewerMarks {
 
 function parsePrivate(source: JsonObject): PrivateVacancyFields {
   return {
+    isRejected: booleanOr(source, "isRejected", false),
     rejectionReason: stringOr(source, "rejectionReason", "").trim(),
     submittedAt: optionalIsoDate(source, "submittedAt"),
     freeWindowEndsAt: optionalIsoDate(source, "freeWindowEndsAt"),

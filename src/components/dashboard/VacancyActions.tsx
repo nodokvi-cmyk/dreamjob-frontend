@@ -23,6 +23,7 @@ interface VacancyActionsProps {
     | "deadline"
     | "photos"
     | "firstPublishedAt"
+    | "isRejected"
     | "freeWindowEndsAt"
     | "applicantCount"
     | "newApplicants"
@@ -192,8 +193,10 @@ export function VacancyActions({
   );
 }
 
-function deleteRefund(vacancy: Pick<OwnVacancy, "status" | "firstPublishedAt">): string {
+function deleteRefund(vacancy: Pick<OwnVacancy, "status" | "firstPublishedAt" | "isRejected">): string {
   if (vacancy.status === "notSubmitted") return "Deleting a draft costs nothing.";
-  if (vacancy.status === "pending" && !vacancy.firstPublishedAt) return "The credit it used comes back to you.";
+  if (vacancy.firstPublishedAt) return "No credit or payment comes back.";
+  if (vacancy.isRejected) return "No credit or payment comes back. Its credit was already returned when it was rejected.";
+  if (vacancy.status === "pending" || vacancy.status === "expired") return "The credit it used may come back to you.";
   return "No credit or payment comes back.";
 }

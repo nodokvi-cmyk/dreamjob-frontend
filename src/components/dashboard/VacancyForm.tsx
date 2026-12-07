@@ -151,7 +151,7 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
         setWarn(WARNINGS.review);
         return;
       }
-      if (base.status === "rejected" && !base.firstPublishedAt && (content || photoChanges)) {
+      if (base.isRejected && !base.firstPublishedAt && (content || photoChanges)) {
         setWarn(WARNINGS.draft);
         return;
       }

@@ -29,7 +29,9 @@ function leadFor(vacancy: OwnVacancy): string {
     case "rejected":
       return `Fix what our team pointed out. ${rejectedEditNote(vacancy)}`;
     case "expired":
-      return "Its closing date passed before it was ever published. Set a new date to keep it in review.";
+      return vacancy.isRejected
+        ? `Its closing date passed after our team rejected it. ${rejectedEditNote(vacancy)}`
+        : "Its closing date passed before it was ever published. Set a new date to keep it in review.";
     case "closed":
       return "";
   }
