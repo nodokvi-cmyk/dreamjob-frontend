@@ -199,7 +199,12 @@ function Profile() {
               row.on ? "justify-end bg-line-green" : "justify-start bg-foreground/20",
             )}
           >
-            <span className="size-4 rounded-full bg-white" />
+            <span
+              className={cn(
+                "size-4 rounded-full border-2 bg-card",
+                row.on ? "border-white" : "border-foreground/40",
+              )}
+            />
           </span>
         </span>
       ))}

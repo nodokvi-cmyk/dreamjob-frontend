@@ -217,7 +217,10 @@ export function ApplyForm({ vacancy, kind, previousStatus, hasProfileCv, onSent 
       ) : null}
 
       {missing.length > 0 ? (
-        <FormAlert tone="attention" message={`You are sending no ${joinList(missing, "or")}.`}>
+        <FormAlert
+          tone="attention"
+          message={`You are sending no ${keep && previous === null ? "new " : ""}${joinList(missing, "or")}.`}
+        >
           <p className="text-muted-foreground">You can still send it. Employers decide faster with more to go on.</p>
         </FormAlert>
       ) : null}
