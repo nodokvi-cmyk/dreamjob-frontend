@@ -1,6 +1,6 @@
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Salary } from "@/components/vacancies/Salary";
 import { EMPLOYMENT_TYPE_LABELS, WORK_MODE_LABELS } from "@/lib/vacancy";
@@ -40,6 +40,8 @@ interface PublicationViewProps {
 }
 
 export function PublicationView({ publication, back, status, strip, panel }: PublicationViewProps) {
+  const aboutId = useId();
+  const skillsId = useId();
   return (
     <article className="flex flex-1 flex-col">
       <header className="border-b border-border bg-card">
@@ -95,8 +97,8 @@ export function PublicationView({ publication, back, status, strip, panel }: Pub
         </aside>
 
         <div className="flex min-w-0 flex-col gap-12 lg:col-span-7 lg:row-start-1 xl:col-span-8 xl:pr-6">
-          <section aria-labelledby="about-title" className="flex flex-col gap-4">
-            <h2 id="about-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
+          <section aria-labelledby={aboutId} className="flex flex-col gap-4">
+            <h2 id={aboutId} className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
               About
             </h2>
             <p className="max-w-[70ch] text-[1.06rem] leading-[1.7] break-words whitespace-pre-line">
@@ -105,8 +107,8 @@ export function PublicationView({ publication, back, status, strip, panel }: Pub
           </section>
 
           {publication.skills.length > 0 ? (
-            <section aria-labelledby="skills-title" className="flex flex-col gap-5">
-              <h2 id="skills-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
+            <section aria-labelledby={skillsId} className="flex flex-col gap-5">
+              <h2 id={skillsId} className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
                 Skills
               </h2>
               <ul className="flex max-w-[70ch] flex-wrap gap-2">

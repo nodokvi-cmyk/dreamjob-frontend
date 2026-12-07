@@ -184,8 +184,8 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
         </aside>
 
         <div className="flex min-w-0 flex-col gap-8 lg:col-span-7 lg:row-start-1 xl:col-span-8 xl:pr-6">
-          <section aria-labelledby="about-title" className="flex flex-col gap-4">
-            <h2 id="about-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
+          <section aria-labelledby="company-about-title" className="flex flex-col gap-4">
+            <h2 id="company-about-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
               About the company
             </h2>
             {company.description ? (
@@ -194,8 +194,8 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
               <p className="text-muted-foreground">This company hasn&apos;t added a description yet.</p>
             )}
           </section>
-          <section aria-labelledby="open-title" className="flex flex-col gap-5">
-            <h2 id="open-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
+          <section aria-labelledby="company-open-title" className="flex flex-col gap-5">
+            <h2 id="company-open-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
               Open vacancies
             </h2>
             {preview && preview.items.length > 0 ? (

@@ -8,7 +8,7 @@ import {
   TagIcon,
 } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type EmployerInfo, VacancyEmployer } from "@/components/vacancies/VacancyEmployer";
 import { Salary } from "@/components/vacancies/Salary";
@@ -178,6 +178,8 @@ interface VacancyDetailViewProps {
 }
 
 export function VacancyDetailView({ vacancy, now, back, employer, actions, apply }: VacancyDetailViewProps) {
+  const aboutId = useId();
+  const requirementsId = useId();
 
   return (
     <article className="flex flex-1 flex-col">
@@ -247,8 +249,8 @@ export function VacancyDetailView({ vacancy, now, back, employer, actions, apply
         <div className="flex min-w-0 flex-col gap-12 lg:col-span-7 lg:row-start-1 xl:col-span-8 xl:pr-6">
           <PhotoGallery photos={vacancy.photos} title={vacancy.title} />
 
-          <section aria-labelledby="about-title" className="flex flex-col gap-4">
-            <h2 id="about-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
+          <section aria-labelledby={aboutId} className="flex flex-col gap-4">
+            <h2 id={aboutId} className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
               About the role
             </h2>
             <p className="max-w-[70ch] text-[1.06rem] leading-[1.7] break-words whitespace-pre-line">
@@ -257,9 +259,9 @@ export function VacancyDetailView({ vacancy, now, back, employer, actions, apply
           </section>
 
           {vacancy.requirements.length > 0 ? (
-            <section aria-labelledby="requirements-title" className="flex flex-col gap-5">
+            <section aria-labelledby={requirementsId} className="flex flex-col gap-5">
               <h2
-                id="requirements-title"
+                id={requirementsId}
                 className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase"
               >
                 Requirements
