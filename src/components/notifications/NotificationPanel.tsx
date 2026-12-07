@@ -177,6 +177,8 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
   const data = state.status === "ready" ? state.data : null;
   const items = data ? data.items.map((item) => overrides?.get(item.id) ?? item) : [];
   const pages = data ? pageCount(data.total, data.take) : 1;
+  const readHere = data ? data.items.filter((item) => !item.read && overrides?.get(item.id)?.read === true).length : 0;
+  const unread = data ? Math.max(0, data.unreadCount - readHere) : 0;
 
   return (
     <div className="flex max-h-[min(36rem,calc(100dvh-6rem))] flex-col">
@@ -187,7 +189,7 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
           </h2>
           {data ? (
             <p className="mt-1 text-sm text-muted-foreground tabular">
-              {data.unreadCount === 0 ? "All read" : `${data.unreadCount} unread`}
+              {unread === 0 ? "All read" : `${unread} unread`}
             </p>
           ) : null}
         </div>
