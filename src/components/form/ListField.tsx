@@ -32,7 +32,9 @@ export function ListField({
   const listRef = useRef<HTMLOListElement>(null);
   const errorId = useId();
   const filled = items.filter((item) => item.trim() !== "").length;
-  const full = items.length >= max;
+  const blank = items.findIndex((item) => item.trim() === "");
+  const atMax = items.length >= max;
+  const full = atMax && blank === -1;
   const nearLimit = Math.max(1, maxLength - 40);
 
   function focusRow(index: number) {
@@ -43,6 +45,10 @@ export function ListField({
 
   function add() {
     if (full) return;
+    if (atMax) {
+      focusRow(blank);
+      return;
+    }
     onChange([...items, ""]);
     focusRow(items.length);
   }

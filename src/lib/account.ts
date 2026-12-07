@@ -119,7 +119,7 @@ export function accountMenu(session: Session): NavLink[] {
 }
 
 export function companyNotice(session: Session): string | null {
-  if (session.accountRole !== "company") return null;
+  if (session.accountRole !== "company" || session.account.passwordSetupRequired) return null;
   const gap = companyGap(session.account);
   if (gap === "plan") return "Choose a plan";
   if (gap === "details") return "Complete your company profile";

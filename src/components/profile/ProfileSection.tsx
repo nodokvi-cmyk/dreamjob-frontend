@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface ProfileSectionProps {
@@ -10,7 +10,7 @@ interface ProfileSectionProps {
 }
 
 export function ProfileSection({ id, title, lead, tone = "default", children }: ProfileSectionProps) {
-  const titleId = `${id}-title`;
+  const titleId = useId();
   return (
     <section
       id={id}

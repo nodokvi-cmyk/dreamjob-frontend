@@ -180,7 +180,8 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
             : "Upload a CV first. When it's public and your profile is public, companies our team has approved can open it."
         }
         checked={account.isCvPublic}
-        disabled={!account.hasCv || visibility.pending}
+        disabled={!account.hasCv}
+        busy={visibility.pending}
         onToggle={handleVisibility}
         onLabel="Public to approved companies"
         offLabel="Private"

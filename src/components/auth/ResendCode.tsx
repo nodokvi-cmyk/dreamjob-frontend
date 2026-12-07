@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { FormAlert } from "@/components/form/FormAlert";
 import { Button } from "@/components/ui/button";
 import { formError, type FormError } from "@/lib/errors";
+import { cn } from "@/lib/utils";
 
 export const RESEND_SECONDS = 60;
 
@@ -63,6 +64,7 @@ export function ResendCode({ email, onResend, sendOnMount, onMountSent, mountNot
   }, [sendOnMount, email, onResend, onMountSent, mountNotice]);
 
   async function handleResend() {
+    if (pending || left > 0) return;
     if (!email) {
       setError({ message: "Enter your email first.", details: [] });
       return;
@@ -95,8 +97,8 @@ export function ResendCode({ email, onResend, sendOnMount, onMountSent, mountNot
           variant="outline"
           size="sm"
           onClick={handleResend}
-          disabled={pending || waiting}
-          className="shrink-0"
+          aria-disabled={pending || waiting}
+          className={cn("shrink-0", (pending || waiting) && "pointer-events-none opacity-50")}
         >
           <RotateCwIcon aria-hidden />
           {pending ? "Sending" : "Send a new code"}
@@ -108,9 +110,9 @@ export function ResendCode({ email, onResend, sendOnMount, onMountSent, mountNot
         </Button>
       </div>
       <p aria-live="polite" className="sr-only">
-        {waiting ? "" : "You can send a new code now."}
+        {waiting ? (notice ?? "") : "You can send a new code now."}
       </p>
-      {notice ? <FormAlert tone="success" message={notice} /> : null}
+      {notice ? <FormAlert tone="success" message={notice} live={false} /> : null}
       {error ? <FormAlert tone="error" message={error.message} details={error.details} /> : null}
     </div>
   );

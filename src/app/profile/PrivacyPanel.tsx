@@ -49,7 +49,7 @@ export function PrivacyPanel({ accountId, account }: { accountId: string; accoun
         label="Public profile"
         hint="When this is off, everyone except you sees only your name and photo, and companies can't open your CV. Approved companies still see your publications that are live and open to invites, and our admins see your active ones."
         checked={account.isProfilePublic}
-        disabled={busy}
+        busy={busy}
         onToggle={toggleProfile}
         onLabel="Public"
         offLabel="Private"
@@ -60,7 +60,7 @@ export function PrivacyPanel({ accountId, account }: { accountId: string; accoun
         label="Show my email"
         hint="Shows your email on your public profile. Companies you apply to always see it."
         checked={account.isEmailPublic}
-        disabled={busy}
+        busy={busy}
         onToggle={toggleEmail}
         onLabel="Shown"
         offLabel="Hidden"
@@ -71,7 +71,7 @@ export function PrivacyPanel({ accountId, account }: { accountId: string; accoun
         label="Show my phone"
         hint="Shows your phone number on your public profile. Companies you apply to always see it."
         checked={account.isPhonePublic}
-        disabled={busy}
+        busy={busy}
         onToggle={togglePhone}
         onLabel="Shown"
         offLabel="Hidden"

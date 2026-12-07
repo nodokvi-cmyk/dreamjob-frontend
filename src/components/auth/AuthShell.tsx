@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { JourneyLine, JourneyTrack, type Station } from "@/components/auth/JourneyTrack";
 import { cn } from "@/lib/utils";
 
@@ -17,11 +17,12 @@ interface AuthShellProps {
 }
 
 export function AuthShell({ title, lead, journey, footer, children }: AuthShellProps) {
+  const titleId = useId();
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
       <div className={cn("grid gap-10", journey && "lg:grid-cols-12 lg:gap-12")}>
         <section
-          aria-labelledby="auth-title"
+          aria-labelledby={titleId}
           className={cn(
             "w-full max-w-md",
             journey ? "mx-auto lg:col-span-6 lg:col-start-2 lg:mx-0 lg:justify-self-end" : "mx-auto",
@@ -31,7 +32,7 @@ export function AuthShell({ title, lead, journey, footer, children }: AuthShellP
             <JourneyLine stations={journey.stations} current={journey.current} className="mb-9 lg:hidden" />
           ) : null}
           <h1
-            id="auth-title"
+            id={titleId}
             className="font-display text-4xl leading-[0.95] font-bold tracking-[-0.02em] uppercase sm:text-5xl"
           >
             {title}

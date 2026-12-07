@@ -61,6 +61,11 @@ function barBreakpoint(session: Session | null) {
 function HeaderBar({ pathname }: { pathname: string }) {
   const { status, session, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
   const nav = primaryNav(session);
   const bar = barBreakpoint(session);
   const closeMenu = () => setMenuOpen(false);
@@ -101,7 +106,7 @@ function HeaderBar({ pathname }: { pathname: string }) {
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
-          {session && session.accountRole !== "admin" ? (
+          {session && session.accountRole !== "admin" && !session.account.passwordSetupRequired ? (
             <NotificationBell key={session.accountId} accountId={session.accountId} role={session.accountRole} />
           ) : null}
 

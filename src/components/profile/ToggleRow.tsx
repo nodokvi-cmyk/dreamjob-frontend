@@ -11,6 +11,7 @@ interface ToggleRowProps {
   hint: ReactNode;
   checked: boolean;
   disabled?: boolean;
+  busy?: boolean;
   onToggle: () => void;
   onLabel: string;
   offLabel: string;
@@ -18,7 +19,7 @@ interface ToggleRowProps {
   error?: FormError | null;
 }
 
-export function ToggleRow({ label, hint, checked, disabled, onToggle, onLabel, offLabel, notice, error }: ToggleRowProps) {
+export function ToggleRow({ label, hint, checked, disabled, busy, onToggle, onLabel, offLabel, notice, error }: ToggleRowProps) {
   const labelId = useId();
   const hintId = useId();
   return (
@@ -38,10 +39,13 @@ export function ToggleRow({ label, hint, checked, disabled, onToggle, onLabel, o
           aria-checked={checked}
           aria-labelledby={labelId}
           aria-describedby={hintId}
-          onClick={onToggle}
+          onClick={() => {
+            if (!busy) onToggle();
+          }}
           disabled={disabled}
+          aria-disabled={busy || disabled}
           className={cn(
-            "relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border-2 transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
+            "relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border-2 transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
             checked ? "border-line-green bg-line-green" : "border-foreground/25 bg-muted",
           )}
         >

@@ -23,12 +23,13 @@ interface FormAlertProps {
   details?: string[];
   children?: ReactNode;
   className?: string;
+  live?: boolean;
 }
 
-export function FormAlert({ tone, message, details = [], children, className }: FormAlertProps) {
+export function FormAlert({ tone, message, details = [], children, className, live = true }: FormAlertProps) {
   return (
     <div
-      role={tone === "error" ? "alert" : "status"}
+      role={live ? (tone === "error" ? "alert" : "status") : undefined}
       className={cn(
         "flex gap-3 rounded-[10px] border bg-card px-4 py-3 text-sm",
         FRAME[tone],

@@ -1,3 +1,6 @@
+"use client";
+
+import { useCallback, useState } from "react";
 import { DefaultPicture, type PictureKind } from "@/components/profile/DefaultPicture";
 import { cn } from "@/lib/utils";
 
@@ -24,9 +27,21 @@ interface AccountPhotoProps {
 }
 
 export function AccountPhoto({ src, kind, alt, size, fit, className }: AccountPhotoProps) {
-  if (!src) return <DefaultPicture kind={kind} label={alt} className={cn(BOX[size], className)} />;
+  const [failed, setFailed] = useState<string | null>(null);
+  const checkLoaded = useCallback(
+    (node: HTMLImageElement | null) => {
+      if (node && node.complete && node.naturalWidth === 0) setFailed(src);
+    },
+    [src],
+  );
+
+  if (!src || failed === src) {
+    return <DefaultPicture kind={kind} label={alt} className={cn(BOX[size], className)} />;
+  }
   return (
     <img
+      ref={checkLoaded}
+      onError={() => setFailed(src)}
       src={src}
       alt={alt}
       width={PIXELS[size]}

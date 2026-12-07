@@ -180,6 +180,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   else if (fresh?.error && isCurrent) status = "error";
   else status = "loading";
 
+  useEffect(() => {
+    if (status !== "error") return;
+    const again = () => {
+      if (document.visibilityState === "visible") retry();
+    };
+    window.addEventListener("focus", again);
+    window.addEventListener("online", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      window.removeEventListener("focus", again);
+      window.removeEventListener("online", again);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, [status, retry]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       status,
