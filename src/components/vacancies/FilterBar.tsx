@@ -317,7 +317,7 @@ function FilterChips({ query }: { query: VacancyQuery }) {
 
   return (
     <>
-      <ul aria-label="Active filters" className="contents">
+      <ul role="list" aria-label="Active filters" className="contents">
         {filters.map((filter) => (
           <li key={filter.key}>
             <button

@@ -55,9 +55,8 @@ export function ApplyConfirm({ open, onOpenChange, vacancy, kind, previousStatus
                 <div className="flex flex-col gap-3 text-muted-foreground">
                   <p>
                     {afterReject
-                      ? "Reapplying from here sends the message, CV and cover letter you sent before."
-                      : "This sends your application without a CV, a cover letter or a message."}{" "}
-                    You can attach a CV, a cover letter and a short message on the vacancy page.
+                      ? "Reapplying from here sends again whatever you sent before. To change it or leave it out, go to the vacancy page."
+                      : "This sends your application without a CV, a cover letter or a message. You can attach a CV, a cover letter and a short message on the vacancy page."}
                   </p>
                   {afterReject ? <p className="text-foreground">{REPEAT_WARNING}</p> : null}
                   {reapply ? (
