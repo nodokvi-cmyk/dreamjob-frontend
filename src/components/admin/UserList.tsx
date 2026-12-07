@@ -9,12 +9,13 @@ import { adminPublicationsHref } from "@/lib/publications";
 import { userHref } from "@/lib/routes";
 import { formatDate } from "@/lib/vacancy";
 import { deleteUserAsAdmin } from "@/services/admin.service";
+import { ApiError } from "@/services/api";
 import type { User } from "@/types";
 
 interface UserListProps {
   users: User[];
   selfId: string;
-  onDeleted: (name: string) => void;
+  onDeleted: (message: string) => void;
 }
 
 function fullName(user: User): string {
@@ -33,7 +34,7 @@ export function UserList({ users, selfId, onDeleted }: UserListProps) {
   );
 }
 
-function UserRow({ user, self, onDeleted }: { user: User; self: boolean; onDeleted: (name: string) => void }) {
+function UserRow({ user, self, onDeleted }: { user: User; self: boolean; onDeleted: (message: string) => void }) {
   const name = fullName(user);
   const admin = user.role === "admin";
   const headingId = `user-${user._id}`;
@@ -114,8 +115,14 @@ function UserRow({ user, self, onDeleted }: { user: User; self: boolean; onDelet
           cancelLabel="Keep it"
           icon={<Trash2Icon aria-hidden />}
           onConfirm={async () => {
-            await deleteUserAsAdmin(user._id);
-            onDeleted(name);
+            try {
+              await deleteUserAsAdmin(user._id);
+            } catch (failure: unknown) {
+              if (!(failure instanceof ApiError) || failure.status !== 404) throw failure;
+              onDeleted(`${name} was already deleted.`);
+              return;
+            }
+            onDeleted(`${name} is deleted.`);
           }}
         />
       )}

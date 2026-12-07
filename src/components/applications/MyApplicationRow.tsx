@@ -3,6 +3,7 @@
 import { RotateCcwIcon, UndoIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { staleMessage } from "@/components/admin/staleError";
 import { ApplicationFiles } from "@/components/applications/ApplicationFiles";
 import { ApplicationStatusBadge } from "@/components/applications/ApplicationStatusBadge";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
@@ -12,7 +13,6 @@ import { VacancyEmployer } from "@/components/vacancies/VacancyEmployer";
 import { companyHref, vacancyHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/vacancy";
-import { ApiError } from "@/services/api";
 import { withdrawApplication } from "@/services/applications.service";
 import type { MyApplication } from "@/types";
 
@@ -168,8 +168,9 @@ export function MyApplicationRow({ application, onWithdrawn, onStale, focused = 
           try {
             await withdrawApplication(application.id, application.status);
           } catch (failure: unknown) {
-            if (!(failure instanceof ApiError) || failure.status !== 409) throw failure;
-            onStale(failure.message);
+            const message = staleMessage(failure);
+            if (message === null) throw failure;
+            onStale(message);
             return;
           }
           onWithdrawn(application);

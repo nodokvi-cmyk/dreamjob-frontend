@@ -2,6 +2,7 @@
 
 import { CircleStopIcon, EyeIcon, PencilIcon, Trash2Icon, UsersIcon } from "lucide-react";
 import Link from "next/link";
+import { staleMessage } from "@/components/admin/staleError";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { ExtendVacancy } from "@/components/dashboard/ExtendVacancy";
 import { SubmitVacancy } from "@/components/dashboard/SubmitVacancy";
@@ -140,7 +141,14 @@ export function VacancyActions({
           cancelLabel="Keep it live"
           icon={<CircleStopIcon aria-hidden />}
           onConfirm={async () => {
-            await closeVacancy(vacancy.id);
+            try {
+              await closeVacancy(vacancy.id);
+            } catch (failure: unknown) {
+              const message = staleMessage(failure);
+              if (message === null) throw failure;
+              onStale(message);
+              return;
+            }
             onClosed();
           }}
         />

@@ -49,7 +49,7 @@ interface EditorFrameProps {
 
 const REVIEW_NOTES: readonly string[] = [
   "Our team reviews every vacancy before it goes public.",
-  "Changing anything except the closing date sends a live or rejected vacancy back to review. Adding or removing photos counts too.",
+  "Any change sends a live vacancy back to review, except a new closing date or a removed photo.",
   "Close a live vacancy from your dashboard once the role is filled.",
 ];
 

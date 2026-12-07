@@ -74,8 +74,8 @@ export function AdminUsersScreen() {
                 <UserList
                   users={state.data.items}
                   selfId={session?.accountId ?? ""}
-                  onDeleted={(name) => {
-                    succeed(`${name} is deleted.`);
+                  onDeleted={(message) => {
+                    succeed(message);
                     requestRefocus();
                     reload();
                   }}
