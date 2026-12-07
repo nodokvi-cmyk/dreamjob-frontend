@@ -242,7 +242,7 @@ function Apply() {
       <span className="rounded-md border border-input bg-background p-2.5 text-sm leading-snug">
         Hello, I have three years of React experience and would love to join your team.
       </span>
-      <span className="text-right text-[0.7rem] text-muted-foreground">16 words</span>
+      <span className="text-right text-[0.7rem] text-muted-foreground">15 words</span>
       <span className="flex flex-col gap-1.5 text-sm">
         <span className="flex items-center gap-2">
           <span className="grid size-4 place-items-center rounded-full border-[5px] border-primary" />
