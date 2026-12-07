@@ -79,7 +79,7 @@ export function SubmitVacancy({ vacancy, account, onSubmitted, onPaymentProcessi
           window.location.assign(result.checkoutUrl);
           return;
         }
-        await refresh();
+        void refresh().catch(() => undefined);
         onSubmitted();
       }}
     />

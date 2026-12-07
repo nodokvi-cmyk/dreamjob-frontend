@@ -19,7 +19,10 @@ export function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T
   useEffect(() => {
     const controller = new AbortController();
     run(controller.signal).then(
-      (data) => setSettled({ key, revision, ok: true, data }),
+      (data) => {
+        if (controller.signal.aborted) return;
+        setSettled({ key, revision, ok: true, data });
+      },
       (error: unknown) => {
         if (controller.signal.aborted) return;
         setSettled({ key, revision, ok: false, error });

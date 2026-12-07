@@ -80,7 +80,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
         window.location.assign(result.checkoutUrl);
         return;
       }
-      await refresh();
+      void refresh().catch(() => undefined);
       setOpen(false);
       onExtended(day);
     } catch (caught: unknown) {
