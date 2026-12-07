@@ -25,6 +25,7 @@ import {
 import { CATEGORIES, matchCategory } from "@/lib/categories";
 import { formError } from "@/lib/errors";
 import { ownVacancyHref, routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import {
   CURRENCIES,
   EMPLOYMENT_TYPE_LABELS,
@@ -537,9 +538,9 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
             <Button
               type="submit"
               size="lg"
-              disabled={locked || !approved}
+              disabled={!approved}
               aria-disabled={locked || !approved}
-              className="w-full sm:w-auto"
+              className={cn("w-full sm:w-auto", locked && "pointer-events-none opacity-50")}
             >
               {phase === "saving" ? (uploading ? "Uploading photos" : pendingLabel) : submitLabel}
               {phase === "saving" ? null : <ArrowRightIcon aria-hidden />}
