@@ -100,11 +100,16 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
   const [warn, setWarn] = useState<Warning | null>(null);
   const { error, notice, fail, succeed, reset } = useAction();
   const photos = usePhotoItems(vacancy?.photos ?? []);
-  const controller = useRef<AbortController | null>(null);
+  const alive = useRef(true);
   const formRef = useRef<HTMLFormElement>(null);
   const reportRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   const originalDeadline = base ? tbilisiDay(Date.parse(base.deadline)) : undefined;
   const latest = base?.firstPublishedAt ? originalDeadline : undefined;
@@ -159,29 +164,19 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
     void save();
   }
 
-  async function uploadOne(vacancyId: string, item: NewPhoto, signal: AbortSignal): Promise<boolean> {
+  async function uploadOne(vacancyId: string, item: NewPhoto): Promise<boolean> {
     photos.update(item.key, { state: "uploading", progress: 0, error: null });
     try {
-      await uploadVacancyPhoto(
-        vacancyId,
-        item.file,
-        (progress) => photos.update(item.key, { progress }),
-        signal,
-      );
+      await uploadVacancyPhoto(vacancyId, item.file, (progress) => photos.update(item.key, { progress }));
       photos.update(item.key, { state: "done", progress: 1 });
       return true;
     } catch (reason: unknown) {
-      if (signal.aborted) return false;
       photos.update(item.key, { state: "failed", progress: 0, error: formError(reason).message });
       return false;
     }
   }
 
   async function save() {
-    controller.current?.abort();
-    const current = new AbortController();
-    controller.current = current;
-    const { signal } = current;
     setPhase("saving");
     reset();
 
@@ -200,7 +195,7 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
         vacancyId = created.id;
       }
     } catch (reason: unknown) {
-      if (signal.aborted) return;
+      if (!alive.current) return;
       setPhase("editing");
       fail(formError(reason));
       return;
@@ -209,11 +204,10 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
     setSavedId(vacancyId);
     let failures = 0;
     for (const item of additions) {
-      if (signal.aborted) return;
-      const ok = await uploadOne(vacancyId, item, signal);
+      const ok = await uploadOne(vacancyId, item);
       if (!ok) failures += 1;
     }
-    if (signal.aborted) return;
+    if (!alive.current) return;
     if (failures === 0) {
       router.push(ownVacancyHref(vacancyId));
       return;
@@ -224,8 +218,7 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
 
   async function retry(item: NewPhoto) {
     if (!savedId || uploading) return;
-    const signal = controller.current?.signal ?? new AbortController().signal;
-    await uploadOne(savedId, item, signal);
+    await uploadOne(savedId, item);
   }
 
   const submitLabel = creating
