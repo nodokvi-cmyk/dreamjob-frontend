@@ -54,6 +54,14 @@ function describe(result: PaymentConfirmation): Outcome {
       body: "Your dashboard shows the result.",
     };
   }
+  if (result.kind === "vacancy" && result.purpose === "extend" && result.vacancyStatus === "closed") {
+    return {
+      kind: "done",
+      tone: "info",
+      title: "Payment received",
+      body: "The vacancy was closed before the payment went through, so the payment was added to your account as one purchased credit.",
+    };
+  }
   if (result.kind === "vacancy" && result.purpose === "extend") {
     return {
       kind: "done",
