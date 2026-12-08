@@ -56,7 +56,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
   const publicPage =
     vacancy.status === "published" ||
     vacancy.status === "closed" ||
-    (vacancy.status === "expired" && wasPublished(vacancy) && !vacancy.isRejected);
+    (vacancy.status === "expired" && wasPublished(vacancy) && !vacancy.isRejected && !vacancy.isInReview);
 
   return (
     <div className="flex flex-1 flex-col">

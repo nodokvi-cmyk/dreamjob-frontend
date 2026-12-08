@@ -288,6 +288,7 @@ export interface ViewerMarks {
 
 export interface PrivateVacancyFields {
   isRejected: boolean;
+  isInReview: boolean;
   rejectionReason: string;
   submittedAt?: string;
   freeWindowEndsAt?: string;

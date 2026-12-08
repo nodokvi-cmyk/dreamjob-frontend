@@ -24,6 +24,7 @@ interface VacancyActionsProps {
     | "photos"
     | "firstPublishedAt"
     | "isRejected"
+    | "isInReview"
     | "freeWindowEndsAt"
     | "applicantCount"
     | "newApplicants"
