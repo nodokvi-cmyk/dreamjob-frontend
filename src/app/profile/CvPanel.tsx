@@ -106,7 +106,10 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
             ) : account.hasCv ? (
               <>
                 <p className="font-semibold">Your CV is on file</p>
-                <p className="text-muted-foreground">PDF. Upload a new one any time to replace it.</p>
+                <p className="text-muted-foreground">
+                  PDF. Upload a new one any time to replace it.
+                  {account.isCvPublic ? " A new CV starts private, so turn sharing back on after." : null}
+                </p>
               </>
             ) : (
               <>
