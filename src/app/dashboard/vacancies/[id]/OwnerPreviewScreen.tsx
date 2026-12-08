@@ -15,7 +15,7 @@ import { VacancyDetailSkeleton, VacancyDetailView } from "@/components/vacancies
 import { useAuth } from "@/context/AuthContext";
 import { companyHref, editVacancyHref, routes, vacancyHref } from "@/lib/routes";
 import { formatDate, formatDateTime } from "@/lib/vacancy";
-import { canEdit, needsExtendToEdit, rejectedEditNote, wasPublished } from "@/lib/vacancyLifecycle";
+import { EXTEND_FIRST_NOTE, canEdit, needsExtendToEdit, rejectedEditNote, wasPublished } from "@/lib/vacancyLifecycle";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
 const STATUS_COPY: Record<OwnVacancy["status"], string> = {
@@ -93,9 +93,9 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                     {vacancy.rejectionReason || "No reason was given."}
                   </span>
                 </p>
-                {needsExtendToEdit(vacancy) ? null : (
-                  <p className="text-sm text-muted-foreground">{rejectedEditNote(vacancy)}</p>
-                )}
+                <p className="text-sm text-muted-foreground">
+                  {needsExtendToEdit(vacancy) ? EXTEND_FIRST_NOTE : rejectedEditNote(vacancy)}
+                </p>
                 {account.approved && !needsExtendToEdit(vacancy) ? (
                   <Link
                     href={editVacancyHref(vacancy.id)}
@@ -112,7 +112,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                 Submit this vacancy to send it for review. It needs a closing date in the future.
               </p>
             ) : null}
-            {needsExtendToEdit(vacancy) ? (
+            {needsExtendToEdit(vacancy) && !vacancy.isRejected ? (
               <p className="max-w-[62ch] text-[0.95rem] text-muted-foreground">
                 Extend it to put it back live. Editing opens again after that.
               </p>
