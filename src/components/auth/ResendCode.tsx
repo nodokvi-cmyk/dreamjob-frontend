@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCwIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FormAlert } from "@/components/form/FormAlert";
 import { Button } from "@/components/ui/button";
 import { formError, type FormError } from "@/lib/errors";
@@ -24,10 +24,10 @@ function useCountdown(initialSeconds: number) {
     return () => window.clearInterval(timer);
   }, [running, initialSeconds]);
 
-  const restart = (seconds: number) => {
+  const restart = useCallback((seconds: number) => {
     endsAt.current = Date.now() + seconds * 1000;
     setLeft(seconds);
-  };
+  }, []);
 
   return { left, restart };
 }
@@ -68,8 +68,11 @@ export function ResendCode({
         setNotice(mountNotice ?? `We sent a new code to ${email}.`);
         onMountSent?.();
       })
-      .catch((reason: unknown) => setError(formError(reason)));
-  }, [sendOnMount, email, onResend, onMountSent, mountNotice]);
+      .catch((reason: unknown) => {
+        restart(0);
+        setError(formError(reason));
+      });
+  }, [sendOnMount, email, onResend, onMountSent, mountNotice, restart]);
 
   async function handleResend() {
     if (pending || left > 0) return;
