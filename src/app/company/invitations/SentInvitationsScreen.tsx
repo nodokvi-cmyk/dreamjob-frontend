@@ -33,12 +33,13 @@ import { ResultCount } from "@/components/layout/ResultCount";
 export function SentInvitationsScreen() {
   const searchParams = useSearchParams();
   const query = useMemo(() => parseSentQuery(Object.fromEntries(searchParams)), [searchParams]);
-  const { state, reload } = useLoad(sentInvitationsHref(query), (signal) =>
+  const listKey = sentInvitationsHref(query);
+  const { state, reload } = useLoad(listKey, (signal) =>
     listSentInvitations(query, INVITATIONS_PAGE_SIZE, signal),
   );
   const quota = useLoad("quota", (signal) => getInvitationQuota(signal));
   const { notice, succeed } = useAction();
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.total : null;
   const vacancyTitle =
@@ -101,7 +102,7 @@ export function SentInvitationsScreen() {
             </p>
             <Notice message={notice} />
           </div>
-          <StaleAlert message={failure} />
+          <StaleAlert message={failure?.key === listKey ? failure.message : null} />
           <div
             aria-busy={state.status === "loading" || busy}
             className={cn(
@@ -127,7 +128,7 @@ export function SentInvitationsScreen() {
                           reload();
                         }}
                         onStale={(message) => {
-                          setFailure(message);
+                          setFailure({ key: listKey, message });
                           reload();
                         }}
                       />

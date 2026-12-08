@@ -100,7 +100,7 @@ function AdminPublicationRow({
             </Link>
           ) : null}
         </p>
-        <p className="text-[0.95rem]">{publicationTiming(publication)}</p>
+        <p className="text-[0.95rem]">{publicationTiming(publication, "admin")}</p>
         {publication.status === "rejected" && publication.rejectionReason ? (
           <p className="max-w-[62ch] text-[0.95rem] break-words text-destructive">
             Reason given: {publication.rejectionReason}

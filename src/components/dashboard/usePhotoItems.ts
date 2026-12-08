@@ -87,11 +87,18 @@ export function usePhotoItems(saved: readonly VacancyPhoto[]) {
     });
   }, []);
 
-  const toggleRemove = useCallback((key: string) => {
-    setItems((current) =>
-      current.map((entry) => (entry.kind === "saved" && entry.key === key ? { ...entry, remove: !entry.remove } : entry)),
-    );
-  }, []);
+  const toggleRemove = useCallback(
+    (key: string): boolean => {
+      const target = items.find((entry) => entry.key === key);
+      const full = items.filter(countsTowardCap).length >= LIMITS.photos;
+      if (target?.kind === "saved" && target.remove && full) return false;
+      setItems((current) =>
+        current.map((entry) => (entry.kind === "saved" && entry.key === key ? { ...entry, remove: !entry.remove } : entry)),
+      );
+      return true;
+    },
+    [items],
+  );
 
   const update = useCallback((key: string, change: NewChange) => {
     setItems((current) =>

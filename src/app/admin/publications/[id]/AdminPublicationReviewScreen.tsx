@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FileButtons } from "@/components/applications/ApplicationFiles";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
 import { StaleAlert } from "@/components/admin/StaleAlert";
+import { useRefocus } from "@/components/admin/useRefocus";
 import { useLoad } from "@/components/dashboard/useLoad";
 import { StatusBadge } from "@/components/dashboard/VacancyStatus";
 import { FormAlert } from "@/components/form/FormAlert";
@@ -36,6 +37,7 @@ export function AdminPublicationReviewScreen({ id }: { id: string }) {
   const { notice, succeed } = useAction();
   const [failure, setFailure] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [stripRef, requestRefocus] = useRefocus<HTMLDivElement>(state.status === "ready" && !state.refreshing);
   const back = { href: adminPublicationsHref({}), label: "Publications" };
 
   if (state.status === "loading") return <PublicationSkeleton />;
@@ -79,11 +81,11 @@ export function AdminPublicationReviewScreen({ id }: { id: string }) {
         </div>
       }
       strip={
-        <div className="flex max-w-3xl flex-col gap-4">
+        <div ref={stripRef} tabIndex={-1} className="flex max-w-3xl flex-col gap-4 outline-none">
           <p className="text-[1.02rem]">
             {STATUS_COPY[publication.status]}
             {publication.timerPaused || (publication.expiresAt && publication.status !== "closed") ? (
-              <span className="text-muted-foreground"> {publicationTiming(publication)}</span>
+              <span className="text-muted-foreground"> {publicationTiming(publication, "admin")}</span>
             ) : null}
           </p>
           {publication.status === "rejected" ? (
@@ -134,10 +136,12 @@ export function AdminPublicationReviewScreen({ id }: { id: string }) {
                 setFailure(null);
                 setProblem(null);
                 succeed(message);
+                requestRefocus();
                 reload();
               }}
               onStale={(message) => {
                 setFailure(message);
+                requestRefocus();
                 reload();
               }}
             />

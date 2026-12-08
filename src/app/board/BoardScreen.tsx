@@ -12,7 +12,7 @@ import { InviteButton } from "@/components/invitations/InviteButton";
 import { Notice } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
 import { Button } from "@/components/ui/button";
-import { ListMessage, PastLastPage, ResultsError } from "@/components/vacancies/ListStates";
+import { ListMessage, PastLastPage, PayCurrencyEmpty, ResultsError } from "@/components/vacancies/ListStates";
 import { Pagination } from "@/components/vacancies/Pagination";
 import { useAuth } from "@/context/AuthContext";
 import { BOARD_PAGE_SIZE, NOT_APPROVED, boardApiSearch, boardHref, hasBoardFilters, parseBoardQuery } from "@/lib/board";
@@ -20,6 +20,7 @@ import { formError } from "@/lib/errors";
 import { quotaText } from "@/lib/invitations";
 import { adminPublicationHref, publicationHref, routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import { payCurrencyNote, sortForcesCurrency } from "@/lib/vacancyQuery";
 import { ApiError } from "@/services/api";
 import { getInvitationQuota } from "@/services/invitations.service";
 import { ResultCount } from "@/components/layout/ResultCount";
@@ -112,6 +113,7 @@ function Board({ admin }: { admin: boolean }) {
 
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.total : null;
+  const forcedCurrency = sortForcesCurrency(query);
   const locked = state.status === "failed" && state.error instanceof ApiError && state.error.status === 403 && state.error.message === NOT_APPROVED;
 
   return (
@@ -142,6 +144,9 @@ function Board({ admin }: { admin: boolean }) {
             ) : null}
           </div>
           </div>
+          {forcedCurrency ? (
+            <p className="text-sm text-muted-foreground">{payCurrencyNote("publications")}</p>
+          ) : null}
 
           <div
             aria-busy={state.status === "loading" || busy}
@@ -186,6 +191,13 @@ function Board({ admin }: { admin: boolean }) {
               </>
             ) : state.data.total > 0 ? (
               <PastLastPage href={boardHref({ ...query, page: 1 })} />
+            ) : forcedCurrency ? (
+              <PayCurrencyEmpty
+                items="publications"
+                title="No matches"
+                sortHref={boardHref({ ...query, sort: undefined, page: 1 })}
+                sortLabel={query.q ? "Sort by best match" : "Sort by newest"}
+              />
             ) : hasBoardFilters(query) ? (
               <ListMessage
                 title="No matches"

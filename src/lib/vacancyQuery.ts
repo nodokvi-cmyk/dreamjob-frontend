@@ -43,6 +43,19 @@ export function needsCurrency(query: PayFilter): boolean {
   );
 }
 
+export function sortForcesCurrency(query: PayFilter): boolean {
+  return (
+    query.currency === undefined &&
+    query.salaryMin === undefined &&
+    query.salaryMax === undefined &&
+    (query.sort === "salary" || query.sort === "-salary")
+  );
+}
+
+export function payCurrencyNote(items: string): string {
+  return `Sorting by pay shows only ${items} paid in ${PAY_CURRENCY_DEFAULT}. Pick another currency to see the others.`;
+}
+
 export function payCurrency(query: PayFilter): Currency | undefined {
   return query.currency ?? (needsCurrency(query) ? PAY_CURRENCY_DEFAULT : undefined);
 }

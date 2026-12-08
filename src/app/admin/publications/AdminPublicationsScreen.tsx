@@ -37,13 +37,14 @@ export function AdminPublicationsScreen() {
   const searchParams = useSearchParams();
   const { notice, succeed } = useAction();
   const query = useMemo(() => parseAdminPublicationsQuery(Object.fromEntries(searchParams)), [searchParams]);
-  const { state, reload } = useLoad(adminPublicationsHref(query), async (signal) =>
+  const listKey = adminPublicationsHref(query);
+  const { state, reload } = useLoad(listKey, async (signal) =>
     listAdminPublications(query, ADMIN_PUBLICATIONS_PAGE_SIZE, signal),
   );
   const pendingCount = useLoad("pending-publications", (signal) => countPendingPublications(signal));
   const ready = state.status === "ready" && !state.refreshing;
   const [headingRef, requestRefocus] = useRefocus(ready);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
 
   const refresh = () => {
     reload();
@@ -51,7 +52,7 @@ export function AdminPublicationsScreen() {
   };
 
   const stale = (message: string) => {
-    setFailure(message);
+    setFailure({ key: listKey, message });
     refresh();
   };
 
@@ -141,7 +142,7 @@ export function AdminPublicationsScreen() {
             <Notice message={notice} />
           </div>
 
-          <StaleAlert message={failure} />
+          <StaleAlert message={failure?.key === listKey ? failure.message : null} />
 
           <div
             aria-busy={state.status === "loading" || busy}

@@ -15,12 +15,13 @@ interface PhotoFieldProps {
   locked: boolean;
   onAdd: (files: File[]) => string[];
   onDiscard: (key: string) => void;
-  onToggleRemove: (key: string) => void;
+  onToggleRemove: (key: string) => boolean;
 }
 
 export function PhotoField({ items, locked, onAdd, onDiscard, onToggleRemove }: PhotoFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [problems, setProblems] = useState<string[]>([]);
+  const [keepProblem, setKeepProblem] = useState<string | null>(null);
   const used = items.filter(countsTowardCap).length;
   const room = LIMITS.photos - used;
 
@@ -28,7 +29,21 @@ export function PhotoField({ items, locked, onAdd, onDiscard, onToggleRemove }: 
     const files = Array.from(event.target.files ?? []);
     event.target.value = "";
     if (files.length === 0) return;
+    setKeepProblem(null);
     setProblems(onAdd(files));
+  }
+
+  function handleToggle(key: string, number: number) {
+    setKeepProblem(
+      onToggleRemove(key)
+        ? null
+        : `A vacancy can have up to ${LIMITS.photos} photos. Remove another photo first to keep photo ${number}.`,
+    );
+  }
+
+  function handleDiscard(key: string) {
+    setKeepProblem(null);
+    onDiscard(key);
   }
 
   return (
@@ -48,8 +63,8 @@ export function PhotoField({ items, locked, onAdd, onDiscard, onToggleRemove }: 
               item={item}
               number={index + 1}
               locked={locked}
-              onDiscard={() => onDiscard(item.key)}
-              onToggleRemove={() => onToggleRemove(item.key)}
+              onDiscard={() => handleDiscard(item.key)}
+              onToggleRemove={() => handleToggle(item.key, index + 1)}
             />
           </li>
         ))}
@@ -91,6 +106,7 @@ export function PhotoField({ items, locked, onAdd, onDiscard, onToggleRemove }: 
           details={problems}
         />
       ) : null}
+      {keepProblem ? <FormAlert tone="attention" message={keepProblem} /> : null}
     </div>
   );
 }

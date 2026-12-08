@@ -31,6 +31,9 @@ const REJECTED_DRAFT_COPY = "Only you can see this page. Edit it, then submit it
 
 function statusCopy(vacancy: OwnVacancy): string {
   if (vacancy.status === "rejected" && !wasPublished(vacancy)) return REJECTED_DRAFT_COPY;
+  if (vacancy.status === "expired" && vacancy.isRejected) {
+    return "It was rejected, and its closing date has passed. Only you can see this page.";
+  }
   return STATUS_COPY[vacancy.status];
 }
 
@@ -62,6 +65,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
           <div className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <StatusBadge status={vacancy.status} />
+              {vacancy.status !== "rejected" && vacancy.isRejected ? <StatusBadge status="rejected" /> : null}
               <span className="text-sm text-muted-foreground">
                 Updated <time dateTime={vacancy.updatedAt}>{formatDateTime(vacancy.updatedAt)}</time>
               </span>
@@ -81,7 +85,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                 </Link>
               ) : null}
             </p>
-            {vacancy.status === "rejected" ? (
+            {vacancy.status === "rejected" || vacancy.isRejected ? (
               <div className="flex max-w-[62ch] flex-col gap-2 rounded-[12px] border border-destructive/30 bg-destructive/5 px-4 py-3">
                 <p className="text-[0.95rem]">
                   <span className="font-semibold">Our team&apos;s note: </span>
@@ -89,8 +93,10 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                     {vacancy.rejectionReason || "No reason was given."}
                   </span>
                 </p>
-                <p className="text-sm text-muted-foreground">{rejectedEditNote(vacancy)}</p>
-                {account.approved ? (
+                {needsExtendToEdit(vacancy) ? null : (
+                  <p className="text-sm text-muted-foreground">{rejectedEditNote(vacancy)}</p>
+                )}
+                {account.approved && !needsExtendToEdit(vacancy) ? (
                   <Link
                     href={editVacancyHref(vacancy.id)}
                     className="inline-flex w-fit items-center gap-1.5 rounded-md transit-label text-sm text-cobalt-ink hover:underline"

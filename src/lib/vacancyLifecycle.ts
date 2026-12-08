@@ -56,6 +56,8 @@ export function spendFor(account: Pick<CurrentCompany, "plan" | "credits" | "pur
   };
 }
 
+export const EXTEND_FIRST_NOTE = "Its closing date has passed. Extend it first, then edit it to send it back to review.";
+
 export function rejectedEditNote(vacancy: Pick<OwnVacancy, "firstPublishedAt">): string {
   return wasPublished(vacancy)
     ? "Editing it sends it back to review for free."

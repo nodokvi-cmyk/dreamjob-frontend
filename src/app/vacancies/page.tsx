@@ -15,6 +15,8 @@ import {
   hasFilters,
   isPastQuery,
   parseVacancyQuery,
+  payCurrencyNote,
+  sortForcesCurrency,
   vacanciesHref,
   withoutCompany,
 } from "@/lib/vacancyQuery";
@@ -83,6 +85,7 @@ export default async function VacanciesPage({ searchParams }: PageProps<"/vacanc
   const [{ result, now }, companyName] = await Promise.all([loadPage(query), loadCompanyName(query.companyId)]);
   const total = result?.total ?? null;
   const past = isPastQuery(query);
+  const forcedCurrency = sortForcesCurrency(query);
 
   return (
     <VacancySearchProvider query={query}>
@@ -126,6 +129,9 @@ export default async function VacanciesPage({ searchParams }: PageProps<"/vacanc
             </p>
             <SortSelect query={query} />
           </div>
+          {forcedCurrency ? (
+            <p className="text-sm text-muted-foreground">{payCurrencyNote("vacancies")}</p>
+          ) : null}
 
           <SearchResultsRegion className="flex flex-col gap-6">
             {result === null ? (
@@ -151,6 +157,7 @@ export default async function VacanciesPage({ searchParams }: PageProps<"/vacanc
                 )}
                 filtered={hasFilters(query)}
                 past={past}
+                newestHref={forcedCurrency ? vacanciesHref({ ...query, sort: undefined, page: undefined }) : undefined}
                 pastHref={
                   query.companyId ? vacanciesHref({ companyId: query.companyId, period: "past" }) : undefined
                 }

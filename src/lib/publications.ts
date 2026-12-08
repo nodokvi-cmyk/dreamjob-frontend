@@ -68,11 +68,18 @@ export function editNeedsReview(publication: Pick<Publication, "status">): boole
 
 export function publicationTiming(
   publication: Pick<Publication, "status" | "expiresAt" | "timerPaused">,
+  voice: "owner" | "admin" = "owner",
 ): string {
   const { status, expiresAt, timerPaused } = publication;
-  if (status === "closed") return "Closed for good. It no longer counts toward your 3 active publications.";
+  const admin = voice === "admin";
+  if (status === "closed") {
+    return admin
+      ? "Closed for good by the job seeker."
+      : "Closed for good. It no longer counts toward your 3 active publications.";
+  }
   if (status === "expired") {
-    return expiresAt ? `Expired on ${formatDate(expiresAt)}. Extend it to show it again.` : "Expired. Extend it to show it again.";
+    const expired = expiresAt ? `Expired on ${formatDate(expiresAt)}.` : "Expired.";
+    return admin ? expired : `${expired} Extend it to show it again.`;
   }
   if (timerPaused) return "Timer paused during review";
   if (status === "published" && expiresAt) return `Visible until ${formatDate(expiresAt)}`;

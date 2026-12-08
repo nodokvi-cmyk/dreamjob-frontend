@@ -9,7 +9,7 @@ import { editVacancyHref, ownVacancyHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { Salary } from "@/components/vacancies/Salary";
 import { formatDateTime, placeLabel } from "@/lib/vacancy";
-import { needsExtendToEdit, rejectedEditNote } from "@/lib/vacancyLifecycle";
+import { EXTEND_FIRST_NOTE, needsExtendToEdit, rejectedEditNote } from "@/lib/vacancyLifecycle";
 import type { CurrentCompany, OwnVacancyCard } from "@/types";
 
 interface OwnVacancyListProps {
@@ -71,7 +71,7 @@ function OwnVacancyRow({
   onUpdated: (message: string) => void;
   onStale: (message: string) => void;
 }) {
-  const rejected = vacancy.status === "rejected";
+  const rejected = vacancy.status === "rejected" || vacancy.isRejected;
   const approved = account.approved;
 
   return (
@@ -83,6 +83,7 @@ function OwnVacancyRow({
         <div className="flex min-w-0 flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <StatusBadge status={vacancy.status} />
+            {vacancy.status !== "rejected" && vacancy.isRejected ? <StatusBadge status="rejected" /> : null}
             <span className="text-sm text-muted-foreground">
               Updated <time dateTime={vacancy.updatedAt}>{formatDateTime(vacancy.updatedAt)}</time>
             </span>
@@ -117,8 +118,12 @@ function OwnVacancyRow({
               {vacancy.rejectionReason || "No reason was given."}
             </span>
           </p>
-          <p className="text-sm text-muted-foreground">{rejectedEditNote(vacancy)}</p>
-          {approved ? (
+          {needsExtendToEdit(vacancy) ? (
+            <p className="text-sm text-muted-foreground">{EXTEND_FIRST_NOTE}</p>
+          ) : (
+            <p className="text-sm text-muted-foreground">{rejectedEditNote(vacancy)}</p>
+          )}
+          {needsExtendToEdit(vacancy) ? null : approved ? (
             <Link
               href={editVacancyHref(vacancy.id)}
               className="inline-flex w-fit items-center gap-1.5 rounded-md transit-label text-sm text-cobalt-ink hover:underline"

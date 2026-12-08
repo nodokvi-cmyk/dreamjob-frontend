@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
-export function useRefocus(ready: boolean): [RefObject<HTMLHeadingElement | null>, () => void] {
-  const target = useRef<HTMLHeadingElement | null>(null);
+export function useRefocus<T extends HTMLElement = HTMLHeadingElement>(
+  ready: boolean,
+): [RefObject<T | null>, () => void] {
+  const target = useRef<T | null>(null);
   const wanted = useRef(false);
 
   useEffect(() => {

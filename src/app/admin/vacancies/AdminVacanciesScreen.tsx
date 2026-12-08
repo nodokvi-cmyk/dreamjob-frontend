@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { AdminFilters } from "@/components/admin/AdminFilters";
 import { StaleAlert } from "@/components/admin/StaleAlert";
 import { AdminVacancyList } from "@/components/admin/AdminVacancyList";
@@ -12,7 +12,13 @@ import { useLoad } from "@/components/dashboard/useLoad";
 import { Notice } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
 import { Button } from "@/components/ui/button";
-import { ListMessage, PastLastPage, ResultsError, VacancyListSkeleton } from "@/components/vacancies/ListStates";
+import {
+  ListMessage,
+  PastLastPage,
+  PayCurrencyEmpty,
+  ResultsError,
+  VacancyListSkeleton,
+} from "@/components/vacancies/ListStates";
 import { Pagination } from "@/components/vacancies/Pagination";
 import {
   ADMIN_PAGE_SIZE,
@@ -22,14 +28,18 @@ import {
   parseAdminQuery,
   shortCompanyId,
 } from "@/lib/adminQuery";
+import { adminVacancyReturn } from "@/lib/adminReturn";
 import { formError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { ADMIN_VACANCY_STATUSES, STATUS_LABELS } from "@/lib/vacancy";
+import { payCurrencyNote, sortForcesCurrency } from "@/lib/vacancyQuery";
 import { countPendingVacancies, listAdminVacancies } from "@/services/admin.service";
 import type { AdminVacancyQuery } from "@/types";
 import { ResultCount } from "@/components/layout/ResultCount";
 
 const numbers = new Intl.NumberFormat("en-GB");
+
+const NOTICE_HOLD_MS = 1000;
 
 export function AdminVacanciesScreen() {
   const searchParams = useSearchParams();
@@ -63,10 +73,23 @@ export function AdminVacanciesScreen() {
     pendingCount.reload();
   };
 
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+
+  useEffect(() => {
+    adminVacancyReturn.remember(adminVacanciesHref(query));
+  }, [query]);
+
+  useEffect(() => {
+    const message = adminVacancyReturn.notice();
+    if (!message) return;
+    succeed(message);
+    requestRefocus();
+    const timer = window.setTimeout(() => adminVacancyReturn.clearNotice(), NOTICE_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [succeed, requestRefocus]);
 
   const stale = (message: string) => {
-    setFailure(message);
+    setFailure({ key, message });
     refresh();
   };
 
@@ -80,6 +103,7 @@ export function AdminVacanciesScreen() {
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.result.total : null;
   const filtered = hasAdminFilters(query);
+  const forcedCurrency = sortForcesCurrency(query);
   const waiting = pendingCount.state.status === "ready" ? pendingCount.state.data : null;
 
   return (
@@ -132,7 +156,11 @@ export function AdminVacanciesScreen() {
             <Notice message={notice} />
           </div>
 
-          <StaleAlert message={failure} />
+          {forcedCurrency ? (
+            <p className="text-sm text-muted-foreground">{payCurrencyNote("vacancies")}</p>
+          ) : null}
+
+          <StaleAlert message={failure?.key === key ? failure.message : null} />
 
           <div
             aria-busy={state.status === "loading" || busy}
@@ -162,6 +190,13 @@ export function AdminVacanciesScreen() {
               </>
             ) : state.data.result.total > 0 ? (
               <PastLastPage href={adminVacanciesHref({ ...query, page: undefined })} />
+            ) : forcedCurrency ? (
+              <PayCurrencyEmpty
+                items="vacancies"
+                title="Nothing on this line"
+                sortHref={adminVacanciesHref({ ...query, sort: undefined, page: undefined })}
+                sortLabel="Sort by newest"
+              />
             ) : query.status === "pending" && !filtered ? (
               <ListMessage
                 title="All clear"

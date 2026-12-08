@@ -2,6 +2,7 @@
 
 import { ExternalLinkIcon, FileTextIcon, FileUpIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { FormAlert } from "@/components/form/FormAlert";
 import { Notice } from "@/components/profile/SaveRow";
 import { ToggleRow } from "@/components/profile/ToggleRow";
@@ -23,6 +24,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
   const { picked, pick } = usePickedFile();
   const [opening, setOpening] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const chooseRef = useRef<HTMLButtonElement>(null);
   const busy = file.pending || opening;
 
   function handleChoose(event: ChangeEvent<HTMLInputElement>) {
@@ -52,11 +54,11 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
   }
 
   async function handleRemove() {
-    await file.run(async () => {
-      await removeCv(accountId);
-      await refresh();
-      return "CV removed. It's hidden from companies.";
-    });
+    file.reset();
+    await removeCv(accountId);
+    await refresh();
+    file.succeed("CV removed. It's hidden from companies.");
+    requestAnimationFrame(() => chooseRef.current?.focus());
   }
 
   async function handleView() {
@@ -140,6 +142,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
                   </Button>
                 ) : null}
                 <Button
+                  ref={chooseRef}
                   type="button"
                   variant={account.hasCv ? "outline" : "default"}
                   size="sm"
@@ -150,10 +153,27 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
                   {account.hasCv ? "Replace" : "Choose PDF"}
                 </Button>
                 {account.hasCv ? (
-                  <Button type="button" variant="destructive" size="sm" onClick={handleRemove} disabled={busy}>
-                    <Trash2Icon aria-hidden />
-                    {file.pending ? "Working" : "Remove"}
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button type="button" variant="destructive" size="sm" disabled={busy}>
+                        <Trash2Icon aria-hidden />
+                        Remove
+                      </Button>
+                    }
+                    title="Remove your CV?"
+                    description={
+                      <p>
+                        Your CV is deleted, and &ldquo;Show my CV to approved companies&rdquo; turns off. If you
+                        upload a CV again later, turn the switch back on to share it.
+                      </p>
+                    }
+                    confirmLabel="Remove CV"
+                    pendingLabel="Removing"
+                    cancelLabel="Keep it"
+                    tone="danger"
+                    icon={<Trash2Icon aria-hidden />}
+                    onConfirm={handleRemove}
+                  />
                 ) : null}
               </>
             )}

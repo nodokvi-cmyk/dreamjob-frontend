@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CompanyCard } from "@/components/admin/CompanyCard";
 import { StaleAlert } from "@/components/admin/StaleAlert";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
+import { useRefocus } from "@/components/admin/useRefocus";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { useLoad } from "@/components/dashboard/useLoad";
 import { LifecycleTrack, StatusBadge } from "@/components/dashboard/VacancyStatus";
@@ -15,6 +16,7 @@ import { useAction } from "@/components/profile/useAction";
 import { Button } from "@/components/ui/button";
 import { ResultsError } from "@/components/vacancies/ListStates";
 import { VacancyDetailSkeleton, VacancyDetailView } from "@/components/vacancies/VacancyDetail";
+import { adminVacancyReturn } from "@/lib/adminReturn";
 import { formError } from "@/lib/errors";
 import { companyHref, routes } from "@/lib/routes";
 import { STATUS_LABELS, canReview, formatDate, formatDateTime } from "@/lib/vacancy";
@@ -47,6 +49,7 @@ export function AdminReviewScreen({ id }: { id: string }) {
   });
   const { notice, succeed } = useAction();
   const [failure, setFailure] = useState<string | null>(null);
+  const [stripRef, requestRefocus] = useRefocus<HTMLDivElement>(state.status === "ready" && !state.refreshing);
 
   if (state.status === "loading") return <VacancyDetailSkeleton />;
   if (state.status === "failed") {
@@ -77,9 +80,10 @@ export function AdminReviewScreen({ id }: { id: string }) {
     <div className="flex flex-1 flex-col">
       <section aria-label="Review this vacancy" className="border-b border-border bg-background">
         <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)] lg:items-start lg:gap-12 lg:px-8">
-          <div className="flex min-w-0 flex-col gap-3">
+          <div ref={stripRef} tabIndex={-1} className="flex min-w-0 flex-col gap-3 outline-none">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <StatusBadge status={vacancy.status} />
+              {vacancy.status !== "rejected" && vacancy.isRejected ? <StatusBadge status="rejected" /> : null}
               <span className="text-sm text-muted-foreground">
                 Submitted{" "}
                 <time dateTime={vacancy.submittedAt ?? vacancy.createdAt}>
@@ -88,8 +92,12 @@ export function AdminReviewScreen({ id }: { id: string }) {
                 {" · "}Updated <time dateTime={vacancy.updatedAt}>{formatDateTime(vacancy.updatedAt)}</time>
               </span>
             </div>
-            <p className="max-w-[62ch] text-[1.02rem]">{STATUS_COPY[vacancy.status]}</p>
-            {vacancy.status === "rejected" ? (
+            <p className="max-w-[62ch] text-[1.02rem]">
+              {vacancy.status === "expired" && vacancy.isRejected
+                ? "Rejected, and its closing date has passed, so it can't be reviewed again."
+                : STATUS_COPY[vacancy.status]}
+            </p>
+            {vacancy.status === "rejected" || vacancy.isRejected ? (
               <div className="max-w-[62ch] rounded-[12px] border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.95rem]">
                 <span className="font-semibold">Reason given: </span>
                 <span className="break-words whitespace-pre-line">
@@ -105,10 +113,12 @@ export function AdminReviewScreen({ id }: { id: string }) {
                   onDone={(message) => {
                     setFailure(null);
                     succeed(message);
+                    requestRefocus();
                     reload();
                   }}
                   onStale={(message) => {
                     setFailure(message);
+                    requestRefocus();
                     reload();
                   }}
                 />
@@ -144,13 +154,19 @@ export function AdminReviewScreen({ id }: { id: string }) {
                   }
                   title="Delete this vacancy?"
                   description={
-                    <p>
-                      <span className="font-semibold text-foreground">{vacancy.title}</span>
-                      {vacancy.photos.length > 0
-                        ? ` and its ${vacancy.photos.length === 1 ? "photo are" : `${vacancy.photos.length} photos are`} deleted for good.`
-                        : " is deleted for good."}{" "}
-                      It can&apos;t be undone.
-                    </p>
+                    <div className="flex flex-col gap-2">
+                      <p>
+                        <span className="font-semibold text-foreground">{vacancy.title}</span>
+                        {vacancy.photos.length > 0
+                          ? ` and its ${vacancy.photos.length === 1 ? "photo are" : `${vacancy.photos.length} photos are`} deleted for good.`
+                          : " is deleted for good."}
+                      </p>
+                      <p>
+                        Every application and bookmark for it is deleted too, so job seekers no longer see these
+                        applications. Unanswered invitations for it are cancelled. The company gets no credit back.
+                        It can&apos;t be undone.
+                      </p>
+                    </div>
                   }
                   confirmLabel="Delete for good"
                   pendingLabel="Deleting"
@@ -159,7 +175,8 @@ export function AdminReviewScreen({ id }: { id: string }) {
                   icon={<Trash2Icon aria-hidden />}
                   onConfirm={async () => {
                     await deleteVacancy(vacancy.id);
-                    router.push(routes.adminVacancies);
+                    adminVacancyReturn.leaveNotice("Vacancy deleted.");
+                    router.push(adminVacancyReturn.href());
                   }}
                 />
                 <Notice message={notice} />

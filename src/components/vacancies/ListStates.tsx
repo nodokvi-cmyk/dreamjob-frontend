@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PAY_CURRENCY_DEFAULT } from "@/lib/vacancyQuery";
 
 function EndOfLine({ broken = false }: { broken?: boolean }) {
   return (
@@ -44,17 +45,53 @@ export function ListMessage({
   );
 }
 
+export function PayCurrencyEmpty({
+  items,
+  title,
+  sortHref,
+  sortLabel,
+}: {
+  items: string;
+  title: string;
+  sortHref: string;
+  sortLabel: string;
+}) {
+  return (
+    <ListMessage
+      title={title}
+      body={`No ${items} paid in ${PAY_CURRENCY_DEFAULT} match. Pick another currency, or ${sortLabel.toLowerCase()} to see the rest.`}
+      action={
+        <Button asChild size="lg">
+          <Link href={sortHref}>{sortLabel}</Link>
+        </Button>
+      }
+    />
+  );
+}
+
 export function EmptyResults({
   clearHref,
   filtered,
   past = false,
   pastHref,
+  newestHref,
 }: {
   clearHref: string;
   filtered: boolean;
   past?: boolean;
   pastHref?: string;
+  newestHref?: string;
 }) {
+  if (newestHref) {
+    return (
+      <PayCurrencyEmpty
+        items="vacancies"
+        title="No vacancies on this line"
+        sortHref={newestHref}
+        sortLabel="Sort by newest"
+      />
+    );
+  }
   if (pastHref && !past && !filtered) {
     return (
       <ListMessage

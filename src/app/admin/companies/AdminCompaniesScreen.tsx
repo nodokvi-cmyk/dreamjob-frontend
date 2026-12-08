@@ -19,7 +19,8 @@ import { ResultCount } from "@/components/layout/ResultCount";
 export function AdminCompaniesScreen() {
   const searchParams = useSearchParams();
   const page = useMemo(() => parseCompanyPage(Object.fromEntries(searchParams)) ?? 1, [searchParams]);
-  const { state, reload } = useLoad(`companies:${page}`, (signal) =>
+  const listKey = `companies:${page}`;
+  const { state, reload } = useLoad(listKey, (signal) =>
     listCompanies(page, COMPANY_PAGE_SIZE, signal),
   );
   const { notice, succeed } = useAction();
@@ -28,10 +29,10 @@ export function AdminCompaniesScreen() {
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.total : null;
 
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
 
   const stale = (message: string) => {
-    setFailure(message);
+    setFailure({ key: listKey, message });
     reload();
   };
 
@@ -72,7 +73,7 @@ export function AdminCompaniesScreen() {
             <Notice message={notice} />
           </div>
 
-          <StaleAlert message={failure} />
+          <StaleAlert message={failure?.key === listKey ? failure.message : null} />
 
           <div
             aria-busy={state.status === "loading" || busy}
