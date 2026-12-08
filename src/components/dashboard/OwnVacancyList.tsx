@@ -9,7 +9,14 @@ import { editVacancyHref, ownVacancyHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { Salary } from "@/components/vacancies/Salary";
 import { formatDateTime, placeLabel } from "@/lib/vacancy";
-import { EXTEND_FIRST_NOTE, needsExtendToEdit, rejectedEditNote } from "@/lib/vacancyLifecycle";
+import {
+  DRAFT_DATE_PASSED_NOTE,
+  DRAFT_HINT,
+  draftDatePassed,
+  EXTEND_FIRST_NOTE,
+  needsExtendToEdit,
+  rejectedEditNote,
+} from "@/lib/vacancyLifecycle";
 import type { CurrentCompany, OwnVacancyCard } from "@/types";
 
 interface OwnVacancyListProps {
@@ -140,7 +147,9 @@ function OwnVacancyRow({
       ) : null}
 
       {vacancy.status === "notSubmitted" ? (
-        <p className="text-[0.95rem] text-muted-foreground">Submit this vacancy to send it for review. It needs a closing date in the future.</p>
+        <p className="text-[0.95rem] text-muted-foreground">
+          {draftDatePassed(vacancy, now) ? DRAFT_DATE_PASSED_NOTE : DRAFT_HINT}
+        </p>
       ) : null}
       {needsExtendToEdit(vacancy) && !rejected ? (
         <p className="text-[0.95rem] text-muted-foreground">Extend it first. Editing opens again after that.</p>

@@ -44,6 +44,13 @@ export function canSubmit(vacancy: LifecycleVacancy): boolean {
   return vacancy.status === "notSubmitted";
 }
 
+export const DRAFT_HINT = "Submit this vacancy to send it for review. It needs a closing date in the future.";
+export const DRAFT_DATE_PASSED_NOTE = "Its closing date has passed. Change it before submitting.";
+
+export function draftDatePassed(vacancy: Pick<OwnVacancy, "status" | "deadline">, now: number): boolean {
+  return vacancy.status === "notSubmitted" && Date.parse(vacancy.deadline) <= now;
+}
+
 export function canExtend(vacancy: LifecycleVacancy): boolean {
   return wasPublished(vacancy) && vacancy.status !== "closed";
 }

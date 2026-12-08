@@ -9,7 +9,7 @@ import { SubmitVacancy } from "@/components/dashboard/SubmitVacancy";
 import { Button } from "@/components/ui/button";
 import { applicantsPath, editVacancyHref, ownVacancyHref } from "@/lib/routes";
 import { canClose, formatDay } from "@/lib/vacancy";
-import { canEdit, canExtend, canSubmit, wasPublished } from "@/lib/vacancyLifecycle";
+import { canEdit, canExtend, canSubmit, draftDatePassed, wasPublished } from "@/lib/vacancyLifecycle";
 import { ApiError } from "@/services/api";
 import { closeVacancy, deleteVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
@@ -57,7 +57,7 @@ export function VacancyActions({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {canSubmit(vacancy) ? (
+      {canSubmit(vacancy) && !draftDatePassed(vacancy, now) ? (
         <SubmitVacancy
           vacancy={vacancy}
           account={account}

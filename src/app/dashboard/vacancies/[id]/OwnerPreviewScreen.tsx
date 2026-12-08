@@ -16,8 +16,11 @@ import { useAuth } from "@/context/AuthContext";
 import { companyHref, editVacancyHref, routes, vacancyHref } from "@/lib/routes";
 import { formatDate, formatDateTime } from "@/lib/vacancy";
 import {
+  DRAFT_DATE_PASSED_NOTE,
+  DRAFT_HINT,
   EXTEND_FIRST_NOTE,
   canEdit,
+  draftDatePassed,
   freeWindowPausedNote,
   needsExtendToEdit,
   rejectedEditNote,
@@ -122,7 +125,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
             ) : null}
             {vacancy.status === "notSubmitted" ? (
               <p className="max-w-[62ch] text-[0.95rem] text-muted-foreground">
-                Submit this vacancy to send it for review. It needs a closing date in the future.
+                {draftDatePassed(vacancy, now) ? DRAFT_DATE_PASSED_NOTE : DRAFT_HINT}
               </p>
             ) : null}
             {needsExtendToEdit(vacancy) && !vacancy.isRejected ? (
