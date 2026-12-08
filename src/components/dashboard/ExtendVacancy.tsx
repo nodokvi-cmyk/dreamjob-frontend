@@ -141,7 +141,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
               ) : null}
               <p id={`${id}-note`} className="text-sm text-muted-foreground">
                 {pastWindow
-                  ? "This date is past the free window, so it may cost 1 credit or a payment. The answer decides; you see a Stripe page only if a payment is needed."
+                  ? "This date is past the free window, so it may cost 1 credit or a payment. You see a Stripe page only if a payment is needed."
                   : `Closes at the end of this day, Tbilisi time. Choose a date up to ${formatDay(max)}.`}
               </p>
             </div>

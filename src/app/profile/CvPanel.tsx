@@ -24,6 +24,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
   const visibility = useAction();
   const { picked, pick } = usePickedFile();
   const [opening, setOpening] = useState(false);
+  const [reloadNote, setReloadNote] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const chooseRef = useRef<HTMLButtonElement>(null);
   const busy = file.pending || opening;
@@ -32,6 +33,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
     const chosen = event.target.files?.[0] ?? null;
     event.target.value = "";
     if (!chosen) return;
+    setReloadNote(null);
     const issue = pdfProblem(chosen);
     if (issue) {
       pick(null);
@@ -46,6 +48,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
     if (!picked) return;
     const chosen = picked.file;
     const replacing = account.hasCv;
+    setReloadNote(null);
     await file.run(async () => {
       await uploadCv(accountId, chosen);
       await refresh();
@@ -56,6 +59,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
 
   async function handleRemove() {
     file.reset();
+    setReloadNote(null);
     try {
       await removeCv(accountId);
     } catch (failure: unknown) {
@@ -66,13 +70,14 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
       () => false,
     );
     if (reloaded) file.succeed("CV removed. It's hidden from companies.");
-    else file.fail(problem("CV removed. Reload the page to see it."));
+    else setReloadNote("CV removed. Reload the page to see it.");
     requestAnimationFrame(() => chooseRef.current?.focus());
   }
 
   async function handleView() {
     setOpening(true);
     file.reset();
+    setReloadNote(null);
     try {
       await openInNewTab(() => getCvLink(accountId));
     } catch (reason: unknown) {
@@ -201,6 +206,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
           />
         </div>
         <Notice message={file.notice} />
+        {reloadNote ? <FormAlert tone="attention" message={reloadNote} /> : null}
         {file.error ? <FormAlert tone="error" message={file.error.message} details={file.error.details} /> : null}
       </div>
 

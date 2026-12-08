@@ -32,14 +32,15 @@ const STATUS_COPY: Record<OwnVacancy["status"], string> = {
   notSubmitted: "Only you can see this draft. Submit it to send it for review.",
   pending: "Only you can see this page while our team reviews it.",
   published: "It's live. Seekers find it in the vacancy list and see this page.",
-  rejected: "Only you can see this page. Edit it and save to send it back for review.",
+  rejected: "Only you can see this page. Change its text or photos and save to send it back for review.",
   closed: "It's off the vacancy list. Its public page shows it as closed.",
   expired: "Its closing date has passed, so it's off the vacancy list.",
 };
 
 const REJECTED_DRAFT_COPY = "Only you can see this page. Edit it, then submit it again to send it for review.";
 
-function statusCopy(vacancy: OwnVacancy): string {
+function statusCopy(vacancy: OwnVacancy, now: number): string {
+  if (draftDatePassed(vacancy, now)) return "Only you can see this draft.";
   if (vacancy.status === "rejected" && !wasPublished(vacancy)) return REJECTED_DRAFT_COPY;
   if (vacancy.status === "expired" && vacancy.isRejected) {
     return "It was rejected, and its closing date has passed. Only you can see this page.";
@@ -87,7 +88,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
               </span>
             </div>
             <p className="max-w-[62ch] text-[1.02rem]">
-              {statusCopy(vacancy)}{" "}
+              {statusCopy(vacancy, now)}{" "}
               {publicPage ? (
                 <Link
                   href={vacancyHref(vacancy.id)}

@@ -9,7 +9,7 @@ import { GateSpinner } from "@/components/guards/GateStates";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { ownVacancyHref, routes } from "@/lib/routes";
-import { canEdit, rejectedEditNote } from "@/lib/vacancyLifecycle";
+import { canEdit, draftDatePassed, rejectedEditNote } from "@/lib/vacancyLifecycle";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
 export function EditVacancyScreen({ id }: { id: string }) {
@@ -18,9 +18,10 @@ export function EditVacancyScreen({ id }: { id: string }) {
   return <EditVacancy id={id} accountId={session.accountId} account={session.account} />;
 }
 
-function leadFor(vacancy: OwnVacancy): string {
+function leadFor(vacancy: OwnVacancy, now: number): string {
   switch (vacancy.status) {
     case "notSubmitted":
+      if (draftDatePassed(vacancy, now)) return "Its closing date has passed. Pick a new date, save, then submit it.";
       return "It isn't submitted yet. Save your changes, then submit it for review.";
     case "pending":
       return "It's waiting for review. Changes keep it in review.";
@@ -88,7 +89,7 @@ function EditVacancy({ id, accountId, account }: { id: string; accountId: string
   return (
     <EditorFrame
       title="Edit vacancy"
-      lead={leadFor(vacancy)}
+      lead={leadFor(vacancy, now)}
       back={back}
       status={vacancy.status}
       vacancy={vacancy}
