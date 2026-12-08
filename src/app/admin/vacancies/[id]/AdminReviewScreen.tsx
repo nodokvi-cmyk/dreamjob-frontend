@@ -174,8 +174,13 @@ export function AdminReviewScreen({ id }: { id: string }) {
                   tone="danger"
                   icon={<Trash2Icon aria-hidden />}
                   onConfirm={async () => {
-                    await deleteVacancy(vacancy.id);
-                    adminVacancyReturn.leaveNotice("Vacancy deleted.");
+                    try {
+                      await deleteVacancy(vacancy.id);
+                      adminVacancyReturn.leaveNotice("Vacancy deleted.");
+                    } catch (reason: unknown) {
+                      if (!(reason instanceof ApiError && reason.status === 404)) throw reason;
+                      adminVacancyReturn.leaveNotice("This vacancy was already deleted.");
+                    }
                     router.push(adminVacancyReturn.href());
                   }}
                 />

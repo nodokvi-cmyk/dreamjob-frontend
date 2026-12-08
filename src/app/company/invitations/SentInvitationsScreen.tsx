@@ -153,9 +153,15 @@ export function SentInvitationsScreen() {
                     : "Browse job seekers' publications and invite the ones that fit one of your live vacancies."
                 }
                 action={
-                  <Button asChild size="lg">
-                    <Link href={routes.board}>Browse job seekers</Link>
-                  </Button>
+                  query.status || query.vacancyId ? (
+                    <Button asChild size="lg">
+                      <Link href={sentInvitationsHref({ page: 1 })}>Show all invitations</Link>
+                    </Button>
+                  ) : (
+                    <Button asChild size="lg">
+                      <Link href={routes.board}>Browse job seekers</Link>
+                    </Button>
+                  )
                 }
               />
             )}

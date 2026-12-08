@@ -62,7 +62,8 @@ export function BoardFilters({ query, navigate }: BoardFiltersProps) {
   const defaultSortLabel = query.q ? "Best match" : BOARD_SORT_LABELS["-date"];
   const sortOptions = query.q ? BOARD_SORTS : BOARD_SORTS.filter((sort) => sort !== "-date");
   const paying = query.salaryMin !== undefined || query.salaryMax !== undefined;
-  const currencyRequired = minPay.draft.trim() !== "" || maxPay.draft.trim() !== "" || needsCurrency(query);
+  const currencyRequired =
+    wholeAmount(minPay.draft) !== undefined || wholeAmount(maxPay.draft) !== undefined || needsCurrency(query);
   const currency = query.currency ?? (currencyRequired ? PAY_CURRENCY_DEFAULT : undefined);
 
   return (

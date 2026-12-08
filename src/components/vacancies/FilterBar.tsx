@@ -65,10 +65,9 @@ export function FilterBar({ query, total }: { query: VacancyQuery; total: number
   const [sheetOpen, setSheetOpen] = useState(false);
   const keyword = useDraft(query.q ?? "", (value) => apply({ q: value || undefined }));
   const place = useDraft(query.location ?? "", (value) => apply({ location: value || undefined }));
-  const salary = useDraft(query.salaryMin === undefined ? "" : String(query.salaryMin), (value) => {
-    const amount = Number(value);
-    apply({ salaryMin: value && amount >= 1 && amount <= SALARY_MAX ? amount : undefined });
-  });
+  const salary = useDraft(query.salaryMin === undefined ? "" : String(query.salaryMin), (value) =>
+    apply({ salaryMin: minPayAmount(value) }),
+  );
   const extraCount = sheetFilterCount(query);
 
   useLayoutEffect(() => () => setSheetOpen(false), []);
@@ -183,6 +182,11 @@ function Field({ label, htmlFor, children, className }: { label: string; htmlFor
   );
 }
 
+function minPayAmount(value: string): number | undefined {
+  const amount = Number(value);
+  return value && amount >= 1 && amount <= SALARY_MAX ? amount : undefined;
+}
+
 function FilterControls({
   query,
   layout,
@@ -195,7 +199,7 @@ function FilterControls({
   const { apply } = useVacancySearch();
   const id = useId();
   const trigger = "w-full";
-  const currencyRequired = salary.draft !== "" || needsCurrency(query);
+  const currencyRequired = minPayAmount(salary.draft) !== undefined || needsCurrency(query);
   const currency = query.currency ?? (currencyRequired ? PAY_CURRENCY_DEFAULT : undefined);
 
   return (
