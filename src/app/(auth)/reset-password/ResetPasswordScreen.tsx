@@ -116,7 +116,7 @@ export function ResetPasswordScreen() {
           {error ? <FormAlert tone="error" message={error.message} details={error.details} /> : null}
           <SubmitButton pending={pending} label="Reset password" pendingLabel="Saving" />
         </form>
-        <ResendCode email={address} onResend={sendAgain} />
+        <ResendCode email={address} onResend={sendAgain} justSent={knownEmail} />
       </div>
     </AuthShell>
   );

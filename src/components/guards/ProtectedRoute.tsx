@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { GateMessage, GateSpinner } from "@/components/guards/GateStates";
 import { useAuth } from "@/context/AuthContext";
-import { routes, signInWithNext } from "@/lib/routes";
+import { routes, safeNext, signInWithNext, withQuery } from "@/lib/routes";
 import type { AuthRole } from "@/types";
 
 interface ProtectedRouteProps {
@@ -37,7 +37,7 @@ export function ProtectedRoute({
 
   useEffect(() => {
     if (status === "anonymous") router.replace(signInWithNext(here, signInAccount));
-    else if (needsPassword) router.replace(routes.setPassword);
+    else if (needsPassword) router.replace(withQuery(routes.setPassword, { next: safeNext(here) }));
     else if (sendHome) router.replace(routes.home);
   }, [status, needsPassword, sendHome, here, signInAccount, router]);
 

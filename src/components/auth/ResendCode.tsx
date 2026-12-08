@@ -43,10 +43,18 @@ interface ResendCodeProps {
   sendOnMount?: boolean;
   onMountSent?: () => void;
   mountNotice?: string;
+  justSent?: boolean;
 }
 
-export function ResendCode({ email, onResend, sendOnMount, onMountSent, mountNotice }: ResendCodeProps) {
-  const { left, restart } = useCountdown(RESEND_SECONDS);
+export function ResendCode({
+  email,
+  onResend,
+  sendOnMount,
+  onMountSent,
+  mountNotice,
+  justSent = true,
+}: ResendCodeProps) {
+  const { left, restart } = useCountdown(justSent ? RESEND_SECONDS : 0);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<FormError | null>(null);

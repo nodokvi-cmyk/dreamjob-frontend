@@ -100,6 +100,7 @@ export function VerifyEmailScreen() {
           onResend={sendAgain}
           sendOnMount={draft?.resend ?? false}
           onMountSent={markResent}
+          justSent={draft !== null}
           mountNotice={`You started signing up with this email before. We sent a new code to ${address}.`}
         />
       </div>

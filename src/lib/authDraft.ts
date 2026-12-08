@@ -77,7 +77,10 @@ export const emailPrefill = {
     return account ? emailPrefill.read(account) : null;
   },
   save(email: string, account: AccountType, passwordReset = false) {
-    if (email === "") return;
+    if (email === "") {
+      remove(PREFILL_KEY);
+      return;
+    }
     writeJson(PREFILL_KEY, { email, account, passwordReset });
   },
   dropNotice(account: AccountType) {

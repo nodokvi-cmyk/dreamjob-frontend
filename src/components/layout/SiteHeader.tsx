@@ -21,6 +21,7 @@ import { useAuth } from "@/context/AuthContext";
 import {
   accountMenu,
   companyNotice,
+  companyNoticeHref,
   companySignUpHref,
   displayName,
   isActive,
@@ -168,10 +169,14 @@ function HeaderBar({ pathname }: { pathname: string }) {
                       <p className="truncate text-base font-semibold">{displayName(session)}</p>
                       <p className="text-sm text-on-enamel-muted">{roleLabel(session)}</p>
                       {companyNotice(session) ? (
-                        <p className="mt-2 flex items-center gap-2 text-sm text-line-amber">
+                        <Link
+                          href={companyNoticeHref(session)}
+                          onClick={closeMenu}
+                          className="mt-2 flex items-center gap-2 rounded-sm text-sm text-line-amber"
+                        >
                           <span aria-hidden className="size-2 rounded-full bg-line-amber" />
                           {companyNotice(session)}
-                        </p>
+                        </Link>
                       ) : null}
                     </div>
                     <div className="flex flex-col">

@@ -41,8 +41,8 @@ export function FormAlert({ tone, message, details = [], children, className, li
         <p className={cn("font-semibold", tone === "error" && "text-destructive")}>{message}</p>
         {details.length > 0 ? (
           <ul className="mt-2 flex list-disc flex-col gap-1 pl-4 text-muted-foreground">
-            {details.map((detail) => (
-              <li key={detail}>{detail}</li>
+            {details.map((detail, index) => (
+              <li key={`${index}-${detail}`}>{detail}</li>
             ))}
           </ul>
         ) : null}
