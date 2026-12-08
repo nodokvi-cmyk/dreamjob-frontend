@@ -40,6 +40,7 @@ export function SentInvitationsScreen() {
   const quota = useLoad("quota", (signal) => getInvitationQuota(signal));
   const { notice, succeed } = useAction();
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  if (failure && failure.key !== listKey) setFailure(null);
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.total : null;
   const vacancyTitle =

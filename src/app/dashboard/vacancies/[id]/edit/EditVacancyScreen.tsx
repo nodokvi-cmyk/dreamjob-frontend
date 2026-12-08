@@ -50,6 +50,7 @@ function EditVacancy({ id, accountId, account }: { id: string; accountId: string
     return (
       <EditorFrame
         title={vacancy.title}
+        typedTitle
         lead={
           vacancy.status === "closed"
             ? "You closed this vacancy, so it can't be edited any more."
@@ -67,7 +68,7 @@ function EditVacancy({ id, accountId, account }: { id: string; accountId: string
               <p className="text-muted-foreground">
                 {vacancy.status === "closed"
                   ? "Closed vacancies stay exactly as they were published. To hire for this role again, post a new vacancy."
-                  : "An expired vacancy that was published must be extended before it can change. Use Extend on the preview page; it puts the vacancy back live."}
+                  : "An expired vacancy that was published must be extended before it can change. Use Extend on the preview page, then come back to edit it."}
               </p>
             </div>
           </div>

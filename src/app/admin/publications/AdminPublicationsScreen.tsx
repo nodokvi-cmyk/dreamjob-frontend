@@ -45,6 +45,7 @@ export function AdminPublicationsScreen() {
   const ready = state.status === "ready" && !state.refreshing;
   const [headingRef, requestRefocus] = useRefocus(ready);
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  if (failure && failure.key !== listKey) setFailure(null);
 
   const refresh = () => {
     reload();

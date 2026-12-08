@@ -184,7 +184,7 @@ export function VacancyActions({
               onStale(failure.message);
               return;
             }
-            throw failure;
+            if (!(failure instanceof ApiError && failure.status === 404)) throw failure;
           }
           onDeleted();
         }}

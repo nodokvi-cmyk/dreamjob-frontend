@@ -48,7 +48,7 @@ export function ApplyConfirm({ open, onOpenChange, vacancy, kind, previousStatus
           <div aria-hidden className={reapply ? "h-1.5 shrink-0 bg-line-cobalt" : "h-1.5 shrink-0 bg-line-green"} />
           <div className="flex flex-col gap-5 p-6">
             <div className="flex flex-col gap-2">
-              <AlertDialog.Title className="font-display text-2xl leading-[1.05] font-bold tracking-[-0.01em] break-words uppercase">
+              <AlertDialog.Title className="font-display text-2xl leading-[1.05] font-bold tracking-[-0.01em] break-words">
                 {reapply ? "Reapply" : "Apply"} to {vacancy.title}?
               </AlertDialog.Title>
               <AlertDialog.Description asChild>

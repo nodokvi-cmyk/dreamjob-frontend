@@ -30,6 +30,7 @@ export function AdminCompaniesScreen() {
   const total = state.status === "ready" ? state.data.total : null;
 
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  if (failure && failure.key !== listKey) setFailure(null);
 
   const stale = (message: string) => {
     setFailure({ key: listKey, message });

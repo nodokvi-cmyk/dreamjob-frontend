@@ -53,6 +53,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
 
   const query = useMemo(() => parseOwnVacancyQuery(Object.fromEntries(searchParams)), [searchParams]);
   const key = ownApiSearch(query, PAGE_SIZE);
+  if (stale && stale.key !== key) setStale(null);
   const { state, reload } = useLoad(key, async (signal) => {
     const result = await listMyVacancies(query, PAGE_SIZE, signal);
     return { result, now: Date.now() };

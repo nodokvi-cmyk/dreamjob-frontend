@@ -74,6 +74,7 @@ export function AdminVacanciesScreen() {
   };
 
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  if (failure && failure.key !== key) setFailure(null);
 
   useEffect(() => {
     adminVacancyReturn.remember(adminVacanciesHref(query));

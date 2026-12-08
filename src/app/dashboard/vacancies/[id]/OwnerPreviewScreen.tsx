@@ -56,7 +56,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
   const publicPage =
     vacancy.status === "published" ||
     vacancy.status === "closed" ||
-    (vacancy.status === "expired" && wasPublished(vacancy));
+    (vacancy.status === "expired" && wasPublished(vacancy) && !vacancy.isRejected);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -114,7 +114,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
             ) : null}
             {needsExtendToEdit(vacancy) && !vacancy.isRejected ? (
               <p className="max-w-[62ch] text-[0.95rem] text-muted-foreground">
-                Extend it to put it back live. Editing opens again after that.
+                Extend it first. Editing opens again after that.
               </p>
             ) : null}
             {vacancy.freeWindowEndsAt && vacancy.status !== "closed" ? (

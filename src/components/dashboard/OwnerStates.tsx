@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ResultsError } from "@/components/vacancies/ListStates";
 import { formError } from "@/lib/errors";
 import { routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { getOwnVacancy } from "@/services/vacancies.service";
 import type { OwnVacancy, VacancyStatus } from "@/types";
@@ -44,6 +45,7 @@ interface EditorFrameProps {
   back: { href: string; label: string };
   status: VacancyStatus | "draft";
   vacancy?: OwnVacancy;
+  typedTitle?: boolean;
   children: ReactNode;
 }
 
@@ -53,7 +55,7 @@ const REVIEW_NOTES: readonly string[] = [
   "Close a live vacancy from your dashboard once the role is filled.",
 ];
 
-export function EditorFrame({ title, lead, back, status, vacancy, children }: EditorFrameProps) {
+export function EditorFrame({ title, lead, back, status, vacancy, typedTitle = false, children }: EditorFrameProps) {
   return (
     <div className="flex flex-1 flex-col">
       <div className="border-b border-border bg-card">
@@ -66,7 +68,12 @@ export function EditorFrame({ title, lead, back, status, vacancy, children }: Ed
             {back.label}
           </Link>
           <div className="flex max-w-3xl flex-col gap-3">
-            <h1 className="font-display text-[clamp(2.25rem,5vw,3.25rem)] leading-[0.95] font-bold tracking-[-0.02em] break-words uppercase">
+            <h1
+              className={cn(
+                "font-display text-[clamp(2.25rem,5vw,3.25rem)] leading-[0.95] font-bold tracking-[-0.02em] break-words",
+                !typedTitle && "uppercase",
+              )}
+            >
               {title}
             </h1>
             {vacancy ? <StatusBadge status={vacancy.status} /> : null}
