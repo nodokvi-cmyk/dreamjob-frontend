@@ -142,8 +142,8 @@ function OwnVacancyRow({
       {vacancy.status === "notSubmitted" ? (
         <p className="text-[0.95rem] text-muted-foreground">Submit this vacancy to send it for review.</p>
       ) : null}
-      {needsExtendToEdit(vacancy) ? (
-        <p className="text-[0.95rem] text-muted-foreground">Extend it to put it back live. Editing opens again after that.</p>
+      {needsExtendToEdit(vacancy) && !rejected ? (
+        <p className="text-[0.95rem] text-muted-foreground">Extend it first. Editing opens again after that.</p>
       ) : null}
 
       <VacancyActions
