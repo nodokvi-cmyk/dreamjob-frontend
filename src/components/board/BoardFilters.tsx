@@ -208,7 +208,7 @@ export function BoardFilters({ query, navigate }: BoardFiltersProps) {
         </Field>
         <Field label="Sort" htmlFor={`${id}-sort`}>
           <Select
-            value={query.sort ?? DEFAULT_SORT}
+            value={query.sort === undefined || (!query.q && query.sort === "-date") ? DEFAULT_SORT : query.sort}
             onValueChange={(value) => navigate({ sort: BOARD_SORTS.find((sort) => sort === value) })}
           >
             <SelectTrigger id={`${id}-sort`} className="h-11 w-full">
