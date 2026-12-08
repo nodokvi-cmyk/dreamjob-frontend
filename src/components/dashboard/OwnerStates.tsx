@@ -76,10 +76,15 @@ export function EditorFrame({ title, lead, back, status, vacancy, typedTitle = f
             >
               {title}
             </h1>
-            {vacancy ? <StatusBadge status={vacancy.status} /> : null}
+            {vacancy ? (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <StatusBadge status={vacancy.status} />
+                {vacancy.status !== "rejected" && vacancy.isRejected ? <StatusBadge status="rejected" /> : null}
+              </div>
+            ) : null}
             <div className="max-w-[62ch] text-[1.05rem] text-muted-foreground">{lead}</div>
           </div>
-          {vacancy?.status === "rejected" ? (
+          {vacancy && (vacancy.status === "rejected" || vacancy.isRejected) ? (
             <div className="max-w-3xl rounded-[12px] border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.95rem]">
               <span className="font-semibold">Our team&apos;s note: </span>
               <span className="break-words whitespace-pre-line">

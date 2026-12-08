@@ -18,6 +18,19 @@ export function wasPublished(vacancy: Pick<OwnVacancy, "firstPublishedAt">): boo
   return Boolean(vacancy.firstPublishedAt);
 }
 
+export function freeWindowPausedNote(
+  vacancy: Pick<OwnVacancy, "status" | "firstPublishedAt" | "isRejected" | "isInReview">,
+): string | null {
+  if (!vacancy.firstPublishedAt) return null;
+  if (vacancy.status === "pending" || vacancy.isInReview) {
+    return "The free period is paused during review. The days come back when it is approved.";
+  }
+  if (vacancy.status === "rejected" || vacancy.isRejected) {
+    return "The free period is paused until it is approved again. The days come back then.";
+  }
+  return null;
+}
+
 export function canEdit(vacancy: LifecycleVacancy): boolean {
   if (vacancy.status === "closed") return false;
   return !(vacancy.status === "expired" && wasPublished(vacancy));

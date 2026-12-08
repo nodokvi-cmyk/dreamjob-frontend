@@ -15,7 +15,14 @@ import { VacancyDetailSkeleton, VacancyDetailView } from "@/components/vacancies
 import { useAuth } from "@/context/AuthContext";
 import { companyHref, editVacancyHref, routes, vacancyHref } from "@/lib/routes";
 import { formatDate, formatDateTime } from "@/lib/vacancy";
-import { EXTEND_FIRST_NOTE, canEdit, needsExtendToEdit, rejectedEditNote, wasPublished } from "@/lib/vacancyLifecycle";
+import {
+  EXTEND_FIRST_NOTE,
+  canEdit,
+  freeWindowPausedNote,
+  needsExtendToEdit,
+  rejectedEditNote,
+  wasPublished,
+} from "@/lib/vacancyLifecycle";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
 const STATUS_COPY: Record<OwnVacancy["status"], string> = {
@@ -33,6 +40,11 @@ function statusCopy(vacancy: OwnVacancy): string {
   if (vacancy.status === "rejected" && !wasPublished(vacancy)) return REJECTED_DRAFT_COPY;
   if (vacancy.status === "expired" && vacancy.isRejected) {
     return "It was rejected, and its closing date has passed. Only you can see this page.";
+  }
+  if (vacancy.status === "expired" && vacancy.isInReview) {
+    return wasPublished(vacancy)
+      ? "It was waiting for review when its closing date passed. Our team can review it once you extend it."
+      : "It was waiting for review when its closing date passed. Our team can review it once you edit it and set a new closing date.";
   }
   return STATUS_COPY[vacancy.status];
 }
@@ -57,6 +69,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
     vacancy.status === "published" ||
     vacancy.status === "closed" ||
     (vacancy.status === "expired" && wasPublished(vacancy) && !vacancy.isRejected && !vacancy.isInReview);
+  const pausedNote = freeWindowPausedNote(vacancy);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -124,6 +137,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                   {formatDate(vacancy.freeWindowEndsAt)}
                 </time>
                 . Extending past it costs a credit or a payment.
+                {pausedNote ? ` ${pausedNote}` : null}
               </p>
             ) : null}
             {!account.approved && canEdit(vacancy) ? (

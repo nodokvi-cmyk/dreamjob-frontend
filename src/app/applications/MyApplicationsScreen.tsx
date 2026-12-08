@@ -37,6 +37,7 @@ export function MyApplicationsScreen() {
   const key = myApplicationsHref(base);
   const scrolled = useRef<string | null>(null);
   const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
+  if (stale && stale.key !== key) setStale(null);
   const { state, reload } = useLoad(`${key}#${query.focus ?? ""}`, (signal) =>
     listMyApplications(query, MY_APPLICATIONS_PAGE_SIZE, signal),
   );
@@ -132,7 +133,7 @@ export function MyApplicationsScreen() {
               )}
             </p>
             <Notice message={notice} />
-            <StaleAlert message={stale?.key === key ? stale.message : null} />
+            <StaleAlert message={stale?.message ?? null} />
           </div>
 
           <div

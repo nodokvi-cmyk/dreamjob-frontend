@@ -12,7 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { formError, type FormError } from "@/lib/errors";
 import { addDays, endOfTbilisiDay, formatDate, formatDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
-import { isPaymentProcessing, NO_CASH_REFUNDS } from "@/lib/vacancyLifecycle";
+import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS } from "@/lib/vacancyLifecycle";
 import { extendVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
@@ -33,13 +33,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
   const dayAfter = addDays(currentDay, 1);
   const min = dayAfter > tomorrow ? dayAfter : tomorrow;
   const freeDay = vacancy.freeWindowEndsAt ? tbilisiDay(Date.parse(vacancy.freeWindowEndsAt)) : null;
-  const pausedNote = !vacancy.firstPublishedAt
-    ? null
-    : vacancy.status === "pending" || vacancy.isInReview
-      ? " The free period is paused during review. The days come back when it is approved."
-      : vacancy.status === "rejected" || vacancy.isRejected
-        ? " The free period is paused until it is approved again. The days come back then."
-        : null;
+  const pausedNote = freeWindowPausedNote(vacancy);
   const max = addDays(freeDay !== null && freeDay > today ? freeDay : today, MAX_DEADLINE_DAYS);
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(min);
@@ -120,7 +114,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                   <p>
                     It closes on <span className="font-medium text-foreground">{formatDate(vacancy.deadline)}</span>.
                     {freeDay ? ` Extending is free until about ${formatDay(freeDay)}.` : null}
-                    {freeDay ? pausedNote : null}
+                    {freeDay && pausedNote ? ` ${pausedNote}` : null}
                   </p>
                   <p>A date past that may cost 1 credit or a payment, and adds 60 days to the free window.</p>
                 </div>

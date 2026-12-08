@@ -34,9 +34,11 @@ export function InboxScreen() {
     listMyInvitations(query, INVITATIONS_PAGE_SIZE, signal),
   );
   const { notice, succeed } = useAction();
-  const [failure, setFailure] = useState<string | null>(null);
   const scrolled = useRef<string | null>(null);
   const base = { ...query, focus: undefined };
+  const listKey = inboxHref(base);
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  if (failure && failure.key !== listKey) setFailure(null);
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.total : null;
   useEffect(() => {
@@ -91,7 +93,7 @@ export function InboxScreen() {
             </p>
             <Notice message={notice} />
           </div>
-          <StaleAlert message={failure} />
+          <StaleAlert message={failure?.message ?? null} />
           <div
             aria-busy={state.status === "loading" || busy}
             className={cn(
@@ -118,7 +120,7 @@ export function InboxScreen() {
                           reload();
                         }}
                         onStale={(message) => {
-                          setFailure(message);
+                          setFailure({ key: listKey, message });
                           reload();
                         }}
                       />

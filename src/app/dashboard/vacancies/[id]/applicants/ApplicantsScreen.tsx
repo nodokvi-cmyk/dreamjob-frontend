@@ -49,7 +49,9 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
     source: Paginated<ApplicantItem> | null;
     statuses: ReadonlyMap<string, ApplicationStatus>;
   }>({ source: null, statuses: new Map() });
-  const [stale, setStale] = useState<string | null>(null);
+  const listKey = applicantsHref(id, { ...query, focus: undefined });
+  const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
+  if (stale && stale.key !== listKey) setStale(null);
   const scrolled = useRef<string | null>(null);
 
   const navigate = (next: ApplicantsQuery) => {
@@ -175,7 +177,7 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
               />
             )}
           </p>
-          <StaleAlert message={stale} />
+          <StaleAlert message={stale?.message ?? null} />
 
           <div
             aria-busy={state.status === "loading" || busy}
@@ -203,7 +205,7 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
                           })
                         }
                         onStale={(message) => {
-                          setStale(message);
+                          setStale({ key: listKey, message });
                           reload();
                         }}
                       />
