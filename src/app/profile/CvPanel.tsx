@@ -65,7 +65,8 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
       () => true,
       () => false,
     );
-    file.succeed(reloaded ? "CV removed. It's hidden from companies." : "CV removed. Reload the page to see it.");
+    if (reloaded) file.succeed("CV removed. It's hidden from companies.");
+    else file.fail(problem("CV removed. Reload the page to see it."));
     requestAnimationFrame(() => chooseRef.current?.focus());
   }
 

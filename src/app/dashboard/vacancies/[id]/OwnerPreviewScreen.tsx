@@ -136,7 +136,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                 <time dateTime={vacancy.freeWindowEndsAt} className="font-medium text-foreground">
                   {formatDate(vacancy.freeWindowEndsAt)}
                 </time>
-                . Extending past it costs a credit or a payment.
+                . Extending past it may cost a credit or a payment.
                 {pausedNote ? ` ${pausedNote}` : null}
               </p>
             ) : null}

@@ -198,12 +198,13 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
                       <ApplicantRow
                         item={item}
                         focused={item.id === query.focus}
-                        onStatusChanged={(itemId, status) =>
+                        onStatusChanged={(itemId, status) => {
+                          setStale(null);
                           setChanged((current) => {
                             const base = current.source === source ? current.statuses : new Map<string, ApplicationStatus>();
                             return { source, statuses: new Map(base).set(itemId, status) };
-                          })
-                        }
+                          });
+                        }}
                         onStale={(message) => {
                           setStale({ key: listKey, message });
                           reload();

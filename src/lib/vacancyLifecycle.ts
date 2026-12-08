@@ -23,10 +23,10 @@ export function freeWindowPausedNote(
 ): string | null {
   if (!vacancy.firstPublishedAt) return null;
   if (vacancy.status === "pending" || vacancy.isInReview) {
-    return "The free period is paused during review. The days come back when it is approved.";
+    return "The free period is paused during review, so extending stays free a little longer than that. The answer decides.";
   }
   if (vacancy.status === "rejected" || vacancy.isRejected) {
-    return "The free period is paused until it is approved again. The days come back then.";
+    return "The free period is paused while it is rejected, so extending stays free a little longer than that. The answer decides.";
   }
   return null;
 }
@@ -74,5 +74,5 @@ export const EXTEND_FIRST_NOTE = "Its closing date has passed. Extend it first, 
 export function rejectedEditNote(vacancy: Pick<OwnVacancy, "firstPublishedAt">): string {
   return wasPublished(vacancy)
     ? "Editing it sends it back to review for free."
-    : "It was never published, so its credit was returned. Editing turns it back into a draft: submit it again afterwards, which uses a credit or a payment.";
+    : "It was never published, so its credit was returned. Changing its text or photos turns it back into a draft: submit it again afterwards, which uses a credit or a payment. A new date alone keeps it rejected.";
 }
