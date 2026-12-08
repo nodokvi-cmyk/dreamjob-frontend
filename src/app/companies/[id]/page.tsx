@@ -107,7 +107,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-10 pb-9 sm:flex-row sm:items-center sm:gap-8 sm:px-6 md:pt-12 lg:px-8">
           <AccountPhoto src={company.logoUrl} kind="company" alt={`${name} logo`} size="lg" fit="contain" />
           <div className="flex min-w-0 flex-col gap-3">
-            <h1 className="font-display text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[0.98] font-bold tracking-[-0.02em] break-words uppercase">
+            <h1 className="font-display text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[0.98] font-bold tracking-[-0.02em] break-words">
               {name}
             </h1>
             {company.location ? (

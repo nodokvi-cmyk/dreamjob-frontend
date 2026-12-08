@@ -68,7 +68,7 @@ function ProfileView({ user, owner, admin, onInvited }: ProfileViewProps) {
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-7">
         <AccountPhoto src={user.avatarUrl} kind="user" alt={`${name} photo`} size="lg" fit="cover" />
         <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="font-display text-[clamp(2.5rem,6vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.02em] break-words uppercase">
+          <h1 className="font-display text-[clamp(2.5rem,6vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.02em] break-words">
             {name}
           </h1>
           <p className="transit-label text-sm text-muted-foreground">Job seeker</p>

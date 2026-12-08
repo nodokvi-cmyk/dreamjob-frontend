@@ -19,7 +19,7 @@ export function CompanyListCard({ company }: { company: PublicCompanyCard }) {
     <article className="relative flex gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-foreground/40 sm:gap-5">
       <AccountPhoto src={company.logoUrl} kind="company" alt={`${name} logo`} size="md" fit="contain" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <h2 className="font-display text-2xl leading-none font-bold tracking-[-0.01em] break-words uppercase">
+        <h2 className="font-display text-2xl leading-none font-bold tracking-[-0.01em] break-words">
           <Link href={companyHref(company.id)} className="after:absolute after:inset-0 after:rounded-2xl">
             {name}
           </Link>

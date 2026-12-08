@@ -54,7 +54,7 @@ export function PublicationView({ publication, back, status, strip, panel }: Pub
             {back.label}
           </Link>
           <div className="flex max-w-4xl flex-col gap-4">
-            <h1 className="font-display text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[0.98] font-bold tracking-[-0.02em] break-words uppercase">
+            <h1 className="font-display text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[0.98] font-bold tracking-[-0.02em] break-words">
               {publication.title}
             </h1>
             {status}

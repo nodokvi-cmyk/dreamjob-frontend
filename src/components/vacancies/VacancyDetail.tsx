@@ -194,7 +194,7 @@ export function VacancyDetailView({ vacancy, now, back, employer, actions, apply
           </Link>
           <EndedBanner status={vacancy.status} />
           <div className="flex max-w-4xl flex-col gap-5">
-            <h1 className="font-display text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[0.98] font-bold tracking-[-0.02em] break-words uppercase">
+            <h1 className="font-display text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[0.98] font-bold tracking-[-0.02em] break-words">
               {vacancy.title}
             </h1>
             <VacancyEmployer employer={employer} size="lg" />
