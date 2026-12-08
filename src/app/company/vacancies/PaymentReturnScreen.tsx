@@ -43,7 +43,7 @@ function describe(result: PaymentConfirmation): Outcome {
       kind: "done",
       tone: "info",
       title: "Payment received",
-      body: "The vacancy's closing date passed before the payment went through, so it stays a draft and the payment was added to your account as one purchased credit. Set a new closing date, then submit it with that credit.",
+      body: "The vacancy's closing date passed before the payment went through, so it stays a draft and the payment was added to your account as one purchased credit. Set a new closing date, then submit it again. If your plan still has credits, Submit uses one of those first, and this purchased credit stays on your account for a later vacancy.",
     };
   }
   if (result.kind === "vacancy" && !result.vacancyId) {

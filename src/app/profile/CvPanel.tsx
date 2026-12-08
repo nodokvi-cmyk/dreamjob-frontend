@@ -61,8 +61,11 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
     } catch (failure: unknown) {
       if (!(failure instanceof ApiError && failure.status === 404)) throw failure;
     }
-    await refresh().catch(() => undefined);
-    file.succeed("CV removed. It's hidden from companies.");
+    const reloaded = await refresh().then(
+      () => true,
+      () => false,
+    );
+    file.succeed(reloaded ? "CV removed. It's hidden from companies." : "CV removed. Reload the page to see it.");
     requestAnimationFrame(() => chooseRef.current?.focus());
   }
 
