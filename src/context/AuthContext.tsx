@@ -12,6 +12,7 @@ import {
 } from "react";
 import { emailChangeDraft } from "@/lib/authDraft";
 import { chatStore } from "@/lib/chat";
+import { formDraft } from "@/lib/formDraft";
 import { decodeToken, localExpiry, tokenStore } from "@/lib/token";
 import { ApiError, onAccountGone, onPasswordSetupRequired } from "@/services/api";
 import { getSession } from "@/services/auth.service";
@@ -133,6 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOutTo = useCallback((path: string) => {
     emailChangeDraft.clear();
     chatStore.clear();
+    formDraft.clearAll();
     tokenStore.clear();
     window.location.assign(new URL(path, window.location.origin).href);
   }, []);

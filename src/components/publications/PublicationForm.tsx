@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { FormAlert } from "@/components/form/FormAlert";
 import { ListField } from "@/components/form/ListField";
+import { RestoredDraftNotice } from "@/components/form/RestoredDraftNotice";
 import { FieldFrame, TextAreaField, TextField, describedBy } from "@/components/form/TextField";
+import { useFormDraft } from "@/components/form/useFormDraft";
 import { ProfileSection } from "@/components/profile/ProfileSection";
 import { Notice } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
@@ -26,6 +28,7 @@ import { formatBytes, PDF_ACCEPT } from "@/lib/files";
 import { openInNewTab } from "@/lib/openLink";
 import {
   emptyPublicationDraft,
+  parsePublicationDraft,
   publicationDraftFrom,
   toPublicationInput,
   toPublicationUpdate,
@@ -79,9 +82,13 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
   const id = useId();
   const creating = publication === undefined;
   const [base, setBase] = useState<Publication | undefined>(publication);
-  const [draft, setDraft] = useState<PublicationDraft>(() =>
-    publication ? publicationDraftFrom(publication) : emptyPublicationDraft(),
-  );
+  const { draft, setDraft, restored, discard, forget } = useFormDraft<PublicationDraft>({
+    kind: "publication",
+    itemId: publication?.id ?? null,
+    updatedAt: publication?.updatedAt ?? null,
+    fresh: () => (publication ? publicationDraftFrom(publication) : emptyPublicationDraft()),
+    parse: parsePublicationDraft,
+  });
   const [touched, setTouched] = useState<ReadonlySet<PublicationField>>(() => new Set());
   const [submitted, setSubmitted] = useState(false);
   const [phase, setPhase] = useState<Phase>("editing");
@@ -178,6 +185,7 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
       return;
     }
 
+    forget();
     let failures = 0;
     for (const kind of uploads) {
       const ok = await uploadOne(publicationId, kind);
@@ -195,6 +203,14 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
   async function retry(kind: PublicationFileKind) {
     if (!base || uploading) return;
     await uploadOne(base.id, kind);
+  }
+
+  function discardRestored() {
+    discard();
+    setTouched(new Set());
+    setSubmitted(false);
+    reset();
+    focusSoon(() => formRef.current?.querySelector<HTMLElement>("input[name='title']"));
   }
 
   function pick(kind: PublicationFileKind, event: ChangeEvent<HTMLInputElement>) {
@@ -224,6 +240,7 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-12">
+      {restored && !locked ? <RestoredDraftNotice onDiscard={discardRestored} /> : null}
       <FormAlert tone="info" message={CONTACT_NOTE} />
       <fieldset disabled={locked} className="flex min-w-0 flex-col gap-12">
         <ProfileSection id="basics" title="What you are looking for">
@@ -501,7 +518,9 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
               </Button>
             ) : (
               <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
-                <Link href={doneHref}>Cancel</Link>
+                <Link href={doneHref} onClick={forget}>
+                  Cancel
+                </Link>
               </Button>
             )}
             <Notice message={notice} />

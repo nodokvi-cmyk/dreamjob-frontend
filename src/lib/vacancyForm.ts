@@ -1,5 +1,15 @@
 import { matchCategory, type Category } from "@/lib/categories";
-import { addDays, endOfTbilisiDay, formatDay, tbilisiDay } from "@/lib/vacancy";
+import { isObject } from "@/lib/decode";
+import { draftChoice, draftList, draftText } from "@/lib/formDraft";
+import {
+  CURRENCIES,
+  EMPLOYMENT_TYPES,
+  WORK_MODES,
+  addDays,
+  endOfTbilisiDay,
+  formatDay,
+  tbilisiDay,
+} from "@/lib/vacancy";
 import { SALARY_MAX } from "@/lib/vacancyQuery";
 import type {
   Currency,
@@ -74,6 +84,49 @@ export function draftFrom(vacancy: Vacancy): VacancyDraft {
     currency: vacancy.currency,
     requirements: vacancy.requirements.length > 0 ? [...vacancy.requirements] : [""],
     deadline: tbilisiDay(Date.parse(vacancy.deadline)),
+  };
+}
+
+export function parseVacancyDraft(data: unknown): VacancyDraft | null {
+  if (!isObject(data)) return null;
+  const title = draftText(data, "title");
+  const description = draftText(data, "description");
+  const category = draftText(data, "category");
+  const employmentType = draftChoice(data, "employmentType", EMPLOYMENT_TYPES);
+  const workMode = draftChoice(data, "workMode", WORK_MODES);
+  const location = draftText(data, "location");
+  const salaryMin = draftText(data, "salaryMin");
+  const salaryMax = draftText(data, "salaryMax");
+  const currency = draftChoice(data, "currency", CURRENCIES);
+  const requirements = draftList(data, "requirements");
+  const deadline = draftText(data, "deadline");
+  if (
+    title === null ||
+    description === null ||
+    category === null ||
+    employmentType === null ||
+    workMode === null ||
+    location === null ||
+    salaryMin === null ||
+    salaryMax === null ||
+    currency === null ||
+    requirements === null ||
+    deadline === null
+  ) {
+    return null;
+  }
+  return {
+    title,
+    description,
+    category: matchCategory(category) ?? "",
+    employmentType,
+    workMode,
+    location,
+    salaryMin,
+    salaryMax,
+    currency,
+    requirements: requirements.length > 0 ? requirements : [""],
+    deadline,
   };
 }
 

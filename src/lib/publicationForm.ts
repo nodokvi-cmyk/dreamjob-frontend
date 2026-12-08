@@ -1,6 +1,9 @@
 import { countWords } from "@/lib/applications";
 import { matchCategory, type Category } from "@/lib/categories";
+import { isObject } from "@/lib/decode";
+import { draftChoice, draftChoices, draftList, draftText } from "@/lib/formDraft";
 import { PUBLICATION_LIMITS } from "@/lib/publications";
+import { CURRENCIES, EMPLOYMENT_TYPES, WORK_MODES } from "@/lib/vacancy";
 import { parseAmount } from "@/lib/vacancyForm";
 import type {
   Currency,
@@ -62,6 +65,49 @@ export function publicationDraftFrom(publication: Publication): PublicationDraft
     salaryMax: numberText(publication.salaryMax),
     currency: publication.currency,
     experienceYears: numberText(publication.experienceYears),
+  };
+}
+
+export function parsePublicationDraft(data: unknown): PublicationDraft | null {
+  if (!isObject(data)) return null;
+  const title = draftText(data, "title");
+  const about = draftText(data, "about");
+  const category = draftText(data, "category");
+  const employmentTypes = draftChoices(data, "employmentTypes", EMPLOYMENT_TYPES);
+  const workModes = draftChoices(data, "workModes", WORK_MODES);
+  const locations = draftList(data, "locations");
+  const skills = draftList(data, "skills");
+  const salaryMin = draftText(data, "salaryMin");
+  const salaryMax = draftText(data, "salaryMax");
+  const currency = draftChoice(data, "currency", CURRENCIES);
+  const experienceYears = draftText(data, "experienceYears");
+  if (
+    title === null ||
+    about === null ||
+    category === null ||
+    employmentTypes === null ||
+    workModes === null ||
+    locations === null ||
+    skills === null ||
+    salaryMin === null ||
+    salaryMax === null ||
+    currency === null ||
+    experienceYears === null
+  ) {
+    return null;
+  }
+  return {
+    title,
+    about,
+    category: matchCategory(category) ?? "",
+    employmentTypes,
+    workModes,
+    locations: locations.length > 0 ? locations : [""],
+    skills: skills.length > 0 ? skills : [""],
+    salaryMin,
+    salaryMax,
+    currency,
+    experienceYears,
   };
 }
 

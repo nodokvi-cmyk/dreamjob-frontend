@@ -150,6 +150,7 @@ export async function api<T>(
   }
 
   let response: Response;
+  let data: unknown;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
@@ -159,12 +160,12 @@ export async function api<T>(
       cache,
       next,
     });
+    data = await readBody(response);
   } catch (error: unknown) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw networkError();
   }
 
-  const data = await readBody(response);
   if (!response.ok) throw apiErrorFrom(response.status, data, token);
   return parse(data);
 }

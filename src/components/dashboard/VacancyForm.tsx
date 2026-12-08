@@ -9,7 +9,9 @@ import { PhotoField } from "@/components/dashboard/PhotoField";
 import { RequirementsField } from "@/components/dashboard/RequirementsField";
 import { usePhotoItems, type NewPhoto, type PhotoItem } from "@/components/dashboard/usePhotoItems";
 import { FormAlert } from "@/components/form/FormAlert";
+import { RestoredDraftNotice } from "@/components/form/RestoredDraftNotice";
 import { FieldFrame, TextAreaField, TextField, describedBy } from "@/components/form/TextField";
+import { useFormDraft } from "@/components/form/useFormDraft";
 import { ProfileSection } from "@/components/profile/ProfileSection";
 import { Notice } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
@@ -44,6 +46,7 @@ import {
   draftFrom,
   emptyDraft,
   parseAmount,
+  parseVacancyDraft,
   toCreateInput,
   toUpdateInput,
   validateDraft,
@@ -92,7 +95,13 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
   const id = useId();
   const creating = vacancy === undefined;
   const [base, setBase] = useState<OwnVacancy | undefined>(vacancy);
-  const [draft, setDraft] = useState<VacancyDraft>(() => (vacancy ? draftFrom(vacancy) : emptyDraft()));
+  const { draft, setDraft, restored, discard, forget } = useFormDraft<VacancyDraft>({
+    kind: "vacancy",
+    itemId: vacancy?.id ?? null,
+    updatedAt: vacancy?.updatedAt ?? null,
+    fresh: () => (vacancy ? draftFrom(vacancy) : emptyDraft()),
+    parse: parseVacancyDraft,
+  });
   const [touched, setTouched] = useState<ReadonlySet<DraftField>>(() => new Set());
   const [submitted, setSubmitted] = useState(false);
   const [phase, setPhase] = useState<Phase>("editing");
@@ -201,6 +210,7 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
       return;
     }
 
+    forget();
     setSavedId(vacancyId);
     let failures = 0;
     for (const item of additions) {
@@ -221,6 +231,14 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
     await uploadOne(savedId, item);
   }
 
+  function discardRestored() {
+    discard();
+    setTouched(new Set());
+    setSubmitted(false);
+    reset();
+    focusSoon(() => formRef.current?.querySelector<HTMLElement>("input[name='title']"));
+  }
+
   const submitLabel = creating
     ? "Create vacancy"
     : base?.status === "rejected" && base.firstPublishedAt
@@ -236,6 +254,7 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-12">
+      {restored && !locked ? <RestoredDraftNotice onDiscard={discardRestored} /> : null}
       <fieldset disabled={locked} className="flex min-w-0 flex-col gap-12">
         <ProfileSection id="role" title="The role">
           <div className="flex flex-col gap-6">
@@ -544,7 +563,9 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
               </Button>
             ) : (
               <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
-                <Link href={base ? ownVacancyHref(base.id) : routes.dashboard}>Cancel</Link>
+                <Link href={base ? ownVacancyHref(base.id) : routes.dashboard} onClick={forget}>
+                  Cancel
+                </Link>
               </Button>
             )}
             <Notice message={notice} />
