@@ -11,10 +11,11 @@ export interface PlanInfo {
   monthlyUsd: number;
   credits: number;
   vacancyUsd: number;
+  monthlyInvites: number;
 }
 
 export const PLAN_INFO: Record<BillingPlan, PlanInfo> = {
-  payAsYouPublish: { label: "Pay as you publish", monthlyUsd: 0, credits: 0, vacancyUsd: 5 },
-  plus: { label: "Plus", monthlyUsd: 29.99, credits: 15, vacancyUsd: 3 },
-  elite: { label: "Elite", monthlyUsd: 44.99, credits: 40, vacancyUsd: 2 },
+  payAsYouPublish: { label: "Pay as you publish", monthlyUsd: 0, credits: 0, vacancyUsd: 5, monthlyInvites: 5 },
+  plus: { label: "Plus", monthlyUsd: 29.99, credits: 15, vacancyUsd: 3, monthlyInvites: 25 },
+  elite: { label: "Elite", monthlyUsd: 44.99, credits: 40, vacancyUsd: 2, monthlyInvites: 50 },
 };

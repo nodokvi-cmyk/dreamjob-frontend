@@ -306,6 +306,7 @@ function PlanOption({ plan, current, account, paidPlan, pending, onChooseFree, o
       <ul className="flex flex-col gap-1.5 text-[0.95rem] text-muted-foreground">
         <li>{info.credits === 0 ? "No monthly credits" : `${info.credits} credits a month`}</li>
         <li>{money(info.vacancyUsd)} per vacancy without a credit</li>
+        <li>{info.monthlyInvites} invitations a month</li>
       </ul>
       <div className="mt-auto">{action}</div>
     </li>
