@@ -38,6 +38,14 @@ function describe(result: PaymentConfirmation): Outcome {
       body: "The vacancy was deleted before the payment went through, so the payment was added to your account as one purchased credit.",
     };
   }
+  if (result.kind === "vacancy" && result.vacancyStatus === "notSubmitted") {
+    return {
+      kind: "done",
+      tone: "info",
+      title: "Payment received",
+      body: "The vacancy's closing date passed before the payment went through, so it stays a draft and the payment was added to your account as one purchased credit. Set a new closing date, then submit it with that credit.",
+    };
+  }
   if (result.kind === "vacancy" && !result.vacancyId) {
     return {
       kind: "done",
