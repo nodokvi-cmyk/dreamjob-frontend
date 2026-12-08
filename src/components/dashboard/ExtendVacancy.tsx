@@ -17,7 +17,7 @@ import { extendVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
 interface ExtendVacancyProps {
-  vacancy: Pick<OwnVacancy, "id" | "title" | "status" | "deadline" | "firstPublishedAt" | "freeWindowEndsAt">;
+  vacancy: Pick<OwnVacancy, "id" | "title" | "status" | "deadline" | "firstPublishedAt" | "freeWindowEndsAt" | "isRejected">;
   account: Pick<CurrentCompany, "approved">;
   now: number;
   onExtended: (day: string) => void;
@@ -37,7 +37,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
     ? null
     : vacancy.status === "pending"
       ? " The free period is paused during review. The days come back when it is approved."
-      : vacancy.status === "rejected"
+      : vacancy.status === "rejected" || vacancy.isRejected
         ? " The free period is paused until it is approved again. The days come back then."
         : null;
   const max = addDays(freeDay !== null && freeDay > today ? freeDay : today, MAX_DEADLINE_DAYS);

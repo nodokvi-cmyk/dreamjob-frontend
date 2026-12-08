@@ -14,6 +14,7 @@ import { formError, problem } from "@/lib/errors";
 import { formatBytes, MAX_PDF_LABEL, PDF_ACCEPT, pdfProblem } from "@/lib/files";
 import { openInNewTab } from "@/lib/openLink";
 import { cn } from "@/lib/utils";
+import { ApiError } from "@/services/api";
 import { getCvLink, removeCv, setCvVisibility, uploadCv } from "@/services/users.service";
 import type { CurrentUser } from "@/types";
 
@@ -55,8 +56,12 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
 
   async function handleRemove() {
     file.reset();
-    await removeCv(accountId);
-    await refresh();
+    try {
+      await removeCv(accountId);
+    } catch (failure: unknown) {
+      if (!(failure instanceof ApiError && failure.status === 404)) throw failure;
+    }
+    await refresh().catch(() => undefined);
     file.succeed("CV removed. It's hidden from companies.");
     requestAnimationFrame(() => chooseRef.current?.focus());
   }
