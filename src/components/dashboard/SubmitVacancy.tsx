@@ -7,6 +7,7 @@ import { usePaymentRecheck } from "@/components/dashboard/usePaymentRecheck";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import {
+  approvalLost,
   approvalLostMessage,
   isApprovalRefused,
   isPaymentProcessing,
@@ -86,8 +87,7 @@ export function SubmitVacancy({ vacancy, account, onSubmitted, onPaymentProcessi
             throw caught;
           }
           if (isApprovalRefused(caught)) {
-            const next = await refresh().catch(() => null);
-            if (next?.accountRole === "company" && !next.account.approved) {
+            if (await approvalLost(refresh)) {
               onStale(approvalLostMessage("submitting"));
               return;
             }

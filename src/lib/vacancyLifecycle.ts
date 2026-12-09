@@ -1,6 +1,6 @@
 import { PLAN_INFO } from "@/lib/billing";
 import { ApiError } from "@/services/api";
-import type { CurrentCompany, OwnVacancy } from "@/types";
+import type { CurrentCompany, OwnVacancy, Session } from "@/types";
 
 type LifecycleVacancy = Pick<OwnVacancy, "status" | "firstPublishedAt">;
 
@@ -22,6 +22,20 @@ export function isPaymentStarting(error: unknown): boolean {
 
 export function isApprovalRefused(error: unknown): boolean {
   return error instanceof ApiError && error.status === 403;
+}
+
+export const APPROVAL_CHECK_MS = 10_000;
+
+export function approvalLost(refresh: () => Promise<Session>): Promise<boolean> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), APPROVAL_CHECK_MS);
+    refresh()
+      .then(
+        (session) => resolve(session.accountRole === "company" && !session.account.approved),
+        () => resolve(false),
+      )
+      .finally(() => clearTimeout(timer));
+  });
 }
 
 export function approvalLostMessage(action: "extending" | "submitting"): string {

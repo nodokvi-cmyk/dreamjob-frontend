@@ -13,6 +13,7 @@ import { formError, type FormError } from "@/lib/errors";
 import { addDays, earliestExtendDay, endOfTbilisiDay, formatDate, formatDay, isRealDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
 import {
+  approvalLost,
   approvalLostMessage,
   freeWindowPausedNote,
   goneMessage,
@@ -158,17 +159,12 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
         onStale(message);
         return;
       }
-      setError(formError(caught));
-      if (isApprovalRefused(caught)) {
-        void refresh().then(
-          (next) => {
-            if (next?.accountRole !== "company" || next.account.approved) return;
-            setOpen(false);
-            onStale(approvalLostMessage("extending"));
-          },
-          () => undefined,
-        );
+      if (isApprovalRefused(caught) && (await approvalLost(refresh))) {
+        setOpen(false);
+        onStale(approvalLostMessage("extending"));
+        return;
       }
+      setError(formError(caught));
     } finally {
       setPending(false);
     }
