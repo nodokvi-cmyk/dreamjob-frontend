@@ -61,6 +61,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
     const result = await listMyVacancies(query, PAGE_SIZE, signal);
     return { result, now: Date.now() };
   });
+  if (rowMessage && state.status === "failed") setRowMessage(null);
 
   const navigate = (next: OwnVacancyQuery) => {
     startTransition(() => router.push(dashboardHref(next), { scroll: false }));
