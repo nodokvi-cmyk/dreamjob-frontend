@@ -4,6 +4,7 @@ import { ArrowRightIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
 import { STATUS_RING, StatusBadge } from "@/components/dashboard/VacancyStatus";
 import { VacancyActions } from "@/components/dashboard/VacancyActions";
+import { Notice } from "@/components/profile/SaveRow";
 import { DeadlineStop } from "@/components/vacancies/DeadlineStop";
 import { editVacancyHref, ownVacancyHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -25,11 +26,21 @@ interface OwnVacancyListProps {
   account: CurrentCompany;
   onClosed: (vacancy: OwnVacancyCard) => void;
   onDeleted: (vacancy: OwnVacancyCard) => void;
-  onUpdated: (message: string) => void;
+  onUpdated: (vacancy: OwnVacancyCard, message: string) => void;
   onStale: (message: string) => void;
+  rowNotice: { id: string; message: string } | null;
 }
 
-export function OwnVacancyList({ vacancies, now, account, onClosed, onDeleted, onUpdated, onStale }: OwnVacancyListProps) {
+export function OwnVacancyList({
+  vacancies,
+  now,
+  account,
+  onClosed,
+  onDeleted,
+  onUpdated,
+  onStale,
+  rowNotice,
+}: OwnVacancyListProps) {
   return (
     <ol className="relative flex flex-col gap-1">
       <span
@@ -52,8 +63,9 @@ export function OwnVacancyList({ vacancies, now, account, onClosed, onDeleted, o
             account={account}
             onClosed={() => onClosed(vacancy)}
             onDeleted={() => onDeleted(vacancy)}
-            onUpdated={onUpdated}
+            onUpdated={(message) => onUpdated(vacancy, message)}
             onStale={onStale}
+            notice={rowNotice?.id === vacancy.id ? rowNotice.message : null}
           />
         </li>
       ))}
@@ -69,6 +81,7 @@ function OwnVacancyRow({
   onDeleted,
   onUpdated,
   onStale,
+  notice,
 }: {
   vacancy: OwnVacancyCard;
   now: number;
@@ -77,6 +90,7 @@ function OwnVacancyRow({
   onDeleted: () => void;
   onUpdated: (message: string) => void;
   onStale: (message: string) => void;
+  notice: string | null;
 }) {
   const rejected = vacancy.status === "rejected" || vacancy.isRejected;
   const approved = account.approved;
@@ -164,6 +178,11 @@ function OwnVacancyRow({
         onUpdated={onUpdated}
         onStale={onStale}
       />
+      {notice ? (
+        <div aria-hidden>
+          <Notice message={notice} />
+        </div>
+      ) : null}
     </article>
   );
 }

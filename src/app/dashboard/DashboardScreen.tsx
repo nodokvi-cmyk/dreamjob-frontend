@@ -47,6 +47,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const { refresh } = useAuth();
   const { notice, succeed, reset } = useAction();
   const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
+  const [noticeRow, setNoticeRow] = useState<string | null>(null);
 
   useEffect(() => {
     refresh().catch(() => undefined);
@@ -70,6 +71,9 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.result.total : null;
   const [headingRef, requestRefocus] = useRefocus(state.status === "ready" && !state.refreshing, true);
+  const noticeRowShown =
+    state.status === "ready" && state.data.result.items.some((vacancy) => vacancy.id === noticeRow);
+  const rowNotice = notice && noticeRow && noticeRowShown ? { id: noticeRow, message: notice } : null;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -153,7 +157,9 @@ function Dashboard({ account }: { account: CurrentCompany }) {
                 />
               )}
             </p>
-            <Notice message={notice} />
+            <div className={rowNotice ? "sr-only" : undefined}>
+              <Notice message={notice} />
+            </div>
             <StaleAlert message={stale?.key === key ? stale.message : null} />
           </div>
 
@@ -174,20 +180,24 @@ function Dashboard({ account }: { account: CurrentCompany }) {
                   vacancies={state.data.result.items}
                   now={state.data.now}
                   account={account}
+                  rowNotice={rowNotice}
                   onClosed={(vacancy) => {
                     setStale(null);
+                    setNoticeRow(vacancy.id);
                     succeed(`“${vacancy.title}” is closed.`);
                     requestRefocus();
                     reload();
                   }}
-                  onUpdated={(message) => {
+                  onUpdated={(vacancy, message) => {
                     setStale(null);
+                    setNoticeRow(vacancy.id);
                     succeed(message);
                     requestRefocus();
                     reload();
                   }}
                   onDeleted={(vacancy) => {
                     setStale(null);
+                    setNoticeRow(null);
                     succeed(`“${vacancy.title}” is deleted.`);
                     requestRefocus();
                     reload();
