@@ -74,6 +74,7 @@ export function VacancyActions({
             onUpdated(`“${title}” now closes on ${formatDay(day)}.${creditUsed ? " 1 credit was used." : ""}`)
           }
           onPaymentProcessing={paymentProcessing}
+          onStale={onStale}
         />
       ) : null}
       {wasPublished(vacancy) ? (

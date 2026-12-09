@@ -2,7 +2,8 @@
 
 import { CalendarPlusIcon } from "lucide-react";
 import { AlertDialog } from "radix-ui";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { staleMessage } from "@/components/admin/staleError";
 import { usePaymentRecheck } from "@/components/dashboard/usePaymentRecheck";
 import { FormAlert } from "@/components/form/FormAlert";
 import { Button } from "@/components/ui/button";
@@ -16,31 +17,48 @@ import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS } from "@/li
 import { extendVacancy, getOwnVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
+type ExtendFields = Pick<OwnVacancy, "status" | "deadline" | "firstPublishedAt" | "freeWindowEndsAt" | "isRejected" | "isInReview">;
+
 interface ExtendVacancyProps {
-  vacancy: Pick<OwnVacancy, "id" | "title" | "status" | "deadline" | "firstPublishedAt" | "freeWindowEndsAt" | "isRejected" | "isInReview">;
+  vacancy: ExtendFields & Pick<OwnVacancy, "id" | "title">;
   account: Pick<CurrentCompany, "approved">;
   now: number;
   onExtended: (day: string, creditUsed: boolean) => void;
   onPaymentProcessing: () => void;
+  onStale: (message: string) => void;
 }
 
-export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProcessing }: ExtendVacancyProps) {
-  const { refresh, session } = useAuth();
-  const id = useId();
+function extendLimits(vacancy: ExtendFields, now: number) {
   const today = tbilisiDay(now);
-  const currentDay = tbilisiDay(Date.parse(vacancy.deadline));
   const tomorrow = addDays(today, 1);
-  const dayAfter = addDays(currentDay, 1);
-  const min = dayAfter > tomorrow ? dayAfter : tomorrow;
+  const dayAfter = addDays(tbilisiDay(Date.parse(vacancy.deadline)), 1);
   const freeDay = vacancy.freeWindowEndsAt ? tbilisiDay(Date.parse(vacancy.freeWindowEndsAt)) : null;
   const pausedNote = freeWindowPausedNote(vacancy);
-  const max = addDays(freeDay !== null && freeDay > today ? freeDay : today, MAX_DEADLINE_DAYS);
+  return {
+    min: dayAfter > tomorrow ? dayAfter : tomorrow,
+    max: addDays(freeDay !== null && freeDay > today ? freeDay : today, MAX_DEADLINE_DAYS),
+    freeDay,
+    pausedNote,
+    windowOver: !pausedNote && freeDay !== null && freeDay <= today,
+    closed: Date.parse(vacancy.deadline) <= now,
+  };
+}
+
+export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProcessing, onStale }: ExtendVacancyProps) {
+  const { refresh, session } = useAuth();
+  const id = useId();
+  const [fresh, setFresh] = useState<ExtendFields | null>(null);
+  const [checking, setChecking] = useState(false);
+  const request = useRef(0);
+  const current = fresh ?? vacancy;
+  const { min, max, freeDay, pausedNote, windowOver, closed } = extendLimits(current, now);
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(min);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const pastWindow = !pausedNote && freeDay !== null && day > freeDay;
+  const busy = pending || checking;
   const recheck = usePaymentRecheck(() => {
     void refresh().catch(() => undefined);
     setOpen(false);
@@ -57,13 +75,35 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
     );
   }
 
+  function loadFresh() {
+    const accountId = session?.accountId;
+    const ticket = ++request.current;
+    setFresh(null);
+    setDay(extendLimits(vacancy, now).min);
+    if (!accountId) return;
+    setChecking(true);
+    getOwnVacancy(vacancy.id, accountId)
+      .then((loaded) => {
+        if (ticket !== request.current) return;
+        setFresh(loaded);
+        setDay(extendLimits(loaded, now).min);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (ticket === request.current) setChecking(false);
+      });
+  }
+
   function handleOpenChange(next: boolean) {
     if (pending) return;
     setOpen(next);
     if (next) {
-      setDay(min);
       setError(null);
       setFieldError(null);
+      loadFresh();
+    } else {
+      request.current += 1;
+      setChecking(false);
     }
   }
 
@@ -79,10 +119,10 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
       const accountId = session?.accountId;
       const before = accountId
         ? await getOwnVacancy(vacancy.id, accountId).then(
-            (fresh) => fresh.freeWindowEndsAt,
-            () => vacancy.freeWindowEndsAt,
+            (loaded) => loaded.freeWindowEndsAt,
+            () => current.freeWindowEndsAt,
           )
-        : vacancy.freeWindowEndsAt;
+        : current.freeWindowEndsAt;
       const result = await extendVacancy(vacancy.id, endOfTbilisiDay(day));
       if (result.status === "paymentRequired") {
         window.location.assign(result.checkoutUrl);
@@ -90,10 +130,20 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
       }
       void refresh().catch(() => undefined);
       setOpen(false);
-      onExtended(day, result.vacancy.freeWindowEndsAt !== before);
+      onExtended(tbilisiDay(Date.parse(result.vacancy.deadline)), result.vacancy.freeWindowEndsAt !== before);
     } catch (caught: unknown) {
+      if (isPaymentProcessing(caught)) {
+        setError(formError(caught));
+        recheck();
+        return;
+      }
+      const message = staleMessage(caught);
+      if (message) {
+        setOpen(false);
+        onStale(message);
+        return;
+      }
       setError(formError(caught));
-      if (isPaymentProcessing(caught)) recheck();
     } finally {
       setPending(false);
     }
@@ -119,13 +169,22 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
               <AlertDialog.Description asChild>
                 <div className="flex flex-col gap-2 text-muted-foreground">
                   <p>
-                    It closes on <span className="font-medium text-foreground">{formatDate(vacancy.deadline)}</span>.
-                    {pausedNote ? ` ${pausedNote}` : freeDay ? ` Extending is free until about ${formatDay(freeDay)}.` : null}
+                    {closed ? "It closed on " : "It closes on "}
+                    <span className="font-medium text-foreground">{formatDate(current.deadline)}</span>.
+                    {pausedNote
+                      ? ` ${pausedNote}`
+                      : windowOver && freeDay
+                        ? ` No free days are left: the free window ran until ${formatDay(freeDay)}.`
+                        : freeDay
+                          ? ` Extending is free until about ${formatDay(freeDay)}.`
+                          : null}
                   </p>
                   <p>
                     {pausedNote
                       ? "A date past the free period uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."
-                      : "A date past that uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."}
+                      : windowOver
+                        ? "Any new date uses 1 credit right away, or opens a payment page if you have none, and starts a new 60-day free window."
+                        : "A date past that uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."}
                   </p>
                 </div>
               </AlertDialog.Description>
@@ -138,7 +197,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                 min={min}
                 max={max}
                 value={day}
-                disabled={pending}
+                disabled={busy}
                 onChange={(event) => setDay(event.target.value)}
                 aria-invalid={fieldError ? true : undefined}
                 aria-describedby={fieldError ? `${id}-error ${id}-note` : `${id}-note`}
@@ -150,9 +209,11 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                 </p>
               ) : null}
               <p id={`${id}-note`} className="text-sm text-muted-foreground">
-                {pastWindow
-                  ? "This date is past the free window, so it uses 1 credit right away, or opens a payment page if you have none."
-                  : `Closes at the end of this day, Tbilisi time. Choose a date up to ${formatDay(max)}.`}
+                {checking
+                  ? "Checking the latest dates…"
+                  : pastWindow
+                    ? "This date is past the free window, so it uses 1 credit right away, or opens a payment page if you have none."
+                    : `Closes at the end of this day, Tbilisi time. Choose a date up to ${formatDay(max)}.`}
               </p>
             </div>
             <p className="text-sm text-muted-foreground">A paid extension is never refunded. {NO_CASH_REFUNDS}</p>
@@ -163,9 +224,9 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                   Cancel
                 </Button>
               </AlertDialog.Cancel>
-              <Button type="button" onClick={confirm} disabled={pending} aria-disabled={pending}>
+              <Button type="button" onClick={confirm} disabled={busy} aria-disabled={busy}>
                 <CalendarPlusIcon aria-hidden />
-                {pending ? "Extending" : "Extend"}
+                {pending ? "Extending" : checking ? "Checking" : "Extend"}
               </Button>
             </div>
           </div>

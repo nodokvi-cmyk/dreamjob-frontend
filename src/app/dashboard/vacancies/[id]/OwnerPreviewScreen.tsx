@@ -14,7 +14,7 @@ import { useAction } from "@/components/profile/useAction";
 import { VacancyDetailSkeleton, VacancyDetailView } from "@/components/vacancies/VacancyDetail";
 import { useAuth } from "@/context/AuthContext";
 import { companyHref, editVacancyHref, routes, vacancyHref } from "@/lib/routes";
-import { formatDate, formatDateTime } from "@/lib/vacancy";
+import { formatDate, formatDateTime, tbilisiDay } from "@/lib/vacancy";
 import {
   DRAFT_DATE_PASSED_NOTE,
   DRAFT_HINT,
@@ -136,6 +136,16 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
             ) : null}
             {pausedNote && vacancy.status !== "closed" ? (
               <p className="text-sm text-muted-foreground">{pausedNote}</p>
+            ) : vacancy.freeWindowEndsAt &&
+              vacancy.status !== "closed" &&
+              tbilisiDay(Date.parse(vacancy.freeWindowEndsAt)) <= tbilisiDay(now) ? (
+              <p className="text-sm text-muted-foreground">
+                No free days are left: the free window ran until{" "}
+                <time dateTime={vacancy.freeWindowEndsAt} className="font-medium text-foreground">
+                  {formatDate(vacancy.freeWindowEndsAt)}
+                </time>
+                . Extending uses 1 credit right away, or opens a payment page if you have none.
+              </p>
             ) : vacancy.freeWindowEndsAt && vacancy.status !== "closed" ? (
               <p className="text-sm text-muted-foreground">
                 Free window ends about{" "}
