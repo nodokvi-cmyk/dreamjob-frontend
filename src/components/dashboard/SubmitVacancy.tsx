@@ -6,7 +6,7 @@ import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { usePaymentRecheck } from "@/components/dashboard/usePaymentRecheck";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { isPaymentProcessing, NO_CASH_REFUNDS, spendFor } from "@/lib/vacancyLifecycle";
+import { isPaymentProcessing, NO_CASH_REFUNDS, spendFor, staleVacancyMessage } from "@/lib/vacancyLifecycle";
 import { submitVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany } from "@/types";
 
@@ -15,9 +15,10 @@ interface SubmitVacancyProps {
   account: Pick<CurrentCompany, "approved" | "plan" | "credits" | "purchasedCredits">;
   onSubmitted: () => void;
   onPaymentProcessing: () => void;
+  onStale: (message: string) => void;
 }
 
-export function SubmitVacancy({ vacancy, account, onSubmitted, onPaymentProcessing }: SubmitVacancyProps) {
+export function SubmitVacancy({ vacancy, account, onSubmitted, onPaymentProcessing, onStale }: SubmitVacancyProps) {
   const { refresh } = useAuth();
   const spend = spendFor(account);
   const [open, setOpen] = useState(false);
@@ -72,8 +73,14 @@ export function SubmitVacancy({ vacancy, account, onSubmitted, onPaymentProcessi
         try {
           result = await submitVacancy(vacancy.id);
         } catch (caught: unknown) {
-          if (isPaymentProcessing(caught)) recheck();
-          throw caught;
+          if (isPaymentProcessing(caught)) {
+            recheck();
+            throw caught;
+          }
+          const message = staleVacancyMessage(caught, vacancy.title);
+          if (message === null) throw caught;
+          onStale(message);
+          return;
         }
         if (result.status === "paymentRequired") {
           window.location.assign(result.checkoutUrl);

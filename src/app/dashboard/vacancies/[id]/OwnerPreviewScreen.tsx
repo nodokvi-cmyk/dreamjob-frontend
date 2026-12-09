@@ -62,7 +62,7 @@ export function OwnerPreviewScreen({ id }: { id: string }) {
 function OwnerPreview({ id, accountId, account }: { id: string; accountId: string; account: CurrentCompany }) {
   const router = useRouter();
   const { state, reload } = useOwnVacancy(id, accountId);
-  const { notice, succeed } = useAction();
+  const { notice, succeed, reset } = useAction();
   const [stale, setStale] = useState<string | null>(null);
 
   if (state.status === "loading") return <VacancyDetailSkeleton />;
@@ -190,6 +190,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                   reload();
                 }}
                 onStale={(message) => {
+                  reset();
                   setStale(message);
                   reload();
                 }}

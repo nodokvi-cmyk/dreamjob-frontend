@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { StaleAlert } from "@/components/admin/StaleAlert";
+import { useRefocus } from "@/components/admin/useRefocus";
 import { CompanyStanding } from "@/components/dashboard/CompanyStanding";
 import { OwnVacancyList } from "@/components/dashboard/OwnVacancyList";
 import { StatusLine } from "@/components/dashboard/StatusLine";
@@ -44,7 +45,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const { refresh } = useAuth();
-  const { notice, succeed } = useAction();
+  const { notice, succeed, reset } = useAction();
   const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
 
   useEffect(() => {
@@ -68,6 +69,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const approved = account.approved;
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.result.total : null;
+  const [headingRef, requestRefocus] = useRefocus(state.status === "ready" && !state.refreshing);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -75,7 +77,11 @@ function Dashboard({ account }: { account: CurrentCompany }) {
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 pt-10 pb-6 sm:px-6 md:pt-12 lg:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-3">
-              <h1 className="font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.02em] uppercase">
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.02em] uppercase outline-none"
+              >
                 Your vacancies
               </h1>
               <p className="text-[0.95rem] text-muted-foreground">
@@ -171,20 +177,25 @@ function Dashboard({ account }: { account: CurrentCompany }) {
                   onClosed={(vacancy) => {
                     setStale(null);
                     succeed(`“${vacancy.title}” is closed.`);
+                    requestRefocus();
                     reload();
                   }}
                   onUpdated={(message) => {
                     setStale(null);
                     succeed(message);
+                    requestRefocus();
                     reload();
                   }}
                   onDeleted={(vacancy) => {
                     setStale(null);
                     succeed(`“${vacancy.title}” is deleted.`);
+                    requestRefocus();
                     reload();
                   }}
                   onStale={(message) => {
+                    reset();
                     setStale({ key, message });
+                    requestRefocus();
                     reload();
                   }}
                 />

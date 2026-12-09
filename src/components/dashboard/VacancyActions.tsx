@@ -2,14 +2,13 @@
 
 import { CircleStopIcon, EyeIcon, PencilIcon, Trash2Icon, UsersIcon } from "lucide-react";
 import Link from "next/link";
-import { staleMessage } from "@/components/admin/staleError";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { ExtendVacancy } from "@/components/dashboard/ExtendVacancy";
 import { SubmitVacancy } from "@/components/dashboard/SubmitVacancy";
 import { Button } from "@/components/ui/button";
 import { applicantsPath, editVacancyHref, ownVacancyHref } from "@/lib/routes";
 import { canClose, formatDay } from "@/lib/vacancy";
-import { canEdit, canExtend, canSubmit, draftDatePassed, wasPublished } from "@/lib/vacancyLifecycle";
+import { canEdit, canExtend, canSubmit, draftDatePassed, staleVacancyMessage, wasPublished } from "@/lib/vacancyLifecycle";
 import { ApiError } from "@/services/api";
 import { closeVacancy, deleteVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
@@ -63,6 +62,7 @@ export function VacancyActions({
           account={account}
           onSubmitted={() => onUpdated(`“${title}” is sent for review.`)}
           onPaymentProcessing={paymentProcessing}
+          onStale={onStale}
         />
       ) : null}
       {canExtend(vacancy) ? (
@@ -149,7 +149,7 @@ export function VacancyActions({
             try {
               await closeVacancy(vacancy.id);
             } catch (failure: unknown) {
-              const message = staleMessage(failure);
+              const message = staleVacancyMessage(failure, title);
               if (message === null) throw failure;
               onStale(message);
               return;

@@ -3,7 +3,6 @@
 import { CalendarPlusIcon } from "lucide-react";
 import { AlertDialog } from "radix-ui";
 import { useId, useRef, useState } from "react";
-import { staleMessage } from "@/components/admin/staleError";
 import { usePaymentRecheck } from "@/components/dashboard/usePaymentRecheck";
 import { FormAlert } from "@/components/form/FormAlert";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { formError, type FormError } from "@/lib/errors";
 import { addDays, earliestExtendDay, endOfTbilisiDay, formatDate, formatDay, isRealDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
-import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS } from "@/lib/vacancyLifecycle";
+import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS, staleVacancyMessage } from "@/lib/vacancyLifecycle";
 import { ApiError } from "@/services/api";
 import { extendVacancy, getOwnVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
@@ -139,14 +138,21 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
         recheck();
         return;
       }
-      const message =
-        caught instanceof ApiError && caught.status === 404 ? "This vacancy no longer exists." : staleMessage(caught);
+      const message = staleVacancyMessage(caught, vacancy.title);
       if (message) {
         setOpen(false);
         onStale(message);
         return;
       }
       setError(formError(caught));
+      if (caught instanceof ApiError && caught.status === 403) {
+        void refresh().then(
+          (next) => {
+            if (next?.accountRole === "company" && !next.account.approved) setOpen(false);
+          },
+          () => undefined,
+        );
+      }
     } finally {
       setPending(false);
     }
