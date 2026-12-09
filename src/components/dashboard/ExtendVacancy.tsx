@@ -40,7 +40,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
-  const pastWindow = freeDay !== null && day > freeDay;
+  const pastWindow = !pausedNote && freeDay !== null && day > freeDay;
   const recheck = usePaymentRecheck(() => {
     void refresh().catch(() => undefined);
     setOpen(false);
@@ -113,10 +113,11 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                 <div className="flex flex-col gap-2 text-muted-foreground">
                   <p>
                     It closes on <span className="font-medium text-foreground">{formatDate(vacancy.deadline)}</span>.
-                    {freeDay ? ` Extending is free until about ${formatDay(freeDay)}.` : null}
-                    {freeDay && pausedNote ? ` ${pausedNote}` : null}
+                    {pausedNote ? ` ${pausedNote}` : freeDay ? ` Extending is free until about ${formatDay(freeDay)}.` : null}
                   </p>
-                  <p>A date past that may cost 1 credit or a payment, and adds 60 days to the free window.</p>
+                  <p>
+                    A date past {pausedNote ? "the free period" : "that"} may cost 1 credit or a payment, and adds 60 days to the free window.
+                  </p>
                 </div>
               </AlertDialog.Description>
             </div>

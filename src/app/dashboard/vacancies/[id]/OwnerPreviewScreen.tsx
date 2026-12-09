@@ -134,14 +134,15 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                 Extend it first. Editing opens again after that.
               </p>
             ) : null}
-            {vacancy.freeWindowEndsAt && vacancy.status !== "closed" ? (
+            {pausedNote && vacancy.status !== "closed" ? (
+              <p className="text-sm text-muted-foreground">{pausedNote}</p>
+            ) : vacancy.freeWindowEndsAt && vacancy.status !== "closed" ? (
               <p className="text-sm text-muted-foreground">
                 Free window ends about{" "}
                 <time dateTime={vacancy.freeWindowEndsAt} className="font-medium text-foreground">
                   {formatDate(vacancy.freeWindowEndsAt)}
                 </time>
                 . Extending past it may cost a credit or a payment.
-                {pausedNote ? ` ${pausedNote}` : null}
               </p>
             ) : null}
             {!account.approved && canEdit(vacancy) ? (
