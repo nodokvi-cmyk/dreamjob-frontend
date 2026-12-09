@@ -243,7 +243,9 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
     ? "Create vacancy"
     : base?.status === "rejected" &&
         base.firstPublishedAt &&
-        (changesContent(toUpdateInput(draft, base)) || removals.length > 0 || additions.length > 0)
+        (changesContent(toUpdateInput({ ...draft, deadline: originalDeadline ?? draft.deadline }, base)) ||
+          removals.length > 0 ||
+          additions.length > 0)
       ? "Save and resubmit"
       : "Save changes";
   const pendingLabel = creating ? "Creating" : "Saving";

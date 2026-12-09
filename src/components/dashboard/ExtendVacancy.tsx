@@ -13,7 +13,7 @@ import { formError, type FormError } from "@/lib/errors";
 import { addDays, endOfTbilisiDay, formatDate, formatDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
 import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS } from "@/lib/vacancyLifecycle";
-import { extendVacancy } from "@/services/vacancies.service";
+import { extendVacancy, getOwnVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
 interface ExtendVacancyProps {
@@ -25,7 +25,7 @@ interface ExtendVacancyProps {
 }
 
 export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProcessing }: ExtendVacancyProps) {
-  const { refresh } = useAuth();
+  const { refresh, session } = useAuth();
   const id = useId();
   const today = tbilisiDay(now);
   const currentDay = tbilisiDay(Date.parse(vacancy.deadline));
@@ -76,6 +76,13 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
     setError(null);
     setPending(true);
     try {
+      const accountId = session?.accountId;
+      const before = accountId
+        ? await getOwnVacancy(vacancy.id, accountId).then(
+            (fresh) => fresh.freeWindowEndsAt,
+            () => vacancy.freeWindowEndsAt,
+          )
+        : vacancy.freeWindowEndsAt;
       const result = await extendVacancy(vacancy.id, endOfTbilisiDay(day));
       if (result.status === "paymentRequired") {
         window.location.assign(result.checkoutUrl);
@@ -83,7 +90,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
       }
       void refresh().catch(() => undefined);
       setOpen(false);
-      onExtended(day, result.vacancy.freeWindowEndsAt !== vacancy.freeWindowEndsAt);
+      onExtended(day, result.vacancy.freeWindowEndsAt !== before);
     } catch (caught: unknown) {
       setError(formError(caught));
       if (isPaymentProcessing(caught)) recheck();
@@ -118,7 +125,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                   <p>
                     {pausedNote
                       ? "A date past the free period uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."
-                      : "A date past that may cost 1 credit or a payment, and adds 60 days to the free window."}
+                      : "A date past that uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."}
                   </p>
                 </div>
               </AlertDialog.Description>
@@ -144,7 +151,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
               ) : null}
               <p id={`${id}-note`} className="text-sm text-muted-foreground">
                 {pastWindow
-                  ? "This date is past the free window, so it may cost 1 credit or a payment. You see a Stripe page only if a payment is needed."
+                  ? "This date is past the free window, so it uses 1 credit right away, or opens a payment page if you have none."
                   : `Closes at the end of this day, Tbilisi time. Choose a date up to ${formatDay(max)}.`}
               </p>
             </div>
