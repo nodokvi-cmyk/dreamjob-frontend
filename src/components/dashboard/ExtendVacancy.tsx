@@ -60,9 +60,10 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
   const id = useId();
   const [fresh, setFresh] = useState<ExtendFields | null>(null);
   const [checking, setChecking] = useState(false);
+  const [openedAt, setOpenedAt] = useState<number | null>(null);
   const request = useRef(0);
   const current = fresh ?? vacancy;
-  const { min, max, freeDay, pausedNote, windowOver, noFreeDate, closed } = extendLimits(current, now);
+  const { min, max, freeDay, pausedNote, windowOver, noFreeDate, closed } = extendLimits(current, openedAt ?? now);
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(min);
   const [pending, setPending] = useState(false);
@@ -89,15 +90,17 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
   function loadFresh() {
     const accountId = session?.accountId;
     const ticket = ++request.current;
+    const at = Date.now();
+    setOpenedAt(at);
     setFresh(null);
-    setDay(extendLimits(vacancy, now).min);
+    setDay(extendLimits(vacancy, at).min);
     if (!accountId) return;
     setChecking(true);
     getOwnVacancy(vacancy.id, accountId)
       .then((loaded) => {
         if (ticket !== request.current) return;
         setFresh(loaded);
-        setDay(extendLimits(loaded, now).min);
+        setDay(extendLimits(loaded, at).min);
       })
       .catch((caught: unknown) => {
         if (ticket !== request.current || !(caught instanceof ApiError && caught.status === 404)) return;

@@ -47,7 +47,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const { refresh } = useAuth();
   const { notice, succeed, reset } = useAction();
   const [stale, setStale] = useState<{ key: string; message: string } | null>(null);
-  const [noticeRow, setNoticeRow] = useState<string | null>(null);
+  const [rowMessage, setRowMessage] = useState<{ key: string; id: string; message: string } | null>(null);
 
   useEffect(() => {
     refresh().catch(() => undefined);
@@ -56,6 +56,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const query = useMemo(() => parseOwnVacancyQuery(Object.fromEntries(searchParams)), [searchParams]);
   const key = ownApiSearch(query, PAGE_SIZE);
   if (stale && stale.key !== key) setStale(null);
+  if (rowMessage && rowMessage.key !== key) setRowMessage(null);
   const { state, reload } = useLoad(key, async (signal) => {
     const result = await listMyVacancies(query, PAGE_SIZE, signal);
     return { result, now: Date.now() };
@@ -71,9 +72,10 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.result.total : null;
   const [headingRef, requestRefocus] = useRefocus(state.status === "ready" && !state.refreshing, true);
-  const noticeRowShown =
-    state.status === "ready" && state.data.result.items.some((vacancy) => vacancy.id === noticeRow);
-  const rowNotice = notice && noticeRow && noticeRowShown ? { id: noticeRow, message: notice } : null;
+  const rowNotice =
+    rowMessage && state.status === "ready" && state.data.result.items.some((vacancy) => vacancy.id === rowMessage.id)
+      ? { id: rowMessage.id, message: rowMessage.message }
+      : null;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -182,28 +184,30 @@ function Dashboard({ account }: { account: CurrentCompany }) {
                   account={account}
                   rowNotice={rowNotice}
                   onClosed={(vacancy) => {
+                    const message = `“${vacancy.title}” is closed.`;
                     setStale(null);
-                    setNoticeRow(vacancy.id);
-                    succeed(`“${vacancy.title}” is closed.`);
+                    setRowMessage({ key, id: vacancy.id, message });
+                    succeed(message);
                     requestRefocus();
                     reload();
                   }}
                   onUpdated={(vacancy, message) => {
                     setStale(null);
-                    setNoticeRow(vacancy.id);
+                    setRowMessage({ key, id: vacancy.id, message });
                     succeed(message);
                     requestRefocus();
                     reload();
                   }}
                   onDeleted={(vacancy) => {
                     setStale(null);
-                    setNoticeRow(null);
+                    setRowMessage(null);
                     succeed(`“${vacancy.title}” is deleted.`);
                     requestRefocus();
                     reload();
                   }}
                   onStale={(message) => {
                     reset();
+                    setRowMessage(null);
                     setStale({ key, message });
                     requestRefocus();
                     reload();
