@@ -13,9 +13,12 @@ import { formError, type FormError } from "@/lib/errors";
 import { addDays, earliestExtendDay, endOfTbilisiDay, formatDate, formatDay, isRealDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
 import {
+  approvalLostMessage,
   freeWindowPausedNote,
   goneMessage,
+  isApprovalRefused,
   isPaymentProcessing,
+  isPaymentStarting,
   NO_CASH_REFUNDS,
   staleVacancyMessage,
 } from "@/lib/vacancyLifecycle";
@@ -148,17 +151,20 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
         recheck();
         return;
       }
-      const message = staleVacancyMessage(caught, vacancy.title);
+      const message = isPaymentStarting(caught) ? null : staleVacancyMessage(caught, vacancy.title);
       if (message) {
+        void refresh().catch(() => undefined);
         setOpen(false);
         onStale(message);
         return;
       }
       setError(formError(caught));
-      if (caught instanceof ApiError && caught.status === 403) {
+      if (isApprovalRefused(caught)) {
         void refresh().then(
           (next) => {
-            if (next?.accountRole === "company" && !next.account.approved) setOpen(false);
+            if (next?.accountRole !== "company" || next.account.approved) return;
+            setOpen(false);
+            onStale(approvalLostMessage("extending"));
           },
           () => undefined,
         );

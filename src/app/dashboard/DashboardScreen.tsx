@@ -69,7 +69,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const approved = account.approved;
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.result.total : null;
-  const [headingRef, requestRefocus] = useRefocus(state.status === "ready" && !state.refreshing);
+  const [headingRef, requestRefocus] = useRefocus(state.status === "ready" && !state.refreshing, true);
 
   return (
     <div className="flex flex-1 flex-col">

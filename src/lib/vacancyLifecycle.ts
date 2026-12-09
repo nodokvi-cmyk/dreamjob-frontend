@@ -14,6 +14,20 @@ export function isPaymentProcessing(error: unknown): boolean {
   return error instanceof ApiError && error.status === 409 && error.message === PAYMENT_PROCESSING;
 }
 
+const PAYMENT_STARTING = "Another payment was just started, try again";
+
+export function isPaymentStarting(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 409 && error.message === PAYMENT_STARTING;
+}
+
+export function isApprovalRefused(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 403;
+}
+
+export function approvalLostMessage(action: "extending" | "submitting"): string {
+  return `Your company is no longer approved, so ${action} is paused.`;
+}
+
 export function goneMessage(title: string): string {
   return `“${title}” no longer exists.`;
 }

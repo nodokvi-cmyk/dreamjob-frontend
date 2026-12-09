@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { StaleAlert } from "@/components/admin/StaleAlert";
+import { useRefocus } from "@/components/admin/useRefocus";
 import { OwnerLoadError, useOwnVacancy } from "@/components/dashboard/OwnerStates";
 import { VacancyActions } from "@/components/dashboard/VacancyActions";
 import { LifecycleTrack, StatusBadge } from "@/components/dashboard/VacancyStatus";
@@ -64,6 +65,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
   const { state, reload } = useOwnVacancy(id, accountId);
   const { notice, succeed, reset } = useAction();
   const [stale, setStale] = useState<string | null>(null);
+  const [stripRef, requestRefocus] = useRefocus<HTMLDivElement>(state.status === "ready" && !state.refreshing);
 
   if (state.status === "loading") return <VacancyDetailSkeleton />;
   if (state.status === "failed") return <OwnerLoadError error={state.error} onRetry={reload} />;
@@ -79,7 +81,7 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
     <div className="flex flex-1 flex-col">
       <section aria-label="Your view of this vacancy" className="border-b border-border bg-background">
         <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)] lg:items-start lg:gap-12 lg:px-8">
-          <div className="flex min-w-0 flex-col gap-3">
+          <div ref={stripRef} tabIndex={-1} className="flex min-w-0 flex-col gap-3 outline-none">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <StatusBadge status={vacancy.status} />
               {vacancy.status !== "rejected" && vacancy.isRejected ? <StatusBadge status="rejected" /> : null}
@@ -181,17 +183,20 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                 onClosed={() => {
                   setStale(null);
                   succeed("Vacancy closed.");
+                  requestRefocus();
                   reload();
                 }}
                 onDeleted={() => router.push(routes.dashboard)}
                 onUpdated={(message) => {
                   setStale(null);
                   succeed(message);
+                  requestRefocus();
                   reload();
                 }}
                 onStale={(message) => {
                   reset();
                   setStale(message);
+                  requestRefocus();
                   reload();
                 }}
               />

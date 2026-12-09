@@ -6,7 +6,15 @@ import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { usePaymentRecheck } from "@/components/dashboard/usePaymentRecheck";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { isPaymentProcessing, NO_CASH_REFUNDS, spendFor, staleVacancyMessage } from "@/lib/vacancyLifecycle";
+import {
+  approvalLostMessage,
+  isApprovalRefused,
+  isPaymentProcessing,
+  isPaymentStarting,
+  NO_CASH_REFUNDS,
+  spendFor,
+  staleVacancyMessage,
+} from "@/lib/vacancyLifecycle";
 import { submitVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany } from "@/types";
 
@@ -77,8 +85,17 @@ export function SubmitVacancy({ vacancy, account, onSubmitted, onPaymentProcessi
             recheck();
             throw caught;
           }
-          const message = staleVacancyMessage(caught, vacancy.title);
+          if (isApprovalRefused(caught)) {
+            const next = await refresh().catch(() => null);
+            if (next?.accountRole === "company" && !next.account.approved) {
+              onStale(approvalLostMessage("submitting"));
+              return;
+            }
+            throw caught;
+          }
+          const message = isPaymentStarting(caught) ? null : staleVacancyMessage(caught, vacancy.title);
           if (message === null) throw caught;
+          void refresh().catch(() => undefined);
           onStale(message);
           return;
         }
