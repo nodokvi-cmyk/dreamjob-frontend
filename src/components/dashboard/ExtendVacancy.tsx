@@ -14,6 +14,7 @@ import { formError, type FormError } from "@/lib/errors";
 import { addDays, earliestExtendDay, endOfTbilisiDay, formatDate, formatDay, isRealDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
 import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS } from "@/lib/vacancyLifecycle";
+import { ApiError } from "@/services/api";
 import { extendVacancy, getOwnVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
 
@@ -138,7 +139,8 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
         recheck();
         return;
       }
-      const message = staleMessage(caught);
+      const message =
+        caught instanceof ApiError && caught.status === 404 ? "This vacancy no longer exists." : staleMessage(caught);
       if (message) {
         setOpen(false);
         onStale(message);
