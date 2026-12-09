@@ -14,9 +14,13 @@ export function isPaymentProcessing(error: unknown): boolean {
   return error instanceof ApiError && error.status === 409 && error.message === PAYMENT_PROCESSING;
 }
 
+export function goneMessage(title: string): string {
+  return `“${title}” no longer exists.`;
+}
+
 export function staleVacancyMessage(error: unknown, title: string): string | null {
   if (!(error instanceof ApiError)) return null;
-  if (error.status === 404) return `“${title}” no longer exists.`;
+  if (error.status === 404) return goneMessage(title);
   if (error.status === 400 || error.status === 409) return error.message;
   return null;
 }

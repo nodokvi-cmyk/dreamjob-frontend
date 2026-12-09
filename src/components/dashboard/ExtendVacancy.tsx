@@ -12,7 +12,13 @@ import { useAuth } from "@/context/AuthContext";
 import { formError, type FormError } from "@/lib/errors";
 import { addDays, earliestExtendDay, endOfTbilisiDay, formatDate, formatDay, isRealDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
-import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS, staleVacancyMessage } from "@/lib/vacancyLifecycle";
+import {
+  freeWindowPausedNote,
+  goneMessage,
+  isPaymentProcessing,
+  NO_CASH_REFUNDS,
+  staleVacancyMessage,
+} from "@/lib/vacancyLifecycle";
 import { ApiError } from "@/services/api";
 import { extendVacancy, getOwnVacancy } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancy } from "@/types";
@@ -89,7 +95,11 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
         setFresh(loaded);
         setDay(extendLimits(loaded, now).min);
       })
-      .catch(() => undefined)
+      .catch((caught: unknown) => {
+        if (ticket !== request.current || !(caught instanceof ApiError && caught.status === 404)) return;
+        setOpen(false);
+        onStale(goneMessage(vacancy.title));
+      })
       .finally(() => {
         if (ticket === request.current) setChecking(false);
       });
