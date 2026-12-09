@@ -14,7 +14,7 @@ import { useAction } from "@/components/profile/useAction";
 import { VacancyDetailSkeleton, VacancyDetailView } from "@/components/vacancies/VacancyDetail";
 import { useAuth } from "@/context/AuthContext";
 import { companyHref, editVacancyHref, routes, vacancyHref } from "@/lib/routes";
-import { formatDate, formatDateTime, tbilisiDay } from "@/lib/vacancy";
+import { earliestExtendDay, formatDate, formatDateTime, tbilisiDay } from "@/lib/vacancy";
 import {
   DRAFT_DATE_PASSED_NOTE,
   DRAFT_HINT,
@@ -145,6 +145,17 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                   {formatDate(vacancy.freeWindowEndsAt)}
                 </time>
                 . Extending uses 1 credit right away, or opens a payment page if you have none.
+              </p>
+            ) : vacancy.freeWindowEndsAt &&
+              vacancy.status !== "closed" &&
+              tbilisiDay(Date.parse(vacancy.freeWindowEndsAt)) < earliestExtendDay(vacancy.deadline, now) ? (
+              <p className="text-sm text-muted-foreground">
+                No free date is left: the free window ends{" "}
+                <time dateTime={vacancy.freeWindowEndsAt} className="font-medium text-foreground">
+                  {formatDate(vacancy.freeWindowEndsAt)}
+                </time>
+                , before the earliest date you can pick. Any new date uses 1 credit right away, or opens a payment page if
+                you have none.
               </p>
             ) : vacancy.freeWindowEndsAt && vacancy.status !== "closed" ? (
               <p className="text-sm text-muted-foreground">

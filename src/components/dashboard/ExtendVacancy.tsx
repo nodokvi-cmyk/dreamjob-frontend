@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { formError, type FormError } from "@/lib/errors";
-import { addDays, endOfTbilisiDay, formatDate, formatDay, isRealDay, tbilisiDay } from "@/lib/vacancy";
+import { addDays, earliestExtendDay, endOfTbilisiDay, formatDate, formatDay, isRealDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
 import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS } from "@/lib/vacancyLifecycle";
 import { extendVacancy, getOwnVacancy } from "@/services/vacancies.service";
@@ -30,16 +30,17 @@ interface ExtendVacancyProps {
 
 function extendLimits(vacancy: ExtendFields, now: number) {
   const today = tbilisiDay(now);
-  const tomorrow = addDays(today, 1);
-  const dayAfter = addDays(tbilisiDay(Date.parse(vacancy.deadline)), 1);
   const freeDay = vacancy.freeWindowEndsAt ? tbilisiDay(Date.parse(vacancy.freeWindowEndsAt)) : null;
   const pausedNote = freeWindowPausedNote(vacancy);
+  const min = earliestExtendDay(vacancy.deadline, now);
+  const windowOver = !pausedNote && freeDay !== null && freeDay <= today;
   return {
-    min: dayAfter > tomorrow ? dayAfter : tomorrow,
+    min,
     max: addDays(freeDay !== null && freeDay > today ? freeDay : today, MAX_DEADLINE_DAYS),
     freeDay,
     pausedNote,
-    windowOver: !pausedNote && freeDay !== null && freeDay <= today,
+    windowOver,
+    noFreeDate: !pausedNote && !windowOver && freeDay !== null && freeDay < min,
     closed: Date.parse(vacancy.deadline) <= now,
   };
 }
@@ -51,7 +52,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
   const [checking, setChecking] = useState(false);
   const request = useRef(0);
   const current = fresh ?? vacancy;
-  const { min, max, freeDay, pausedNote, windowOver, closed } = extendLimits(current, now);
+  const { min, max, freeDay, pausedNote, windowOver, noFreeDate, closed } = extendLimits(current, now);
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(min);
   const [pending, setPending] = useState(false);
@@ -175,7 +176,9 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                       ? ` ${pausedNote}`
                       : windowOver && freeDay
                         ? ` No free days are left: the free window ran until ${formatDay(freeDay)}.`
-                        : freeDay
+                        : noFreeDate && freeDay
+                          ? ` No free date is left: the free window ends ${formatDay(freeDay)}, before the earliest date you can pick.`
+                          : freeDay
                           ? ` Extending is free until about ${formatDay(freeDay)}.`
                           : null}
                   </p>
@@ -184,7 +187,9 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                       ? "A date past the free period uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."
                       : windowOver
                         ? "Any new date uses 1 credit right away, or opens a payment page if you have none, and starts a new 60-day free window."
-                        : "A date past that uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."}
+                        : noFreeDate
+                          ? "Any new date uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."
+                          : "A date past that uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."}
                   </p>
                 </div>
               </AlertDialog.Description>

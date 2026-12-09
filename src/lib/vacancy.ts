@@ -190,6 +190,12 @@ export function endOfTbilisiDay(day: string): string {
   return new Date(`${day}T23:59:59.999${TBILISI_OFFSET}`).toISOString();
 }
 
+export function earliestExtendDay(deadline: string, now: number): string {
+  const tomorrow = addDays(tbilisiDay(now), 1);
+  const dayAfter = addDays(tbilisiDay(Date.parse(deadline)), 1);
+  return dayAfter > tomorrow ? dayAfter : tomorrow;
+}
+
 export function isRealDay(day: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
   const time = Date.parse(`${day}T12:00:00${TBILISI_OFFSET}`);
