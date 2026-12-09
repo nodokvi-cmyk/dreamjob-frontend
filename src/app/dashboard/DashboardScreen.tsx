@@ -161,7 +161,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
               )}
             </p>
             <div className={rowNotice ? "sr-only" : undefined}>
-              <Notice message={notice} />
+              <Notice message={rowNotice ? rowNotice.message : notice} />
             </div>
             <StaleAlert message={stale?.key === key ? stale.message : null} />
           </div>
