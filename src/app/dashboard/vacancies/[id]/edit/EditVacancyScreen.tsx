@@ -21,7 +21,7 @@ export function EditVacancyScreen({ id }: { id: string }) {
 function leadFor(vacancy: OwnVacancy, now: number): string {
   switch (vacancy.status) {
     case "notSubmitted":
-      if (draftDatePassed(vacancy, now)) return "Its closing date has passed. Pick a new date, save, then submit it.";
+      if (draftDatePassed(vacancy, now)) return "Its closing date has passed. Change the closing date below first, then save and submit it.";
       return "It isn't submitted yet. Save your changes, then submit it for review.";
     case "pending":
       return "It's waiting for review. Changes keep it in review.";

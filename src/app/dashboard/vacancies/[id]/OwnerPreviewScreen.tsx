@@ -37,7 +37,7 @@ const STATUS_COPY: Record<OwnVacancy["status"], string> = {
   expired: "Its closing date has passed, so it's off the vacancy list.",
 };
 
-const REJECTED_DRAFT_COPY = "Only you can see this page. Edit it, then submit it again to send it for review.";
+const REJECTED_DRAFT_COPY = "Only you can see this page. Change its text or photos, then submit it again to send it for review.";
 
 function statusCopy(vacancy: OwnVacancy, now: number): string {
   if (draftDatePassed(vacancy, now)) return "Only you can see this draft.";

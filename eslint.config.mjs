@@ -12,10 +12,8 @@ const eslintConfig = defineConfig([
     ],
     rules: { "@next/next/no-img-element": "off" },
   },
-  // Override default ignores of eslint-config-next.
   globalIgnores([
     ".claude/**",
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",

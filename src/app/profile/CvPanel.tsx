@@ -206,7 +206,7 @@ export function CvPanel({ accountId, account }: { accountId: string; account: Cu
           />
         </div>
         <Notice message={file.notice} />
-        {reloadNote ? <FormAlert tone="attention" message={reloadNote} /> : null}
+        {reloadNote && account.hasCv ? <FormAlert tone="attention" message={reloadNote} /> : null}
         {file.error ? <FormAlert tone="error" message={file.error.message} details={file.error.details} /> : null}
       </div>
 

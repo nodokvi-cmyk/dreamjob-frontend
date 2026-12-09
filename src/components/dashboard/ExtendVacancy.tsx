@@ -20,7 +20,7 @@ interface ExtendVacancyProps {
   vacancy: Pick<OwnVacancy, "id" | "title" | "status" | "deadline" | "firstPublishedAt" | "freeWindowEndsAt" | "isRejected" | "isInReview">;
   account: Pick<CurrentCompany, "approved">;
   now: number;
-  onExtended: (day: string) => void;
+  onExtended: (day: string, creditUsed: boolean) => void;
   onPaymentProcessing: () => void;
 }
 
@@ -83,7 +83,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
       }
       void refresh().catch(() => undefined);
       setOpen(false);
-      onExtended(day);
+      onExtended(day, result.vacancy.freeWindowEndsAt !== vacancy.freeWindowEndsAt);
     } catch (caught: unknown) {
       setError(formError(caught));
       if (isPaymentProcessing(caught)) recheck();
@@ -116,7 +116,9 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
                     {pausedNote ? ` ${pausedNote}` : freeDay ? ` Extending is free until about ${formatDay(freeDay)}.` : null}
                   </p>
                   <p>
-                    A date past {pausedNote ? "the free period" : "that"} may cost 1 credit or a payment, and adds 60 days to the free window.
+                    {pausedNote
+                      ? "A date past the free period uses 1 credit right away, or opens a payment page if you have none, and adds 60 days to the free window."
+                      : "A date past that may cost 1 credit or a payment, and adds 60 days to the free window."}
                   </p>
                 </div>
               </AlertDialog.Description>

@@ -70,7 +70,9 @@ export function VacancyActions({
           vacancy={vacancy}
           account={account}
           now={now}
-          onExtended={(day) => onUpdated(`“${title}” now closes on ${formatDay(day)}.`)}
+          onExtended={(day, creditUsed) =>
+            onUpdated(`“${title}” now closes on ${formatDay(day)}.${creditUsed ? " 1 credit was used." : ""}`)
+          }
           onPaymentProcessing={paymentProcessing}
         />
       ) : null}

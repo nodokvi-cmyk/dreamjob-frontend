@@ -23,10 +23,10 @@ export function freeWindowPausedNote(
 ): string | null {
   if (!vacancy.firstPublishedAt) return null;
   if (vacancy.status === "pending" || vacancy.isInReview) {
-    return "The free period is paused during review, so it ends later than first planned. Extend tells you if a date costs anything.";
+    return "The free period is paused during review, so it lasts longer than usual.";
   }
   if (vacancy.status === "rejected" || vacancy.isRejected) {
-    return "The free period is paused while it is rejected, so it ends later than first planned. Extend tells you if a date costs anything.";
+    return "The free period is paused while it is rejected, so it lasts longer than usual.";
   }
   return null;
 }
