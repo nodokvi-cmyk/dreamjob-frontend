@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { formError, type FormError } from "@/lib/errors";
-import { addDays, endOfTbilisiDay, formatDate, formatDay, tbilisiDay } from "@/lib/vacancy";
+import { addDays, endOfTbilisiDay, formatDate, formatDay, isRealDay, tbilisiDay } from "@/lib/vacancy";
 import { MAX_DEADLINE_DAYS } from "@/lib/vacancyForm";
 import { freeWindowPausedNote, isPaymentProcessing, NO_CASH_REFUNDS } from "@/lib/vacancyLifecycle";
 import { extendVacancy, getOwnVacancy } from "@/services/vacancies.service";
@@ -108,7 +108,7 @@ export function ExtendVacancy({ vacancy, account, now, onExtended, onPaymentProc
   }
 
   async function confirm() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < min || day > max) {
+    if (!isRealDay(day) || day < min || day > max) {
       setFieldError(`Choose a date from ${formatDay(min)} to ${formatDay(max)}.`);
       return;
     }

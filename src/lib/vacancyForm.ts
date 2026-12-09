@@ -8,6 +8,7 @@ import {
   addDays,
   endOfTbilisiDay,
   formatDay,
+  isRealDay,
   tbilisiDay,
 } from "@/lib/vacancy";
 import { SALARY_MAX } from "@/lib/vacancyQuery";
@@ -210,7 +211,7 @@ export function validateDraft(
     const { min: first, max: last } = deadlineBounds(now, latest);
     if (last < first) {
       errors.deadline = NO_EARLIER_DATE;
-    } else if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.deadline) || draft.deadline < first || draft.deadline > last) {
+    } else if (!isRealDay(draft.deadline) || draft.deadline < first || draft.deadline > last) {
       errors.deadline = `Choose a date from ${formatDay(first)} to ${formatDay(last)}.`;
     }
   }
