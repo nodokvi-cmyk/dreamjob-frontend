@@ -187,7 +187,7 @@ export function ResultsError({
             size="lg"
             aria-disabled={busy}
             onClick={retry}
-            className={cn(busy && "pointer-events-none opacity-50")}
+            className={cn(busy && "pointer-events-none")}
           >
             <RotateCwIcon aria-hidden className={busy ? "motion-safe:animate-spin" : undefined} />
             {busy ? "Trying again…" : "Try again"}
