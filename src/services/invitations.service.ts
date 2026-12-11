@@ -13,7 +13,7 @@ import {
   type JsonObject,
 } from "@/lib/decode";
 import { USER_VACANCY_STATUSES } from "@/lib/vacancy";
-import { api } from "@/services/api";
+import { api, queryString } from "@/services/api";
 import { parseApplication } from "@/services/applications.service";
 import { parseApplicationMark } from "@/services/vacancies.service";
 import type {
@@ -122,14 +122,6 @@ function parseAccept(data: unknown): AcceptResult {
 const parseSentPage = pageParser("invitations", parseSent);
 const parseInboxPage = pageParser("invitations", parseInbox);
 
-function search(values: Record<string, string | number | undefined>): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined && value !== "") params.set(key, String(value));
-  }
-  return params.toString();
-}
-
 function invitationPath(id: string, action?: string): string {
   const base = `/invitations/${encodeURIComponent(id)}`;
   return action ? `${base}/${action}` : base;
@@ -157,7 +149,7 @@ export function listSentInvitations(
   signal?: AbortSignal,
 ): Promise<Paginated<SentInvitation>> {
   const values = { status: query.status, vacancyId: query.vacancyId, page: query.page, take };
-  return api(`/invitations/sent?${search(values)}`, parseSentPage, { signal, cache: "no-store" });
+  return api(`/invitations/sent?${queryString(values)}`, parseSentPage, { signal, cache: "no-store" });
 }
 
 export function listMyInvitations(
@@ -166,7 +158,7 @@ export function listMyInvitations(
   signal?: AbortSignal,
 ): Promise<Paginated<InboxInvitation>> {
   const values = { status: query.status, vacancyId: query.vacancyId, focus: query.focus, page: query.page, take };
-  return api(`/invitations/mine?${search(values)}`, parseInboxPage, { signal, cache: "no-store" });
+  return api(`/invitations/mine?${queryString(values)}`, parseInboxPage, { signal, cache: "no-store" });
 }
 
 export function acceptInvitation(id: string): Promise<AcceptResult> {

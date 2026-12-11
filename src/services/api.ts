@@ -169,3 +169,11 @@ export async function api<T>(
   if (!response.ok) throw apiErrorFrom(response.status, data, token);
   return parse(data);
 }
+
+export function queryString(values: Record<string, string | number | undefined>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  }
+  return params.toString();
+}

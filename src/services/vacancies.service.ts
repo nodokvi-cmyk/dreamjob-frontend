@@ -16,6 +16,7 @@ import {
   stringArray,
   stringOr,
   type JsonObject,
+  ignore,
 } from "@/lib/decode";
 import { APPLICATION_STATUSES } from "@/lib/applications";
 import {
@@ -223,10 +224,6 @@ function parseBillingResult(data: unknown): BillingResult {
     return { status: "done", vacancy: parseOwnVacancy(source.vacancy) };
   }
   throw new DecodeError("status");
-}
-
-function ignore(): null {
-  return null;
 }
 
 function vacancyPath(id: string, action?: string): string {

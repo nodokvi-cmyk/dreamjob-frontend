@@ -46,6 +46,10 @@ export function optionalNumber(source: JsonObject, key: string): number | undefi
   return value;
 }
 
+export function ignore(): null {
+  return null;
+}
+
 export function nullableNumber(source: JsonObject, key: string): number | null {
   return optionalNumber(source, key) ?? null;
 }

@@ -1,14 +1,10 @@
 import { ADMIN_PAGE_SIZE, adminApiSearch } from "@/lib/adminQuery";
-import { pageParser } from "@/lib/decode";
+import { ignore, pageParser } from "@/lib/decode";
 import { api, ApiError } from "@/services/api";
 import { parseCompany } from "@/services/companies.service";
 import { parseUser } from "@/services/users.service";
 import { OBJECT_ID, parseAdminVacancy, parseAdminVacancyPage } from "@/services/vacancies.service";
 import type { AdminVacancy, AdminVacancyCard, AdminVacancyQuery, Company, Paginated, User } from "@/types";
-
-function ignore(): null {
-  return null;
-}
 
 function vacancyPath(id: string, action?: string): string {
   const base = `/vacancies/${encodeURIComponent(id)}`;

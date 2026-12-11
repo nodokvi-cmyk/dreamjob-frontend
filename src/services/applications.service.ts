@@ -19,7 +19,7 @@ import {
   type JsonObject,
 } from "@/lib/decode";
 import { USER_VACANCY_STATUSES } from "@/lib/vacancy";
-import { api } from "@/services/api";
+import { api, queryString } from "@/services/api";
 import { parseCvLink } from "@/services/users.service";
 import type {
   ApplicantItem,
@@ -37,15 +37,6 @@ import type {
 
 function applicationPath(id: string, action: string): string {
   return `/applications/${encodeURIComponent(id)}/${action}`;
-}
-
-function search(values: Record<string, string | number | undefined>, take: number): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined && value !== "") params.set(key, String(value));
-  }
-  params.set("take", String(take));
-  return params.toString();
 }
 
 function parseApplicationFields(source: JsonObject): Omit<Application, "vacancy"> {
@@ -167,7 +158,7 @@ export function listMyApplications(
   signal?: AbortSignal,
 ): Promise<Paginated<MyApplication>> {
   const values = { q: query.q, status: query.status, sort: query.sort, page: query.page };
-  return api(`/applications/mine?${search(values, take)}`, parseMyApplicationPage, {
+  return api(`/applications/mine?${queryString({ ...values, take })}`, parseMyApplicationPage, {
     signal,
     cache: "no-store",
   });
@@ -187,7 +178,7 @@ export function listApplicants(
     focus: query.focus,
   };
   return api(
-    `/vacancies/${encodeURIComponent(vacancyId)}/applications?${search(values, take)}`,
+    `/vacancies/${encodeURIComponent(vacancyId)}/applications?${queryString({ ...values, take })}`,
     parseApplicantPage,
     { signal, cache: "no-store" },
   );

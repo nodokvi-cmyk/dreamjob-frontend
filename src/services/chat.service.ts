@@ -3,22 +3,17 @@ import {
   array,
   booleanOr,
   isoDate,
+  nullableNumber,
   object,
   oneOf,
-  optionalNumber,
   string,
   stringArray,
   stringOr,
-  type JsonObject,
 } from "@/lib/decode";
 import { CURRENCIES, EMPLOYMENT_TYPES, WORK_MODES } from "@/lib/vacancy";
 import { api } from "@/services/api";
 import { INVITATION_STATES, enumArray, parseAuthor } from "@/services/publications.service";
 import type { ChatCard, ChatReply, ChatTurn } from "@/types";
-
-function nullableNumber(source: JsonObject, key: string): number | null {
-  return optionalNumber(source, key) ?? null;
-}
 
 export function parseChatCard(data: unknown): ChatCard {
   const source = object(data, "card");

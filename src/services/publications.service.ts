@@ -6,10 +6,11 @@ import {
   DecodeError,
   booleanOr,
   isoDate,
+  ignore,
   nullableIsoDate,
+  nullableNumber,
   object,
   oneOf,
-  optionalNumber,
   optionalOneOf,
   pageParser,
   string,
@@ -18,7 +19,7 @@ import {
   type JsonObject,
 } from "@/lib/decode";
 import { CURRENCIES, EMPLOYMENT_TYPES, WORK_MODES } from "@/lib/vacancy";
-import { api } from "@/services/api";
+import { api, queryString } from "@/services/api";
 import { parseCvLink } from "@/services/users.service";
 import { boardApiSearch } from "@/lib/board";
 import type {
@@ -49,10 +50,6 @@ export function enumArray<T extends string>(source: JsonObject, key: string, all
     if (match === undefined) throw new DecodeError(`${key}[${index}]`);
     return match;
   });
-}
-
-function nullableNumber(source: JsonObject, key: string): number | null {
-  return optionalNumber(source, key) ?? null;
 }
 
 export function parsePublicationFields(source: JsonObject): Omit<Publication, "rejectionReason" | "timerPaused" | "updatedAt"> {
@@ -178,25 +175,17 @@ function countOnly(data: unknown): number {
   return pageParser("publications", () => null)(data).total;
 }
 
-function search(values: Record<string, string | number | undefined>): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined && value !== "") params.set(key, String(value));
-  }
-  return params.toString();
-}
-
 export function listMyPublications(
   query: MyPublicationsQuery,
   take: number,
   signal?: AbortSignal,
 ): Promise<Paginated<Publication>> {
   const values = { status: query.status, page: query.page, take };
-  return api(`/publications/mine?${search(values)}`, parsePublicationPage, { signal, cache: "no-store" });
+  return api(`/publications/mine?${queryString(values)}`, parsePublicationPage, { signal, cache: "no-store" });
 }
 
 function countMine(status: PublicationStatus, signal?: AbortSignal): Promise<number> {
-  return api(`/publications/mine?${search({ status, take: 1 })}`, countOnly, { signal, cache: "no-store" });
+  return api(`/publications/mine?${queryString({ status, take: 1 })}`, countOnly, { signal, cache: "no-store" });
 }
 
 export async function countActivePublications(signal?: AbortSignal): Promise<number> {
@@ -265,18 +254,14 @@ export function listAdminPublications(
     page: query.page,
     take,
   };
-  return api(`/publications/admin?${search(values)}`, parsePublicationPage, { signal, cache: "no-store" });
+  return api(`/publications/admin?${queryString(values)}`, parsePublicationPage, { signal, cache: "no-store" });
 }
 
 export function countPendingPublications(signal?: AbortSignal): Promise<number> {
-  return api(`/publications/admin?${search({ status: "pending", take: 1 })}`, countOnly, {
+  return api(`/publications/admin?${queryString({ status: "pending", take: 1 })}`, countOnly, {
     signal,
     cache: "no-store",
   });
-}
-
-function ignore(): null {
-  return null;
 }
 
 export async function approvePublication(id: string, updatedAt: string): Promise<void> {
