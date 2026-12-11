@@ -146,7 +146,7 @@ export function MyApplicationsScreen() {
             {state.status === "loading" ? (
               <VacancyListSkeleton rows={4} />
             ) : state.status === "failed" ? (
-              <ResultsError body={formError(state.error).message} onRetry={reload} />
+              <ResultsError body={formError(state.error).message} onRetry={reload} retrying={state.refreshing} />
             ) : state.data.items.length > 0 ? (
               <>
                 <ul className="flex flex-col gap-3">

@@ -11,7 +11,9 @@ export function EditPublicationScreen({ id }: { id: string }) {
   const { state, reload } = usePublication(id);
 
   if (state.status === "loading") return <FormPageSkeleton />;
-  if (state.status === "failed") return <PublicationLoadError error={state.error} onRetry={reload} />;
+  if (state.status === "failed") {
+    return <PublicationLoadError error={state.error} onRetry={reload} retrying={state.refreshing} />;
+  }
 
   const { publication } = state.data;
   if (!canEditPublication(publication)) {

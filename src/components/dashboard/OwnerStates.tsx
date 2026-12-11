@@ -22,7 +22,15 @@ export function useOwnVacancy(id: string, accountId: string) {
   });
 }
 
-export function OwnerLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+export function OwnerLoadError({
+  error,
+  onRetry,
+  retrying,
+}: {
+  error: unknown;
+  onRetry: () => void;
+  retrying: boolean;
+}) {
   if (error instanceof ApiError && [400, 403, 404].includes(error.status)) {
     return (
       <GateMessage
@@ -34,7 +42,12 @@ export function OwnerLoadError({ error, onRetry }: { error: unknown; onRetry: ()
   }
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-      <ResultsError title="This vacancy didn't load" body={formError(error).message} onRetry={onRetry} />
+      <ResultsError
+        title="This vacancy didn't load"
+        body={formError(error).message}
+        onRetry={onRetry}
+        retrying={retrying}
+      />
     </div>
   );
 }

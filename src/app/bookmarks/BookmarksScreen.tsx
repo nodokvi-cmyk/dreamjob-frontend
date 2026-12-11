@@ -64,7 +64,7 @@ export function BookmarksScreen() {
             {state.status === "loading" ? (
               <VacancyListSkeleton rows={4} />
             ) : state.status === "failed" ? (
-              <ResultsError body={formError(state.error).message} onRetry={reload} />
+              <ResultsError body={formError(state.error).message} onRetry={reload} retrying={state.refreshing} />
             ) : state.data.result.items.length > 0 ? (
               <ViewerMarksProvider source={{ kind: "none" }}>
                 <VacancyList

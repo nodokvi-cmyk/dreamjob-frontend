@@ -42,7 +42,9 @@ function EditVacancy({ id, accountId, account }: { id: string; accountId: string
   const { state, reload } = useOwnVacancy(id, accountId);
 
   if (state.status === "loading") return <EditorSkeleton />;
-  if (state.status === "failed") return <OwnerLoadError error={state.error} onRetry={reload} />;
+  if (state.status === "failed") {
+    return <OwnerLoadError error={state.error} onRetry={reload} retrying={state.refreshing} />;
+  }
 
   const { vacancy, now } = state.data;
   const back = { href: ownVacancyHref(vacancy.id), label: "Back to preview" };

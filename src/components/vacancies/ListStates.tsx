@@ -3,7 +3,7 @@
 import { RotateCwIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTransition, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PAY_CURRENCY_DEFAULT } from "@/lib/vacancyQuery";
@@ -151,17 +151,26 @@ export function PastLastPage({ href }: { href: string }) {
   );
 }
 
+type RetryProps = { onRetry: () => void; retrying: boolean } | { onRetry?: undefined; retrying?: undefined };
+
 export function ResultsError({
   title = "The list didn't load",
   body = "We couldn't reach GetDreamJob just now. Check your connection, then try again.",
   onRetry,
+  retrying = false,
 }: {
   title?: string;
   body?: string;
-  onRetry?: () => void;
-}) {
+} & RetryProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const busy = pending || retrying;
+  const [wasBusy, setWasBusy] = useState(busy);
+  const [failedTries, setFailedTries] = useState(0);
+  if (busy !== wasBusy) {
+    setWasBusy(busy);
+    if (!busy) setFailedTries((count) => count + 1);
+  }
   const retry = () => startTransition(() => (onRetry ? onRetry() : router.refresh()));
   return (
     <div role="alert">
@@ -176,6 +185,13 @@ export function ResultsError({
           </Button>
         }
       />
+      <p className="sr-only">
+        {failedTries === 0
+          ? ""
+          : failedTries === 1
+            ? "Tried again, it still didn't load."
+            : `Tried again ${failedTries} times, it still didn't load.`}
+      </p>
     </div>
   );
 }

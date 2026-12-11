@@ -57,6 +57,9 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const key = ownApiSearch(query, PAGE_SIZE);
   if (stale && stale.key !== key) setStale(null);
   if (rowMessage && rowMessage.key !== key) setRowMessage(null);
+  useEffect(() => {
+    reset();
+  }, [key, reset]);
   const { state, reload } = useLoad(key, async (signal) => {
     const result = await listMyVacancies(query, PAGE_SIZE, signal);
     return { result, now: Date.now() };
@@ -180,8 +183,10 @@ function Dashboard({ account }: { account: CurrentCompany }) {
                 body={formError(state.error).message}
                 onRetry={() => {
                   reset();
+                  requestRefocus();
                   reload();
                 }}
+                retrying={state.refreshing}
               />
             ) : state.data.result.items.length > 0 ? (
               <>

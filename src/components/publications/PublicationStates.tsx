@@ -15,7 +15,15 @@ export function usePublication(id: string) {
   });
 }
 
-export function PublicationLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+export function PublicationLoadError({
+  error,
+  onRetry,
+  retrying,
+}: {
+  error: unknown;
+  onRetry: () => void;
+  retrying: boolean;
+}) {
   if (error instanceof ApiError && [400, 403, 404].includes(error.status)) {
     return (
       <GateMessage
@@ -27,7 +35,12 @@ export function PublicationLoadError({ error, onRetry }: { error: unknown; onRet
   }
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-      <ResultsError title="This publication didn't load" body={formError(error).message} onRetry={onRetry} />
+      <ResultsError
+        title="This publication didn't load"
+        body={formError(error).message}
+        onRetry={onRetry}
+        retrying={retrying}
+      />
     </div>
   );
 }

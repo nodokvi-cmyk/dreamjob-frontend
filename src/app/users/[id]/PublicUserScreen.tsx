@@ -45,7 +45,12 @@ export function PublicUserScreen({ id }: { id: string }) {
             }
           />
         ) : (
-          <ResultsError title="This profile didn't load" body={formError(state.error).message} onRetry={reload} />
+          <ResultsError
+            title="This profile didn't load"
+            body={formError(state.error).message}
+            onRetry={reload}
+            retrying={state.refreshing}
+          />
         )
       ) : (
         <ProfileView user={state.data} owner={owner} admin={session?.accountRole === "admin"} onInvited={reload} />

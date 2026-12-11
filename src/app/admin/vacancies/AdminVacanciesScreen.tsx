@@ -173,7 +173,7 @@ export function AdminVacanciesScreen() {
             {state.status === "loading" ? (
               <VacancyListSkeleton rows={4} />
             ) : state.status === "failed" ? (
-              <ResultsError body={formError(state.error).message} onRetry={refresh} />
+              <ResultsError body={formError(state.error).message} onRetry={refresh} retrying={state.refreshing} />
             ) : state.data.result.items.length > 0 ? (
               <>
                 <AdminVacancyList

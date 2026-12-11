@@ -68,7 +68,12 @@ export function AdminUsersScreen() {
             {state.status === "loading" ? (
               <UserListSkeleton />
             ) : state.status === "failed" ? (
-              <ResultsError title="The user list didn't load" body={formError(state.error).message} onRetry={reload} />
+              <ResultsError
+                title="The user list didn't load"
+                body={formError(state.error).message}
+                onRetry={reload}
+                retrying={state.refreshing}
+              />
             ) : state.data.items.length > 0 ? (
               <>
                 <UserList

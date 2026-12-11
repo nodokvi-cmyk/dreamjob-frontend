@@ -68,7 +68,9 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
   const [stripRef, requestRefocus] = useRefocus<HTMLDivElement>(state.status === "ready" && !state.refreshing);
 
   if (state.status === "loading") return <VacancyDetailSkeleton />;
-  if (state.status === "failed") return <OwnerLoadError error={state.error} onRetry={reload} />;
+  if (state.status === "failed") {
+    return <OwnerLoadError error={state.error} onRetry={reload} retrying={state.refreshing} />;
+  }
 
   const { vacancy, now } = state.data;
   const publicPage =

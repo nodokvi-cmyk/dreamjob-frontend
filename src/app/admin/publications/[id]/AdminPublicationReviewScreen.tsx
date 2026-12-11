@@ -53,7 +53,12 @@ export function AdminPublicationReviewScreen({ id }: { id: string }) {
     }
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-        <ResultsError title="This publication didn't load" body={formError(state.error).message} onRetry={reload} />
+        <ResultsError
+          title="This publication didn't load"
+          body={formError(state.error).message}
+          onRetry={reload}
+          retrying={state.refreshing}
+        />
       </div>
     );
   }

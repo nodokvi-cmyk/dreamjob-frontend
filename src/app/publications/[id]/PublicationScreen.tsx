@@ -36,7 +36,9 @@ function OwnerPublication({ id }: { id: string }) {
   const [invites, setInvites] = useState<{ source: Publication; on: boolean } | null>(null);
 
   if (state.status === "loading") return <PublicationSkeleton />;
-  if (state.status === "failed") return <PublicationLoadError error={state.error} onRetry={reload} />;
+  if (state.status === "failed") {
+    return <PublicationLoadError error={state.error} onRetry={reload} retrying={state.refreshing} />;
+  }
 
   const { publication, now } = state.data;
   const acceptingInvites = invites?.source === publication ? invites.on : publication.acceptingInvites;

@@ -89,7 +89,7 @@ export function AdminCompaniesScreen() {
               <ResultsError
                 title="The company list didn't load"
                 body={formError(state.error).message}
-                onRetry={reload}
+                onRetry={reload} retrying={state.refreshing}
               />
             ) : state.data.items.length > 0 ? (
               <>

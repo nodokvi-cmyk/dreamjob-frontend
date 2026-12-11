@@ -189,7 +189,7 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
             {state.status === "loading" ? (
               <ApplicantSkeleton />
             ) : state.status === "failed" ? (
-              <LoadProblem error={state.error} onRetry={reload} />
+              <LoadProblem error={state.error} onRetry={reload} retrying={state.refreshing} />
             ) : items.length > 0 ? (
               <>
                 <ul className="flex flex-col gap-3">
@@ -250,7 +250,7 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
   );
 }
 
-function LoadProblem({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+function LoadProblem({ error, onRetry, retrying }: { error: unknown; onRetry: () => void; retrying: boolean }) {
   if (error instanceof ApiError && error.status === 403 && error.message === NOT_APPROVED) {
     return (
       <ListMessage
@@ -278,7 +278,14 @@ function LoadProblem({ error, onRetry }: { error: unknown; onRetry: () => void }
       />
     );
   }
-  return <ResultsError title="Applicants didn't load" body={formError(error).message} onRetry={onRetry} />;
+  return (
+    <ResultsError
+      title="Applicants didn't load"
+      body={formError(error).message}
+      onRetry={onRetry}
+      retrying={retrying}
+    />
+  );
 }
 
 function ApplicantSkeleton() {
