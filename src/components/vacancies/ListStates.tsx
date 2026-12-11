@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { PAY_CURRENCY_DEFAULT } from "@/lib/vacancyQuery";
 
 function EndOfLine({ broken = false }: { broken?: boolean }) {
@@ -171,7 +172,10 @@ export function ResultsError({
     setWasBusy(busy);
     if (!busy) setFailedTries((count) => count + 1);
   }
-  const retry = () => startTransition(() => (onRetry ? onRetry() : router.refresh()));
+  const retry = () => {
+    if (busy) return;
+    startTransition(() => (onRetry ? onRetry() : router.refresh()));
+  };
   return (
     <div role="alert">
       <ListMessage
@@ -179,9 +183,14 @@ export function ResultsError({
         title={title}
         body={body}
         action={
-          <Button size="lg" disabled={pending} onClick={retry}>
-            <RotateCwIcon aria-hidden className={pending ? "motion-safe:animate-spin" : undefined} />
-            {pending ? "Trying again…" : "Try again"}
+          <Button
+            size="lg"
+            aria-disabled={busy}
+            onClick={retry}
+            className={cn(busy && "pointer-events-none opacity-50")}
+          >
+            <RotateCwIcon aria-hidden className={busy ? "motion-safe:animate-spin" : undefined} />
+            {busy ? "Trying again…" : "Try again"}
           </Button>
         }
       />

@@ -67,7 +67,8 @@ export function AdminReviewScreen({ id }: { id: string }) {
         <ResultsError
           title="This vacancy didn't load"
           body={formError(state.error).message}
-          onRetry={reload} retrying={state.refreshing}
+          onRetry={reload}
+          retrying={state.refreshing}
         />
       </div>
     );
