@@ -53,6 +53,7 @@ export function ApplyForm({ vacancy, kind, previousStatus, hasProfileCv, onSent 
   const pickerId = useId();
   const cvPickerId = `${pickerId}-cv`;
   const letterPickerId = `${pickerId}-letter`;
+  const messageId = `${pickerId}-message`;
 
   const keep = afterReject && keepPrevious;
   const newCv = cvSource === "profile" || (cvSource === "upload" && cvFile !== null);
@@ -96,8 +97,11 @@ export function ApplyForm({ vacancy, kind, previousStatus, hasProfileCv, onSent 
     const found = validate();
     setErrors((current) => ({ ...found, coverLetter: current.coverLetter }));
     const fileProblem = found.cv ? cvPickerId : errors.coverLetter ? letterPickerId : null;
-    if (fileProblem) document.getElementById(fileProblem)?.focus();
-    if (found.message || fileProblem) return;
+    const firstProblem = found.message ? messageId : fileProblem;
+    if (firstProblem) {
+      document.getElementById(firstProblem)?.focus();
+      return;
+    }
     const repeat =
       afterReject &&
       repeatsPrevious({ message, newCv, newCoverLetter: letter !== null, keepPrevious }, previous);
@@ -125,7 +129,7 @@ export function ApplyForm({ vacancy, kind, previousStatus, hasProfileCv, onSent 
         </FormAlert>
       ) : null}
 
-      <MessageField value={message} onChange={setMessage} error={errors.message} disabled={pending} />
+      <MessageField id={messageId} value={message} onChange={setMessage} error={errors.message} disabled={pending} />
 
       <fieldset className="flex flex-col gap-3" disabled={pending}>
         <legend className="mb-1 text-sm font-medium">

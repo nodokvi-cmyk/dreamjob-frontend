@@ -1,6 +1,5 @@
 "use client";
 
-import { useId } from "react";
 import { describedBy } from "@/components/form/TextField";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,14 +7,14 @@ import { MESSAGE_COUNTER_FROM, MESSAGE_MAX_CHARS, MESSAGE_MAX_WORDS, countWords 
 import { cn } from "@/lib/utils";
 
 interface MessageFieldProps {
+  id: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
   disabled?: boolean;
 }
 
-export function MessageField({ value, onChange, error, disabled }: MessageFieldProps) {
-  const id = useId();
+export function MessageField({ id, value, onChange, error, disabled }: MessageFieldProps) {
   const words = countWords(value);
   const showChars = value.length > MESSAGE_COUNTER_FROM;
   const hint = `Up to ${MESSAGE_MAX_WORDS} words.`;
