@@ -12,6 +12,7 @@ const GOOGLE_ERROR_CODES = [
   "busy",
   "unreachable",
   "server",
+  "unavailable",
   "failed",
 ] as const;
 
@@ -26,6 +27,7 @@ export function googleErrorCodeForStatus(status: number): GoogleErrorCode {
   if (status === 409) return "conflict";
   if (status === 429) return "busy";
   if (status === 0) return "unreachable";
+  if (status === 503) return "unavailable";
   if (status >= 500) return "server";
   return "failed";
 }
@@ -50,6 +52,8 @@ export function googleErrorMessage(code: GoogleErrorCode, account: AccountType):
       return networkError().message;
     case "server":
       return "Something went wrong on our side. Try again soon.";
+    case "unavailable":
+      return "Google sign-in is unavailable right now. Try again in a moment.";
     case "failed":
       return "Google sign-in didn't work. Try again, or use your email.";
   }
