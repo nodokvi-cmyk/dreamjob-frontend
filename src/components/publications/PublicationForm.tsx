@@ -235,7 +235,10 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
     currency: draft.currency,
   };
   const aboutWords = countWords(draft.about);
-  const reviewNote = base !== undefined && editNeedsReview(base);
+  const reviewNote =
+    base !== undefined &&
+    editNeedsReview(base) &&
+    (base.status === "rejected" || uploads.length > 0 || Object.keys(toPublicationUpdate(draft, base)).length > 0);
   const doneHref = base ? publicationHref(base.id) : routes.publications;
 
   return (

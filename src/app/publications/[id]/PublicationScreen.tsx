@@ -15,7 +15,7 @@ import { PublicationLoadError, usePublication } from "@/components/publications/
 import { CompanyPublicationView } from "@/components/publications/CompanyPublicationView";
 import { PublicationSkeleton, PublicationView } from "@/components/publications/PublicationView";
 import { useAuth } from "@/context/AuthContext";
-import { REJECTED_NOTE, canEditPublication, publicationTiming } from "@/lib/publications";
+import { REJECTED_NOTE, canEditPublication, invitesOnText, publicationTiming } from "@/lib/publications";
 import { editPublicationHref, routes } from "@/lib/routes";
 import { formatDateTime } from "@/lib/vacancy";
 import { getPublicationFile } from "@/services/publications.service";
@@ -56,7 +56,7 @@ function OwnerPublication({ id }: { id: string }) {
             onError={setProblem}
             onChanged={(next) => {
               setInvites({ source: publication, on: next.acceptingInvites });
-              succeed(next.acceptingInvites ? "Companies can find and invite you again." : "Hidden from companies.");
+              succeed(next.acceptingInvites ? invitesOnText(publication.status) : "Hidden from companies.");
               reload();
             }}
           />
@@ -73,8 +73,9 @@ function OwnerPublication({ id }: { id: string }) {
           </p>
           {acceptingInvites || closedOrExpired ? null : (
             <p className="text-[0.95rem] text-muted-foreground">
-              Companies can&apos;t find or open it, and no new invitations come in. Invitations you already
-              received stay. The 60-day timer keeps running.
+              {publication.status === "published"
+                ? "Companies can't find it, and no new invitations come in. Invitations you already received stay: a company whose invitation is open or accepted can still open this publication and its files. The 60-day timer keeps running."
+                : "Companies can't find or open it, and no new invitations come in. Invitations you already received stay."}
             </p>
           )}
           {publication.status === "rejected" ? (

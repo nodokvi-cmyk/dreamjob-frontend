@@ -67,7 +67,7 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
     setPending(false);
     if (outcome.ok) return;
     clearChatFailure();
-    setDraft(outcome.text);
+    setDraft((current) => (current.trim() === "" ? outcome.text : current));
     setError(outcome.error);
   }
 

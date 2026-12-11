@@ -81,10 +81,19 @@ export function publicationTiming(
     const expired = expiresAt ? `Expired on ${formatDate(expiresAt)}.` : "Expired.";
     return admin ? expired : `${expired} Extend it to show it again.`;
   }
-  if (timerPaused) return "Timer paused during review";
+  if (timerPaused) {
+    return status === "rejected" ? "Timer paused until it is approved again" : "Timer paused during review";
+  }
   if (status === "published" && expiresAt) return `Visible until ${formatDate(expiresAt)}`;
   if (status === "pending") return "Waiting for review. Its 60 days start at the first approval.";
   return "Not visible to companies until it is approved.";
+}
+
+export function invitesOnText(status: PublicationStatus): string {
+  if (status === "published") return "Companies can find and invite you again.";
+  if (status === "expired") return "Open to invites. Companies can find it once you extend it.";
+  if (status === "closed") return "Open to invites, but a closed publication stays off the board.";
+  return "Open to invites. Companies can find it once it is approved.";
 }
 
 export const REJECTED_NOTE = "Edit and resend it, or delete it to free a slot.";

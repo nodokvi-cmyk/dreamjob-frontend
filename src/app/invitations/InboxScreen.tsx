@@ -40,15 +40,16 @@ export function InboxScreen() {
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
   if (failure && failure.key !== listKey) setFailure(null);
   const busy = state.status !== "loading" && state.refreshing;
+  const settled = state.status === "ready" && !state.refreshing;
   const total = state.status === "ready" ? state.data.total : null;
   useEffect(() => {
-    if (state.status !== "ready" || !query.focus || scrolled.current === query.focus) return;
+    if (!settled || !query.focus || scrolled.current === query.focus) return;
     scrolled.current = query.focus;
     const row = document.getElementById(invitationRowId(query.focus));
     if (!row) return;
     row.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     row.focus({ preventScroll: true });
-  }, [state.status, query.focus]);
+  }, [settled, query.focus]);
 
   const accepted = (result: AcceptResult, title: string) => {
     setFailure(null);
