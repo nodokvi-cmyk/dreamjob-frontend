@@ -114,7 +114,7 @@ export function SentInvitationsScreen() {
             {state.status === "loading" ? (
               <ListSkeletonRows />
             ) : state.status === "failed" ? (
-              <ResultsError body={formError(state.error).message} onRetry={reload} retrying={state.refreshing} />
+              <ResultsError body={formError(state.error).message} onRetry={reload} retrying={state.refreshing} fadedByList />
             ) : state.data.items.length > 0 ? (
               <>
                 <ul className="flex flex-col gap-3">

@@ -91,6 +91,7 @@ export function AdminCompaniesScreen() {
                 body={formError(state.error).message}
                 onRetry={reload}
                 retrying={state.refreshing}
+                fadedByList
               />
             ) : state.data.items.length > 0 ? (
               <>

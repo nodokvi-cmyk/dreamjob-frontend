@@ -187,6 +187,7 @@ function Dashboard({ account }: { account: CurrentCompany }) {
                   reload();
                 }}
                 retrying={state.refreshing}
+                fadedByList
               />
             ) : state.data.result.items.length > 0 ? (
               <>

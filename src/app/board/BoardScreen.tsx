@@ -160,7 +160,7 @@ function Board({ admin }: { admin: boolean }) {
             ) : locked ? (
               <WaitingForApproval />
             ) : state.status === "failed" ? (
-              <ResultsError body={formError(state.error).message} onRetry={reload} retrying={state.refreshing} />
+              <ResultsError body={formError(state.error).message} onRetry={reload} retrying={state.refreshing} fadedByList />
             ) : state.data.items.length > 0 ? (
               <>
                 <div className="flex flex-col gap-4">

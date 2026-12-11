@@ -159,9 +159,11 @@ export function ResultsError({
   body = "We couldn't reach GetDreamJob just now. Check your connection, then try again.",
   onRetry,
   retrying = false,
+  fadedByList = false,
 }: {
   title?: string;
   body?: string;
+  fadedByList?: boolean;
 } & RetryProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -187,7 +189,7 @@ export function ResultsError({
             size="lg"
             aria-disabled={busy}
             onClick={retry}
-            className={cn(busy && "pointer-events-none")}
+            className={cn(busy && "pointer-events-none", busy && !fadedByList && "opacity-50")}
           >
             <RotateCwIcon aria-hidden className={busy ? "motion-safe:animate-spin" : undefined} />
             {busy ? "Trying again…" : "Try again"}

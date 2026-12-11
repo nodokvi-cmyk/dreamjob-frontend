@@ -107,7 +107,7 @@ export function MyPublicationsScreen() {
             {state.status === "loading" ? (
               <RowsSkeleton />
             ) : state.status === "failed" ? (
-              <ResultsError body={formError(state.error).message} onRetry={reload} retrying={state.refreshing} />
+              <ResultsError body={formError(state.error).message} onRetry={reload} retrying={state.refreshing} fadedByList />
             ) : state.data.result.items.length > 0 ? (
               <>
                 <div className="flex flex-col">

@@ -155,7 +155,7 @@ export function AdminPublicationsScreen() {
             {state.status === "loading" ? (
               <VacancyListSkeleton rows={4} />
             ) : state.status === "failed" ? (
-              <ResultsError body={formError(state.error).message} onRetry={refresh} retrying={state.refreshing} />
+              <ResultsError body={formError(state.error).message} onRetry={refresh} retrying={state.refreshing} fadedByList />
             ) : state.data.items.length > 0 ? (
               <>
                 <AdminPublicationList

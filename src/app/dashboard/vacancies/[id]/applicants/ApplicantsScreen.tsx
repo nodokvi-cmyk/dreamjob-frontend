@@ -284,6 +284,7 @@ function LoadProblem({ error, onRetry, retrying }: { error: unknown; onRetry: ()
       body={formError(error).message}
       onRetry={onRetry}
       retrying={retrying}
+      fadedByList
     />
   );
 }
