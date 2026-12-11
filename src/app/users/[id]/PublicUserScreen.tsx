@@ -53,7 +53,7 @@ export function PublicUserScreen({ id }: { id: string }) {
           />
         )
       ) : (
-        <ProfileView user={state.data} owner={owner} admin={session?.accountRole === "admin"} onInvited={reload} />
+        <ProfileView user={state.data} owner={owner} admin={session?.accountRole === "admin"} onChanged={reload} />
       )}
     </div>
   );
@@ -63,10 +63,10 @@ interface ProfileViewProps {
   user: PublicUser;
   owner: boolean;
   admin: boolean;
-  onInvited: () => void;
+  onChanged: () => void;
 }
 
-function ProfileView({ user, owner, admin, onInvited }: ProfileViewProps) {
+function ProfileView({ user, owner, admin, onChanged }: ProfileViewProps) {
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
   return (
     <article className="flex flex-col gap-10">
@@ -81,7 +81,7 @@ function ProfileView({ user, owner, admin, onInvited }: ProfileViewProps) {
       </header>
 
       {user.publications ? (
-        <ProfilePublications publications={user.publications} admin={admin} onInvited={onInvited} />
+        <ProfilePublications publications={user.publications} admin={admin} onChanged={onChanged} />
       ) : null}
 
       {owner ? (
@@ -115,10 +115,10 @@ function ProfileView({ user, owner, admin, onInvited }: ProfileViewProps) {
 interface ProfilePublicationsProps {
   publications: ProfilePublication[];
   admin: boolean;
-  onInvited: () => void;
+  onChanged: () => void;
 }
 
-function ProfilePublications({ publications, admin, onInvited }: ProfilePublicationsProps) {
+function ProfilePublications({ publications, admin, onChanged }: ProfilePublicationsProps) {
   const needsQuota = !admin && publications.some((publication) => publication.canInvite);
   const quota = useLoad(needsQuota ? "quota" : "quota:none", async (signal): Promise<InvitationQuota | null> =>
     needsQuota ? getInvitationQuota(signal) : null,
@@ -128,7 +128,7 @@ function ProfilePublications({ publications, admin, onInvited }: ProfilePublicat
 
   const invited = (title: string) => {
     succeed(`Invitation sent to “${title}”.`);
-    onInvited();
+    onChanged();
     quota.reload();
   };
 
@@ -157,7 +157,10 @@ function ProfilePublications({ publications, admin, onInvited }: ProfilePublicat
                     publication={publication}
                     quota={quotaValue}
                     onInvited={() => invited(publication.title)}
-                    onFailed={quota.reload}
+                    onFailed={() => {
+                      onChanged();
+                      quota.reload();
+                    }}
                   />
                 ) : undefined
               }

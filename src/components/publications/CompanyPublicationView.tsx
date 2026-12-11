@@ -117,7 +117,10 @@ function CompanyPublication({ id }: { id: string }) {
                 size="default"
                 excludeVacancyId={publication.invitation === "declined" ? publication.invitedVacancyId : null}
                 onInvited={() => refresh("Invitation sent.")}
-                onFailed={quota.reload}
+                onFailed={() => {
+                  reload();
+                  quota.reload();
+                }}
               />
               {quotaValue ? <p className="text-sm text-on-enamel-muted">{quotaText(quotaValue)}</p> : null}
             </>

@@ -231,6 +231,8 @@ function vacancyPath(id: string, action?: string): string {
   return action ? `${base}/${action}` : base;
 }
 
+const OWN_PAGE_MAX = 30;
+
 export function listVacanciesForViewer(
   query: VacancyQuery,
   take: number,
@@ -253,6 +255,17 @@ export function listMyVacancies(
     signal,
     cache: "no-store",
   });
+}
+
+export async function listLiveVacancies(signal?: AbortSignal): Promise<OwnVacancyCard[]> {
+  const load = (page: number) => listMyVacancies({ status: "published", page }, OWN_PAGE_MAX, signal);
+  const first = await load(1);
+  const pages = Math.ceil(first.total / OWN_PAGE_MAX);
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, index) => load(index + 2)));
+  const all = [first, ...rest].flatMap((page) => page.items);
+  return [...new Map(all.map((vacancy) => [vacancy.id, vacancy])).values()].filter(
+    (vacancy) => vacancy.status === "published",
+  );
 }
 
 export function getOwnVacancy(id: string, accountId: string, signal?: AbortSignal): Promise<OwnVacancy> {

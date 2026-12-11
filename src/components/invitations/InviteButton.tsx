@@ -28,10 +28,8 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/vacancy";
 import { invitePublication } from "@/services/invitations.service";
-import { listMyVacancies } from "@/services/vacancies.service";
+import { listLiveVacancies } from "@/services/vacancies.service";
 import type { InvitationQuota, InvitationState } from "@/types";
-
-const VACANCY_TAKE = 30;
 
 interface InviteButtonProps {
   publication: { id: string; title: string; invitation: InvitationState };
@@ -148,8 +146,8 @@ function InviteFields({
 }: InviteFieldsProps) {
   const id = useId();
   const { state } = useLoad(`invite-vacancies-${excludeVacancyId ?? "all"}`, async (signal) => {
-    const page = await listMyVacancies({ status: "published" }, VACANCY_TAKE, signal);
-    return page.items.filter((vacancy) => vacancy.status === "published" && vacancy.id !== excludeVacancyId);
+    const vacancies = await listLiveVacancies(signal);
+    return vacancies.filter((vacancy) => vacancy.id !== excludeVacancyId);
   });
   const note = againNote(invitation);
   const words = countWords(message);

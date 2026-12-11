@@ -175,7 +175,10 @@ function Board({ admin }: { admin: boolean }) {
                             publication={publication}
                             quota={quotaValue}
                             onInvited={() => invited(publication.title)}
-                            onFailed={quota.reload}
+                            onFailed={() => {
+                              reload();
+                              quota.reload();
+                            }}
                           />
                         ) : undefined
                       }

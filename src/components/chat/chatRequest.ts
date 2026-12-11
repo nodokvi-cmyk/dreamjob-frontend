@@ -23,6 +23,7 @@ interface ChatFailure {
 
 let running: { owner: string | null; done: Promise<ChatOutcome> } | null = null;
 let failure: ChatFailure | null = null;
+let unsent: { owner: string | null; text: string } | null = null;
 
 function errorText(error: unknown, timedOut: boolean): string {
   if (timedOut) return CHAT_TIMED_OUT;
@@ -43,6 +44,14 @@ export function lastChatFailure(owner: string | null): ChatFailure | null {
 
 export function clearChatFailure() {
   failure = null;
+}
+
+export function unsentChat(owner: string | null): string | null {
+  return unsent !== null && unsent.owner === owner ? unsent.text : null;
+}
+
+export function keepUnsentChat(owner: string | null, text: string) {
+  unsent = text.trim() === "" ? null : { owner, text };
 }
 
 export function sendChatMessage(

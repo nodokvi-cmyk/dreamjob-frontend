@@ -13,9 +13,11 @@ import {
 import { ChatCards } from "@/components/chat/ChatCards";
 import {
   clearChatFailure,
+  keepUnsentChat,
   lastChatFailure,
   runningChat,
   sendChatMessage,
+  unsentChat,
   type ChatOutcome,
 } from "@/components/chat/chatRequest";
 import { Button } from "@/components/ui/button";
@@ -33,7 +35,7 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
   const titleId = useId();
   const inputId = useId();
   const [entries, setEntries] = useState<ChatEntry[]>(() => chatStore.read(owner));
-  const [draft, setDraft] = useState(() => lastChatFailure(owner)?.text ?? "");
+  const [draft, setDraft] = useState(() => unsentChat(owner) ?? lastChatFailure(owner)?.text ?? "");
   const [cut, setCut] = useState(false);
   const [pending, setPending] = useState(() => runningChat(owner) !== null);
   const [error, setError] = useState<string | null>(() => lastChatFailure(owner)?.error ?? null);
@@ -45,6 +47,10 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
   useEffect(() => {
     chatStore.write(owner, entries);
   }, [owner, entries]);
+
+  useEffect(() => {
+    keepUnsentChat(owner, draft);
+  }, [owner, draft]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });

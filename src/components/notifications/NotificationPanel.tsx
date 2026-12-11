@@ -11,6 +11,7 @@ import { pageCount } from "@/components/vacancies/Pagination";
 import { useAuth } from "@/context/AuthContext";
 import { formError } from "@/lib/errors";
 import { notificationTarget } from "@/lib/notifications";
+import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import {
   clearNotifications,
@@ -42,7 +43,10 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
   const router = useRouter();
   const { refresh } = useAuth();
   const [page, setPage] = useState(1);
-  const { state, reload } = useLoad(`${accountId}:${page}`, (signal) => listNotifications(page, signal));
+  const { state, reload } = useLoad(`${accountId}:${page}`, async (signal) => ({
+    requested: page,
+    ...(await listNotifications(page, signal)),
+  }));
   const [patched, setPatched] = useState<{ key: string; items: ReadonlyMap<string, AppNotification> }>({
     key: "",
     items: new Map(),
@@ -175,6 +179,7 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
   }
 
   const data = state.status === "ready" ? state.data : null;
+  const turning = data !== null && data.requested !== page;
   const items = data ? data.items.map((item) => overrides?.get(item.id) ?? item) : [];
   const pages = data ? pageCount(data.total, data.take) : 1;
   const readHere = data ? data.items.filter((item) => !item.read && overrides?.get(item.id)?.read === true).length : 0;
@@ -223,7 +228,7 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
         {message ?? ""}
       </p>
 
-      <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={state.status === "loading"}>
+      <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={state.status === "loading" || turning}>
         {state.status === "loading" ? (
           <ul role="status" aria-label="Loading notifications" className="flex flex-col">
             {Array.from({ length: 3 }, (_, index) => (
@@ -248,7 +253,13 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
             {page > 1 ? "Nothing on this page." : "No notifications. You're all caught up."}
           </p>
         ) : (
-          <ul className="flex flex-col">
+          <ul
+            inert={turning}
+            className={cn(
+              "flex flex-col transition-opacity duration-200",
+              turning && "pointer-events-none opacity-55 motion-safe:delay-150",
+            )}
+          >
             {items.map((item) => (
               <NotificationItem
                 key={item.id}
