@@ -1,8 +1,8 @@
 "use client";
 
-import { CheckIcon, CreditCardIcon, ExternalLinkIcon } from "lucide-react";
+import { CheckIcon, CreditCardIcon, ExternalLinkIcon, RotateCwIcon } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { FormAlert } from "@/components/form/FormAlert";
 import { GateSpinner } from "@/components/guards/GateStates";
@@ -33,7 +33,9 @@ function money(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: amount % 1 === 0 ? 0 : 2 }).format(amount);
 }
 
-function useCheckoutReturn(): ReturnNotice | null {
+type CheckoutReturn = { notice: ReturnNotice | null; retry: (() => void) | null; checking: boolean };
+
+function useCheckoutReturn(): CheckoutReturn {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { refresh } = useAuth();
@@ -42,10 +44,42 @@ function useCheckoutReturn(): ReturnNotice | null {
       ? { tone: "info", message: "Checkout cancelled. Nothing was charged." }
       : null,
   );
+  const [failedId, setFailedId] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const busy = useRef(false);
   const handled = useRef(false);
   const status = searchParams.get("status");
   const sessionId = searchParams.get("session_id");
   const returning = useRef(status === "success");
+
+  const check = useCallback(
+    (id: string) => {
+      busy.current = true;
+      return confirmPayment(id)
+        .then(async (result) => {
+          await refresh().catch(() => undefined);
+          setFailedId(null);
+          if (!result.paid) {
+            setNotice({ tone: "attention", message: "Payment not completed." });
+          } else if (result.kind === "subscription" && result.plan) {
+            const info = PLAN_INFO[result.plan];
+            setNotice({ tone: "success", message: `Your ${info.label} plan is active. ${result.credits} plan credits are ready.` });
+          } else {
+            setNotice({ tone: "success", message: "Payment received." });
+          }
+        })
+        .catch(async (error: unknown) => {
+          await refresh().catch(() => undefined);
+          setFailedId(id);
+          setNotice({ tone: "error", message: formError(error).message });
+        })
+        .finally(() => {
+          busy.current = false;
+          setChecking(false);
+        });
+    },
+    [refresh],
+  );
 
   useEffect(() => {
     if (returning.current) return;
@@ -63,23 +97,39 @@ function useCheckoutReturn(): ReturnNotice | null {
       router.replace(routes.billing, { scroll: false });
       return;
     }
-    confirmPayment(sessionId)
-      .then(async (result) => {
-        await refresh().catch(() => undefined);
-        if (!result.paid) {
-          setNotice({ tone: "attention", message: "Payment not completed." });
-        } else if (result.kind === "subscription" && result.plan) {
-          const info = PLAN_INFO[result.plan];
-          setNotice({ tone: "success", message: `Your ${info.label} plan is active. ${result.credits} plan credits are ready.` });
-        } else {
-          setNotice({ tone: "success", message: "Payment received." });
-        }
-      })
-      .catch((error: unknown) => setNotice({ tone: "error", message: formError(error).message }))
-      .finally(() => router.replace(routes.billing, { scroll: false }));
-  }, [status, sessionId, router, refresh]);
+    void check(sessionId).finally(() => router.replace(routes.billing, { scroll: false }));
+  }, [status, sessionId, router, check]);
 
-  return notice;
+  const retry =
+    failedId === null
+      ? null
+      : () => {
+          if (busy.current) return;
+          setChecking(true);
+          void check(failedId);
+        };
+
+  return { notice, retry, checking };
+}
+
+function CheckoutReturnAlert({ notice, retry, checking }: CheckoutReturn) {
+  if (!notice) return null;
+  return (
+    <FormAlert tone={notice.tone} message={notice.message}>
+      {retry ? (
+        <Button
+          variant="outline"
+          size="sm"
+          aria-disabled={checking}
+          onClick={retry}
+          className={cn("mt-2", checking && "pointer-events-none opacity-50")}
+        >
+          <RotateCwIcon aria-hidden className={checking ? "motion-safe:animate-spin" : undefined} />
+          {checking ? "Checking again…" : "Check the payment again"}
+        </Button>
+      ) : null}
+    </FormAlert>
+  );
 }
 
 function Billing({ accountId, account }: { accountId: string; account: CurrentCompany }) {
@@ -122,7 +172,7 @@ function Billing({ accountId, account }: { accountId: string; account: CurrentCo
 
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-8 pb-20 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         <div className="flex min-w-0 flex-col gap-8 lg:col-span-7 xl:col-span-8">
-          {returned ? <FormAlert tone={returned.tone} message={returned.message} /> : null}
+          <CheckoutReturnAlert {...returned} />
           <section aria-labelledby="plans-title" className="flex flex-col gap-5">
             <h2 id="plans-title" className="font-display text-[1.75rem] leading-none font-bold tracking-[-0.01em] uppercase">
               Plans

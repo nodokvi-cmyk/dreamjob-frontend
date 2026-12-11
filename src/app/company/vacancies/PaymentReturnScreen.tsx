@@ -1,14 +1,16 @@
 "use client";
 
+import { RotateCwIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FormAlert } from "@/components/form/FormAlert";
 import { GateSpinner } from "@/components/guards/GateStates";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { formError } from "@/lib/errors";
 import { routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/vacancy";
 import { confirmPayment } from "@/services/payment.service";
 import type { PaymentConfirmation } from "@/types";
@@ -95,7 +97,29 @@ export function PaymentReturnScreen() {
       : { kind: "checking" },
   );
   const [seconds, setSeconds] = useState(REDIRECT_SECONDS);
+  const [checking, setChecking] = useState(false);
+  const busy = useRef(false);
   const started = useRef(false);
+
+  const check = useCallback(
+    (id: string) => {
+      busy.current = true;
+      return confirmPayment(id)
+        .then(async (result) => {
+          await refresh().catch(() => undefined);
+          setOutcome(describe(result));
+        })
+        .catch(async (error: unknown) => {
+          await refresh().catch(() => undefined);
+          setOutcome({ kind: "failed", message: formError(error).message });
+        })
+        .finally(() => {
+          busy.current = false;
+          setChecking(false);
+        });
+    },
+    [refresh],
+  );
 
   useEffect(() => {
     if (started.current) return;
@@ -105,13 +129,14 @@ export function PaymentReturnScreen() {
       router.replace(routes.dashboard);
       return;
     }
-    confirmPayment(sessionId)
-      .then(async (result) => {
-        await refresh().catch(() => undefined);
-        setOutcome(describe(result));
-      })
-      .catch((error: unknown) => setOutcome({ kind: "failed", message: formError(error).message }));
-  }, [payment, sessionId, router, refresh]);
+    void check(sessionId);
+  }, [payment, sessionId, router, check]);
+
+  const retry = () => {
+    if (busy.current || !sessionId) return;
+    setChecking(true);
+    void check(sessionId);
+  };
 
   useEffect(() => {
     if (outcome.kind !== "done") return;
@@ -147,9 +172,23 @@ export function PaymentReturnScreen() {
           </p>
         </>
       )}
-      <Button asChild size="lg" className="w-fit">
-        <Link href={routes.dashboard}>Go to dashboard now</Link>
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        {outcome.kind === "failed" ? (
+          <Button
+            variant="outline"
+            size="lg"
+            aria-disabled={checking}
+            onClick={retry}
+            className={cn(checking && "pointer-events-none opacity-50")}
+          >
+            <RotateCwIcon aria-hidden className={checking ? "motion-safe:animate-spin" : undefined} />
+            {checking ? "Checking again…" : "Check the payment again"}
+          </Button>
+        ) : null}
+        <Button asChild size="lg" className="w-fit">
+          <Link href={routes.dashboard}>Go to dashboard now</Link>
+        </Button>
+      </div>
     </section>
   );
 }
