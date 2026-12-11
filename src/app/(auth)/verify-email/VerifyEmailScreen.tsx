@@ -12,7 +12,7 @@ import { FormAlert } from "@/components/form/FormAlert";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { TextField } from "@/components/form/TextField";
 import { useAuth } from "@/context/AuthContext";
-import { clearAuthDrafts, codeDraft } from "@/lib/authDraft";
+import { clearAuthDrafts, codeDraft, emailPrefill } from "@/lib/authDraft";
 import { CODE_REJECTED, formError, problem, type FormError } from "@/lib/errors";
 import { normalizeEmail } from "@/lib/form";
 import { routes } from "@/lib/routes";
@@ -100,6 +100,19 @@ export function VerifyEmailScreen() {
           )}
           <CodeField value={code} onChange={setCode} autoFocus={draft !== null} />
           {error ? <FormAlert tone="error" message={error.message} details={error.details} /> : null}
+          {error?.message === CODE_REJECTED ? (
+            <p className="text-sm text-muted-foreground">
+              Already confirmed this email? Choose a password with{" "}
+              <Link
+                href={link(routes.forgotPassword, accountType)}
+                onClick={() => emailPrefill.save(address, accountType)}
+                className="font-semibold text-cobalt-ink hover:underline"
+              >
+                Forgot password
+              </Link>
+              .
+            </p>
+          ) : null}
           <SubmitButton pending={pending} label="Confirm email" pendingLabel="Checking the code" />
         </form>
         <ResendCode
