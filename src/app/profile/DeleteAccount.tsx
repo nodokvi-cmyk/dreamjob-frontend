@@ -27,7 +27,7 @@ export function DeleteAccount({ accountId, accountType, plan }: DeleteAccountPro
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const company = accountType === "company";
-  const confirmed = typed.trim() === CONFIRM_WORD;
+  const confirmed = typed.trim().toUpperCase() === CONFIRM_WORD;
   const paidPlan = company && (plan === "plus" || plan === "elite");
 
   function handleOpenChange(next: boolean) {

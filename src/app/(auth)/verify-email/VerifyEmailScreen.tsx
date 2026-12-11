@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { AccountSwitch } from "@/components/auth/AccountSwitch";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { signUpJourney } from "@/components/auth/journeys";
@@ -17,6 +17,7 @@ import { CODE_REJECTED, formError, problem, type FormError } from "@/lib/errors"
 import { normalizeEmail } from "@/lib/form";
 import { routes } from "@/lib/routes";
 import { resendCode, verifyEmail } from "@/services/auth.service";
+import type { AccountType } from "@/types";
 
 export function VerifyEmailScreen() {
   const { accountType: urlAccount, setAccountType, link } = useAuthParams();
@@ -26,6 +27,7 @@ export function VerifyEmailScreen() {
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
+  const verified = useRef<{ accountType: AccountType; address: string; token: string } | null>(null);
   const accountType = draft?.account ?? urlAccount;
   const address = normalizeEmail(email);
 
@@ -44,7 +46,12 @@ export function VerifyEmailScreen() {
     setPending(true);
     setError(null);
     try {
-      const { token } = await verifyEmail(accountType, address, code);
+      const kept = verified.current;
+      const token =
+        kept && kept.accountType === accountType && kept.address === address
+          ? kept.token
+          : (await verifyEmail(accountType, address, code)).token;
+      verified.current = { accountType, address, token };
       clearAuthDrafts();
       await signIn(token);
     } catch (reason: unknown) {
