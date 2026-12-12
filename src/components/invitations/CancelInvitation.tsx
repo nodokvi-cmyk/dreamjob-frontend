@@ -34,7 +34,7 @@ export function CancelInvitation({ invitationId, size = "default", onDone, onSta
         try {
           await cancelInvitation(invitationId);
         } catch (error: unknown) {
-          if (error instanceof ApiError && (error.status === 400 || error.status === 409)) {
+          if (error instanceof ApiError && [400, 404, 409].includes(error.status)) {
             onStale(error.message);
             return;
           }

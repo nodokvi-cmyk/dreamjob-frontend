@@ -11,6 +11,7 @@ import { pageCount } from "@/components/vacancies/Pagination";
 import { useAuth } from "@/context/AuthContext";
 import { formError } from "@/lib/errors";
 import { notificationTarget } from "@/lib/notifications";
+import { isCurrentAddress, pageReload } from "@/lib/pageReload";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import {
@@ -79,6 +80,13 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
     });
   }
 
+  function dropPatch(id: string) {
+    setPatched((current) => ({
+      key: current.key,
+      items: new Map([...current.items].filter(([key]) => key !== id)),
+    }));
+  }
+
   function afterRemoval(remaining: number) {
     if (remaining === 0 && page > 1) setPage(page - 1);
     else reload();
@@ -124,7 +132,8 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
     }
     if (ACCOUNT_CHANGES.has(item.type)) refresh().catch(() => undefined);
     onNavigate();
-    router.push(target.href);
+    if (isCurrentAddress(target.href)) pageReload.request();
+    else router.push(target.href);
   }
 
   async function toggleLock(item: AppNotification) {
@@ -134,6 +143,7 @@ export function NotificationPanel({ accountId, role, onNavigate }: NotificationP
     } catch (error: unknown) {
       if (error instanceof ApiError && error.status === 409) {
         setMessage("It changed in another tab. The list is up to date now.");
+        dropPatch(item.id);
         reload();
         return;
       }

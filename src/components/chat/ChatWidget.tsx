@@ -18,6 +18,8 @@ const ChatPanel = dynamic(() => loadPanel().then((module) => module.ChatPanel), 
   ),
 });
 
+const WIDE_SCREEN = "(min-width: 40rem)";
+
 function preloadPanel() {
   void loadPanel();
 }
@@ -48,6 +50,9 @@ export function ChatWidget() {
           onClose={() => {
             returning.current = true;
             setOpen(false);
+          }}
+          onOpenCard={() => {
+            if (!window.matchMedia(WIDE_SCREEN).matches) setOpen(false);
           }}
         />
       ) : (

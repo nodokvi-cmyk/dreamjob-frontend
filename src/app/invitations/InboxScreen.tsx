@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StaleAlert } from "@/components/admin/StaleAlert";
 import { useLoad } from "@/components/dashboard/useLoad";
+import { FormAlert } from "@/components/form/FormAlert";
 import { InboxRow } from "@/components/invitations/InboxRow";
 import { InvitationStatusLine, ListSkeletonRows } from "@/components/invitations/InvitationStatus";
 import { Notice } from "@/components/profile/SaveRow";
@@ -30,9 +31,10 @@ import { ResultCount } from "@/components/layout/ResultCount";
 export function InboxScreen() {
   const searchParams = useSearchParams();
   const query = useMemo(() => parseInboxQuery(Object.fromEntries(searchParams)), [searchParams]);
-  const { state, reload } = useLoad(inboxHref(query), (signal) =>
-    listMyInvitations(query, INVITATIONS_PAGE_SIZE, signal),
-  );
+  const { state, reload } = useLoad(inboxHref(query), async (signal) => ({
+    ...(await listMyInvitations(query, INVITATIONS_PAGE_SIZE, signal)),
+    focus: query.focus,
+  }));
   const { notice, succeed } = useAction();
   const scrolled = useRef<string | null>(null);
   const base = { ...query, focus: undefined };
@@ -42,6 +44,12 @@ export function InboxScreen() {
   const busy = state.status !== "loading" && state.refreshing;
   const settled = state.status === "ready" && !state.refreshing;
   const total = state.status === "ready" ? state.data.total : null;
+  const filtered = query.status !== undefined || query.vacancyId !== undefined;
+  const focusGone =
+    state.status === "ready" &&
+    query.focus !== undefined &&
+    state.data.focus === query.focus &&
+    !state.data.items.some((invitation) => invitation.id === query.focus);
   useEffect(() => {
     if (!settled || !query.focus || scrolled.current === query.focus) return;
     scrolled.current = query.focus;
@@ -51,11 +59,13 @@ export function InboxScreen() {
     row.focus({ preventScroll: true });
   }, [settled, query.focus]);
 
-  const accepted = (result: AcceptResult, title: string) => {
+  const accepted = (result: AcceptResult, title: string, applied: boolean) => {
     setFailure(null);
     succeed(
       result.invitation
-        ? `Accepted. Your application to “${title}” is sent.`
+        ? applied
+          ? `Accepted. Your earlier application to “${title}” stays as it is.`
+          : `Accepted. Your application to “${title}” is sent.`
         : `The invitation changed at the same moment, but your application to “${title}” stands.`,
     );
     reload();
@@ -95,6 +105,12 @@ export function InboxScreen() {
             <Notice message={notice} />
           </div>
           <StaleAlert message={failure?.message ?? null} />
+          {focusGone ? (
+            <FormAlert
+              tone="attention"
+              message="This invitation is no longer available. The company may have cancelled it."
+            />
+          ) : null}
           <div
             aria-busy={state.status === "loading" || busy}
             className={cn(
@@ -139,15 +155,19 @@ export function InboxScreen() {
               <PastLastPage href={inboxHref({ ...base, page: 1 })} />
             ) : (
               <ListMessage
-                title={query.status ? "Nothing on this line" : "No invitations yet"}
+                title={filtered ? "Nothing on this line" : "No invitations yet"}
                 body={
-                  query.status
-                    ? "No invitations have this status."
+                  filtered
+                    ? "No invitations match this filter."
                     : "When an approved company invites one of your publications, it shows up here. Keep a publication live and open to invites."
                 }
                 action={
                   <Button asChild size="lg">
-                    <Link href={routes.publications}>My publications</Link>
+                    {filtered ? (
+                      <Link href={inboxHref({ page: 1 })}>Show all invitations</Link>
+                    ) : (
+                      <Link href={routes.publications}>My publications</Link>
+                    )}
                   </Button>
                 }
               />

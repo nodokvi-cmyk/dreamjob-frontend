@@ -136,9 +136,13 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
   const removals = photos.items.filter((item): item is SavedPhoto => item.kind === "saved" && item.remove);
   const additions = photos.items.filter((item): item is NewPhoto => item.kind === "new" && item.state !== "done");
   const uploading = photos.items.some((item) => item.kind === "new" && item.state === "uploading");
-  const failed = photos.items
+  const unfinished = photos.items
     .map((item, index) => ({ item, number: index + 1 }))
-    .filter((entry): entry is { item: NewPhoto; number: number } => entry.item.kind === "new" && entry.item.state === "failed");
+    .filter(
+      (entry): entry is { item: NewPhoto; number: number } =>
+        entry.item.kind === "new" && (entry.item.state === "failed" || entry.item.state === "uploading"),
+    );
+  const failed = unfinished.filter((entry) => entry.item.state === "failed");
 
   function focusSoon(target: () => HTMLElement | null | undefined) {
     requestAnimationFrame(() => target()?.focus());
@@ -504,12 +508,14 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
             >
               Everything else is saved. Retry, or continue without it and add it later from Edit.
             </FormAlert>
+          ) : uploading ? (
+            <FormAlert tone="info" message="Uploading. Keep this page open until it is done." />
           ) : (
             <FormAlert tone="success" message="All photos uploaded." />
           )}
-          {failed.length > 0 ? (
+          {unfinished.length > 0 ? (
             <ul className="flex flex-col divide-y divide-border rounded-[12px] border border-border bg-card">
-              {failed.map(({ item, number }) => (
+              {unfinished.map(({ item, number }) => (
                 <li key={item.key} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="min-w-0 text-sm">
                     <span className="font-semibold">Photo {number}</span>{" "}
@@ -517,7 +523,7 @@ export function VacancyForm({ account, now, vacancy }: VacancyFormProps) {
                   </p>
                   <Button type="button" variant="outline" size="sm" onClick={() => retry(item)} disabled={uploading} className="w-fit shrink-0">
                     <RotateCwIcon aria-hidden />
-                    Retry photo {number}
+                    {item.state === "uploading" ? "Uploading" : `Retry photo ${number}`}
                   </Button>
                 </li>
               ))}

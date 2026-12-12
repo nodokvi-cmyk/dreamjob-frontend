@@ -65,7 +65,7 @@ function OwnerPublication({ id }: { id: string }) {
       strip={
         <div className="flex max-w-3xl flex-col gap-4">
           <p className="text-[1.02rem]">
-            {publicationTiming(publication)}
+            {publicationTiming({ ...publication, acceptingInvites })}
             <span className="text-muted-foreground">
               {" "}
               · Updated <time dateTime={publication.updatedAt}>{formatDateTime(publication.updatedAt)}</time>
@@ -114,7 +114,7 @@ function OwnerPublication({ id }: { id: string }) {
             </div>
           </div>
           <PublicationActions
-            publication={publication}
+            publication={{ ...publication, acceptingInvites }}
             now={now}
             onError={setProblem}
             onChanged={(_, message) => {

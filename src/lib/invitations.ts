@@ -95,6 +95,11 @@ export function acceptBlockedReason(invitation: Pick<InboxInvitation, "vacancy" 
   return null;
 }
 
+export function alreadyApplied(invitation: Pick<InboxInvitation, "application">): boolean {
+  const { application } = invitation;
+  return application !== null && application.status !== "rejected" && application.status !== "withdrawn";
+}
+
 export function usesReapply(invitation: Pick<InboxInvitation, "application">): "rejected" | "withdrawn" | null {
   const { application } = invitation;
   if (!application || !application.canReapply) return null;

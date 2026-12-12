@@ -67,7 +67,7 @@ export function editNeedsReview(publication: Pick<Publication, "status">): boole
 }
 
 export function publicationTiming(
-  publication: Pick<Publication, "status" | "expiresAt" | "timerPaused">,
+  publication: Pick<Publication, "status" | "expiresAt" | "timerPaused" | "acceptingInvites">,
   voice: "owner" | "admin" = "owner",
 ): string {
   const { status, expiresAt, timerPaused } = publication;
@@ -84,7 +84,9 @@ export function publicationTiming(
   if (timerPaused) {
     return status === "rejected" ? "Timer paused until it is approved again" : "Timer paused during review";
   }
-  if (status === "published" && expiresAt) return `Visible until ${formatDate(expiresAt)}`;
+  if (status === "published" && expiresAt) {
+    return `${publication.acceptingInvites ? "Visible" : "Runs"} until ${formatDate(expiresAt)}`;
+  }
   if (status === "pending") return "Waiting for review. Its 60 days start at the first approval.";
   return "Not visible to companies until it is approved.";
 }

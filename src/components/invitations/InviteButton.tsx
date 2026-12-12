@@ -109,6 +109,7 @@ export function InviteButton({
           failed.current = true;
           throw error;
         }
+        failed.current = false;
         onInvited();
       }}
     />
@@ -145,7 +146,7 @@ function InviteFields({
   onMessage,
 }: InviteFieldsProps) {
   const id = useId();
-  const { state } = useLoad(`invite-vacancies-${excludeVacancyId ?? "all"}`, async (signal) => {
+  const { state, reload } = useLoad(`invite-vacancies-${excludeVacancyId ?? "all"}`, async (signal) => {
     const vacancies = await listLiveVacancies(signal);
     return vacancies.filter((vacancy) => vacancy.id !== excludeVacancyId);
   });
@@ -165,9 +166,23 @@ function InviteFields({
       {state.status === "loading" ? (
         <Skeleton className="h-11 w-full" />
       ) : state.status === "failed" ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {formError(state.error).message}
-        </p>
+        <div className="flex flex-col items-start gap-2">
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {formError(state.error).message}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-disabled={state.refreshing}
+            onClick={() => {
+              if (!state.refreshing) reload();
+            }}
+            className={cn(state.refreshing && "pointer-events-none opacity-50")}
+          >
+            {state.refreshing ? "Trying again…" : "Try again"}
+          </Button>
+        </div>
       ) : state.data.length === 0 ? (
         <p className="text-sm">
           You have no live vacancy to invite to.{" "}

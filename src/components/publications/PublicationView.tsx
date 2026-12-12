@@ -27,6 +27,10 @@ export function experienceText(years: number | null): string {
   return years === 1 ? "1 year" : `${years} years`;
 }
 
+export function experienceLine(years: number | null): string {
+  return years === null ? "Experience not stated" : `${experienceText(years)} of experience`;
+}
+
 function anyOr(labels: string[], fallback: string): string {
   return labels.length > 0 ? labels.join(", ") : fallback;
 }

@@ -119,6 +119,7 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
   const removals = KINDS.filter((kind) => slots[kind].remove && slots[kind].file === null && hasFile(kind));
   const uploads = KINDS.filter((kind) => slots[kind].file !== null && slots[kind].state !== "done");
   const failed = KINDS.filter((kind) => slots[kind].state === "failed");
+  const unfinished = KINDS.filter((kind) => slots[kind].state === "failed" || slots[kind].state === "uploading");
   const uploading = KINDS.some((kind) => slots[kind].state === "uploading");
 
   function focusSoon(target: () => HTMLElement | null | undefined) {
@@ -139,7 +140,7 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
       return;
     }
     if (base && Object.keys(toPublicationUpdate(draft, base)).length === 0 && removals.length === 0 && uploads.length === 0) {
-      succeed("Nothing changed.");
+      succeed(base.status === "rejected" ? "Change something first, then it can go back to review." : "Nothing changed.");
       return;
     }
     void save();
@@ -465,12 +466,14 @@ export function PublicationForm({ publication }: { publication?: Publication }) 
             <FormAlert tone="attention" message={failureMessage(failed)}>
               Everything else is saved. Retry, or open the publication and add the file later from Edit.
             </FormAlert>
+          ) : uploading ? (
+            <FormAlert tone="info" message="Uploading. Keep this page open until it is done." />
           ) : (
             <FormAlert tone="success" message="All files uploaded." />
           )}
-          {failed.length > 0 ? (
+          {unfinished.length > 0 ? (
             <ul className="flex flex-col divide-y divide-border rounded-[12px] border border-border bg-card">
-              {failed.map((kind) => (
+              {unfinished.map((kind) => (
                 <li key={kind} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="min-w-0 text-sm">
                     <span className="font-semibold">{FILE_LABEL[kind]}</span>{" "}

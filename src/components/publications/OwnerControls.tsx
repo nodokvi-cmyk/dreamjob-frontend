@@ -10,6 +10,7 @@ import {
   canClosePublication,
   canEditPublication,
   canExtendPublication,
+  isActivePublication,
 } from "@/lib/publications";
 import { editPublicationHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -90,7 +91,12 @@ export function PublicationActions({ publication, now, onChanged, onDeleted, onE
     setExtending(true);
     onError(null);
     try {
-      onChanged(await extendPublication(id), "Extended. It stays visible for 60 days from today.");
+      onChanged(
+        await extendPublication(id),
+        publication.acceptingInvites
+          ? "Extended. It stays visible for 60 days from today."
+          : "Extended for 60 days from today. Companies still can't see it until you open it to invites.",
+      );
     } catch (error: unknown) {
       onError(formError(error).message);
     } finally {
@@ -126,8 +132,9 @@ export function PublicationActions({ publication, now, onChanged, onDeleted, onE
           description={
             <p>
               <span className="font-semibold text-foreground">{title}</span> ends for good and companies stop
-              seeing it. It stays in your list as closed and frees one of your 3 active slots. A closed
-              publication can&apos;t be edited or reopened.
+              seeing it. It stays in your list as closed
+              {isActivePublication(publication.status) ? " and frees one of your 3 active slots" : ""}. A closed
+              publication can&apos;t be edited or reopened, and you can no longer accept invitations to it.
             </p>
           }
           confirmLabel="Close publication"
@@ -148,8 +155,8 @@ export function PublicationActions({ publication, now, onChanged, onDeleted, onE
         title="Delete this publication and its CV and cover letter?"
         description={
           <p>
-            <span className="font-semibold text-foreground">{title}</span> is removed at once with its files.
-            This can&apos;t be undone.
+            <span className="font-semibold text-foreground">{title}</span> is removed at once with its files
+            and the invitations you received for it. This can&apos;t be undone.
           </p>
         }
         confirmLabel="Delete publication"

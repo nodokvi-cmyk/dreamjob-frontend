@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BoardFiles } from "@/components/board/BoardFiles";
 import { AccountPhoto } from "@/components/profile/AccountPhoto";
-import { experienceText } from "@/components/publications/PublicationView";
+import { experienceLine } from "@/components/publications/PublicationView";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Salary } from "@/components/vacancies/Salary";
 import { INVITATION_LABELS, authorName } from "@/lib/board";
@@ -75,7 +75,7 @@ export function BoardCard({ publication, href, action, showAuthor = true, titleA
           {publication.category ? <span className="font-medium text-foreground">{publication.category}</span> : null}
           <span className="inline-flex items-center gap-1.5">
             <BriefcaseIcon aria-hidden className="size-4" />
-            {experienceText(publication.experienceYears)}
+            {experienceLine(publication.experienceYears)}
           </span>
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <MapPinIcon aria-hidden className="size-4 shrink-0" />

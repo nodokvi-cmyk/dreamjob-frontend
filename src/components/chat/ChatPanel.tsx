@@ -38,9 +38,10 @@ interface ChatPanelProps {
   owner: string | null;
   role: AuthRole | null;
   onClose: () => void;
+  onOpenCard: () => void;
 }
 
-export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
+export function ChatPanel({ owner, role, onClose, onOpenCard }: ChatPanelProps) {
   const titleId = useId();
   const inputId = useId();
   const [entries, setEntries] = useState<ChatEntry[]>(() => chatStore.read(owner));
@@ -187,7 +188,7 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
           ) : (
             <div key={entry.id} className="mr-4 flex flex-col gap-2">
               <p className="rounded-xl bg-muted px-3 py-2 text-[0.95rem] break-words whitespace-pre-line">{entry.content}</p>
-              <ChatCards cards={entry.cards} role={role} />
+              <ChatCards cards={entry.cards} role={role} onOpen={onOpenCard} />
             </div>
           ),
         )}

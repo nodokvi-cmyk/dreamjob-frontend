@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CompanyWarning } from "@/components/vacancies/VacancyEmployer";
 import { ReasonTip } from "@/components/vacancies/ReasonTip";
 import { myApplicationsHref } from "@/lib/applicationQuery";
-import { ACCEPT_NOTE, acceptBlockedReason, invitationRowId, usesReapply } from "@/lib/invitations";
+import { ACCEPT_NOTE, acceptBlockedReason, alreadyApplied, invitationRowId, usesReapply } from "@/lib/invitations";
 import { companyHref, publicationHref, vacancyHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime } from "@/lib/vacancy";
@@ -21,7 +21,7 @@ import type { AcceptResult, InboxInvitation } from "@/types";
 interface InboxRowProps {
   invitation: InboxInvitation;
   focused: boolean;
-  onAccepted: (result: AcceptResult, title: string) => void;
+  onAccepted: (result: AcceptResult, title: string, applied: boolean) => void;
   onDeclined: () => void;
   onStale: (message: string) => void;
 }
@@ -38,6 +38,7 @@ export function InboxRow({ invitation, focused, onAccepted, onDeclined, onStale 
   const { vacancy, company, publication, application } = invitation;
   const blocked = acceptBlockedReason(invitation);
   const reapply = usesReapply(invitation);
+  const applied = alreadyApplied(invitation);
   const vacancyTitle = vacancy?.title || "this vacancy";
   const linkable = vacancy !== null && vacancy.status !== "unavailable";
   const companyName = company.companyName.trim() || "Company";
@@ -53,10 +54,17 @@ export function InboxRow({ invitation, focused, onAccepted, onDeclined, onStale 
       title="Accept this invitation?"
       description={
         <div className="flex flex-col gap-3">
-          <p>
-            Accepting applies to <span className="font-semibold text-foreground">{vacancyTitle}</span> with the CV and
-            cover letter of your publication. {ACCEPT_NOTE}
-          </p>
+          {applied ? (
+            <p>
+              You already applied to <span className="font-semibold text-foreground">{vacancyTitle}</span>. Accepting
+              sends no new application: the company keeps the one you sent.
+            </p>
+          ) : (
+            <p>
+              Accepting applies to <span className="font-semibold text-foreground">{vacancyTitle}</span> with the CV and
+              cover letter of your publication. {ACCEPT_NOTE}
+            </p>
+          )}
           {reapply ? (
             <p className="font-medium text-foreground">
               You applied here before and {reapply === "rejected" ? "were rejected" : "withdrew"}. Accepting uses your
@@ -65,12 +73,12 @@ export function InboxRow({ invitation, focused, onAccepted, onDeclined, onStale 
           ) : null}
         </div>
       }
-      confirmLabel="Accept and apply"
+      confirmLabel={applied ? "Accept" : "Accept and apply"}
       pendingLabel="Accepting"
       icon={<CheckIcon aria-hidden />}
       onConfirm={async () => {
         try {
-          onAccepted(await acceptInvitation(invitation.id), vacancyTitle);
+          onAccepted(await acceptInvitation(invitation.id), vacancyTitle, applied);
         } catch (error: unknown) {
           if (error instanceof ApiError && (error.status === 400 || error.status === 404)) {
             onStale(error.message);
