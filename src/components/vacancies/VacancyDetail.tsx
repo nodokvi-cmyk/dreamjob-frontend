@@ -300,7 +300,7 @@ function Fact({ term, value }: { term: string; value: string }) {
 
 export function VacancyDetailSkeleton({ label = "Loading vacancy" }: { label?: string }) {
   return (
-    <div role="status" aria-label={label} className="flex flex-1 flex-col">
+    <div role="status" aria-label={label} className="flex min-h-[calc(100svh-4.25rem)] flex-1 flex-col">
       <div className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-6 pb-9 sm:px-6 md:pt-8 lg:px-8">
           <Skeleton className="h-4 w-32" />

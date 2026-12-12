@@ -7,7 +7,7 @@ type GateAction = { label: string; onClick: () => void } | { label: string; href
 
 export function GateSpinner({ label = "Loading your account" }: { label?: string }) {
   return (
-    <div role="status" className="grid flex-1 place-items-center px-4 py-24">
+    <div role="status" className="grid min-h-[calc(100svh-4.25rem)] flex-1 place-items-center px-4 py-24">
       <div className="flex flex-col items-center gap-5">
         <div aria-hidden className="flex items-center">
           <span className="h-1 w-10 rounded-full bg-line-scarlet/40" />

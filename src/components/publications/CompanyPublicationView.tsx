@@ -16,6 +16,7 @@ import { Notice } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
 import { PublicationSkeleton, PublicationView } from "@/components/publications/PublicationView";
 import { ResultsError } from "@/components/vacancies/ListStates";
+import { companyGap, type CompanyGap } from "@/lib/account";
 import { applicantsHref } from "@/lib/applicantQuery";
 import { NOT_APPROVED, authorName, boardReturn } from "@/lib/board";
 import { quotaText } from "@/lib/invitations";
@@ -27,7 +28,25 @@ import { getInvitationQuota } from "@/services/invitations.service";
 import { getCompanyPublication, getPublicationFile } from "@/services/publications.service";
 import type { CurrentCompany } from "@/types";
 
-function NotApproved() {
+function NotApproved({ gap = null }: { gap?: CompanyGap | null }) {
+  if (gap === "plan") {
+    return (
+      <GateMessage
+        title="Choose a plan to finish setting up"
+        body="Approved companies can open job seekers' publications and invite them. Choosing a plan is the last step before our team can review your company."
+        action={{ label: "Choose a plan", href: routes.billing }}
+      />
+    );
+  }
+  if (gap === "details") {
+    return (
+      <GateMessage
+        title="Complete your company profile"
+        body="Approved companies can open job seekers' publications and invite them. Add your company name and description, then choose a plan, so our team can review your company."
+        action={{ label: "Complete your profile", href: routes.profile }}
+      />
+    );
+  }
   return (
     <GateMessage
       title="Waiting for admin approval"
@@ -38,7 +57,7 @@ function NotApproved() {
 }
 
 export function CompanyPublicationView({ id, account }: { id: string; account: CurrentCompany }) {
-  if (!account.approved) return <NotApproved />;
+  if (!account.approved) return <NotApproved gap={companyGap(account)} />;
   return <CompanyPublication id={id} />;
 }
 

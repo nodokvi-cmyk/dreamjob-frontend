@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CompanyLoading() {
   return (
-    <div role="status" aria-label="Loading company" className="flex flex-1 flex-col">
+    <div role="status" aria-label="Loading company" className="flex min-h-[calc(100svh-4.25rem)] flex-1 flex-col">
       <div className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-10 pb-9 sm:flex-row sm:items-center sm:gap-8 sm:px-6 md:pt-12 lg:px-8">
           <Skeleton className="size-32 rounded-[17px]" />
