@@ -36,6 +36,7 @@ export function PublicUserScreen({ id }: { id: string }) {
         state.error instanceof ApiError && (state.error.status === 404 || state.error.status === 400) ? (
           <ListMessage
             broken
+            titleAs="h1"
             title="Profile not found"
             body="This profile doesn't exist, or the account was deleted."
             action={

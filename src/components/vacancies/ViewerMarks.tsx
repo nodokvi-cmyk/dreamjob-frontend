@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useHydrated } from "@/components/vacancies/useHydrated";
 import { useAuth } from "@/context/AuthContext";
 import { apiSearch } from "@/lib/vacancyQuery";
 import { getVacancyForViewer, listVacanciesForViewer } from "@/services/vacancies.service";
@@ -81,8 +82,9 @@ function dropBefore(current: PatchKeyed | null, stamp: number): PatchKeyed | nul
 
 export function ViewerMarksProvider({ source, children }: { source: MarksSource; children: ReactNode }) {
   const { status, session } = useAuth();
+  const hydrated = useHydrated();
   const viewer: Viewer =
-    status === "loading"
+    !hydrated || status === "loading"
       ? "loading"
       : status === "anonymous"
         ? "anonymous"

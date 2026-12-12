@@ -30,16 +30,18 @@ export function ListMessage({
   body,
   action,
   broken,
+  titleAs: Title = "h2",
 }: {
   title: string;
   body: ReactNode;
   action: ReactNode;
   broken?: boolean;
+  titleAs?: "h1" | "h2";
 }) {
   return (
     <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-14 text-center">
       <EndOfLine broken={broken} />
-      <h2 className="font-display text-3xl font-bold tracking-[-0.01em] uppercase">{title}</h2>
+      <Title className="font-display text-3xl font-bold tracking-[-0.01em] uppercase">{title}</Title>
       <p className="max-w-md text-[1.05rem] text-muted-foreground">{body}</p>
       <div className="mt-1 flex flex-wrap justify-center gap-3">{action}</div>
     </div>

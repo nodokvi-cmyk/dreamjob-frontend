@@ -42,7 +42,7 @@ export async function TopRatedCompanies() {
         {companies.length === 0 ? (
           <p className="text-lg text-muted-foreground lg:col-span-8">No company has 5 ratings yet.</p>
         ) : (
-          <ol className="flex flex-col lg:col-span-8">
+          <ol className="flex min-w-0 flex-col lg:col-span-8">
             {companies.map((company) => {
               const name = company.companyName.trim() || "Company";
               return (

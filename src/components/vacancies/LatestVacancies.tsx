@@ -44,7 +44,7 @@ export async function LatestVacancies() {
             </Link>
           </Button>
         </div>
-        <div className="lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           <ViewerMarksProvider source={{ kind: "list", query: LATEST_QUERY, take: MARKS_COUNT }}>
             <VacancyList vacancies={items} now={now} headingLevel="h3" />
           </ViewerMarksProvider>
