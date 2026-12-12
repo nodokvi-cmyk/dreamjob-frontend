@@ -71,14 +71,15 @@ function Applicants({ id, accountId }: { id: string; accountId: string }) {
         })
       : [];
 
+  const settled = state.status === "ready" && !state.refreshing;
   useEffect(() => {
-    if (state.status !== "ready" || !query.focus || scrolled.current === key) return;
+    if (!settled || !query.focus || scrolled.current === key) return;
     scrolled.current = key;
     const row = document.getElementById(applicantRowId(query.focus));
     if (!row) return;
     row.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     row.focus({ preventScroll: true });
-  }, [state.status, query.focus, key]);
+  }, [settled, query.focus, key]);
 
   const title = vacancy.state.status === "ready" ? vacancy.state.data.title : null;
   const filtered = query.q !== undefined || query.status !== undefined;
