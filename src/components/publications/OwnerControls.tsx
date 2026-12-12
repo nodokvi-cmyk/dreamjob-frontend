@@ -95,7 +95,7 @@ export function PublicationActions({ publication, now, onChanged, onDeleted, onE
         await extendPublication(id),
         publication.acceptingInvites
           ? "Extended. It stays visible for 60 days from today."
-          : "Extended for 60 days from today. Companies still can't see it until you open it to invites.",
+          : "Extended for 60 days from today. Companies can't find it until you open it to invites, but a company whose invitation is open or accepted can open it.",
       );
     } catch (error: unknown) {
       onError(formError(error).message);

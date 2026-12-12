@@ -71,7 +71,7 @@ function CompanyPublication({ id }: { id: string }) {
           title={cancelled ? "Invitation cancelled" : "Publication not found"}
           body={
             cancelled
-              ? "The job seeker hid this publication from companies, so you can't open it anymore."
+              ? "Your invitation is cancelled, and you can't open this publication anymore."
               : "It's no longer on the board. The job seeker may have closed it, hidden it or deleted it."
           }
           action={{ label: "Back to job seekers", href: boardReturn.href() }}
@@ -121,7 +121,10 @@ function CompanyPublication({ id }: { id: string }) {
                 quota={quotaValue}
                 size="default"
                 excludeVacancyId={publication.invitation === "declined" ? publication.invitedVacancyId : null}
-                onInvited={() => refresh("Invitation sent.")}
+                onInvited={() => {
+                  setCancelled(false);
+                  refresh("Invitation sent.");
+                }}
                 onFailed={() => {
                   reloadSoftly();
                   quota.reloadSoftly();
