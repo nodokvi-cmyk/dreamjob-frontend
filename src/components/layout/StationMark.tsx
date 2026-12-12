@@ -19,11 +19,16 @@ export function StationMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <StationMark />
-      <span className="font-display text-[1.6rem] leading-none font-bold tracking-[0.005em] whitespace-nowrap">
+    <span className={cn("inline-flex items-center gap-2.5", compact && "max-[22.5rem]:gap-2", className)}>
+      <StationMark className={compact ? "max-[22.5rem]:size-7" : undefined} />
+      <span
+        className={cn(
+          "font-display text-[1.6rem] leading-none font-bold tracking-[0.005em] whitespace-nowrap",
+          compact && "max-[22.5rem]:text-[1.45rem]",
+        )}
+      >
         <span className="text-line-scarlet">Get</span>DreamJob
       </span>
     </span>

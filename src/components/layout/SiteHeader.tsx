@@ -70,6 +70,11 @@ function HeaderBar({ pathname }: { pathname: string }) {
   const nav = primaryNav(session);
   const bar = barBreakpoint(session);
   const closeMenu = () => setMenuOpen(false);
+  const bell =
+    session && session.accountRole !== "admin" && !session.account.passwordSetupRequired
+      ? { accountId: session.accountId, role: session.accountRole }
+      : null;
+  const compact = bell !== null;
 
   return (
     <header className="sticky top-0 z-40 border-b-4 border-line-scarlet bg-enamel text-on-enamel">
@@ -79,9 +84,14 @@ function HeaderBar({ pathname }: { pathname: string }) {
       >
         Skip to content
       </a>
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+      <div
+        className={cn(
+          "mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8",
+          compact && "max-[22.5rem]:gap-2",
+        )}
+      >
         <Link href={routes.home} className="rounded-md text-on-enamel" aria-label="GetDreamJob home">
-          <Logo />
+          <Logo compact={compact} />
         </Link>
 
         <nav aria-label="Main" className={cn("hidden h-full items-stretch gap-1", bar.show)}>
@@ -105,10 +115,10 @@ function HeaderBar({ pathname }: { pathname: string }) {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+        <div className={cn("ml-auto flex items-center gap-2 sm:gap-3", compact && "max-[22.5rem]:gap-1")}>
           <ThemeToggle />
-          {session && session.accountRole !== "admin" && !session.account.passwordSetupRequired ? (
-            <NotificationBell key={session.accountId} accountId={session.accountId} role={session.accountRole} />
+          {bell ? (
+            <NotificationBell key={bell.accountId} accountId={bell.accountId} role={bell.role} />
           ) : null}
 
           <div className={cn("hidden items-center gap-3", bar.show)}>
