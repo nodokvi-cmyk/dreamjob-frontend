@@ -17,7 +17,7 @@ import { useAction } from "@/components/profile/useAction";
 import { PublicationSkeleton, PublicationView } from "@/components/publications/PublicationView";
 import { ResultsError } from "@/components/vacancies/ListStates";
 import { applicantsHref } from "@/lib/applicantQuery";
-import { NOT_APPROVED, authorName } from "@/lib/board";
+import { NOT_APPROVED, authorName, boardReturn } from "@/lib/board";
 import { quotaText } from "@/lib/invitations";
 import { formError } from "@/lib/errors";
 import { routes, userHref } from "@/lib/routes";
@@ -26,8 +26,6 @@ import { ApiError } from "@/services/api";
 import { getInvitationQuota } from "@/services/invitations.service";
 import { getCompanyPublication, getPublicationFile } from "@/services/publications.service";
 import type { CurrentCompany } from "@/types";
-
-const BACK = { href: routes.board, label: "Job seekers" };
 
 function NotApproved() {
   return (
@@ -52,6 +50,7 @@ function CompanyPublication({ id }: { id: string }) {
   const quotaValue = quota.state.status === "ready" ? quota.state.data : null;
   const [problem, setProblem] = useState<string | null>(null);
   const [stale, setStale] = useState<string | null>(null);
+  const [cancelled, setCancelled] = useState(false);
   const { notice, succeed } = useAction();
 
   const refresh = (message: string) => {
@@ -69,9 +68,13 @@ function CompanyPublication({ id }: { id: string }) {
     if (error instanceof ApiError && [400, 403, 404].includes(error.status)) {
       return (
         <GateMessage
-          title="Publication not found"
-          body="It's no longer on the board. The job seeker may have closed it, hidden it or deleted it."
-          action={{ label: "Back to job seekers", href: routes.board }}
+          title={cancelled ? "Invitation cancelled" : "Publication not found"}
+          body={
+            cancelled
+              ? "The job seeker hid this publication from companies, so you can't open it anymore."
+              : "It's no longer on the board. The job seeker may have closed it, hidden it or deleted it."
+          }
+          action={{ label: "Back to job seekers", href: boardReturn.href() }}
         />
       );
     }
@@ -93,7 +96,7 @@ function CompanyPublication({ id }: { id: string }) {
   return (
     <PublicationView
       publication={publication}
-      back={BACK}
+      back={{ href: boardReturn.href(), label: "Job seekers" }}
       status={
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -132,7 +135,10 @@ function CompanyPublication({ id }: { id: string }) {
               <p className="text-sm text-on-enamel-muted">Waiting for the job seeker to answer.</p>
               <CancelInvitation
                 invitationId={publication.invitationId}
-                onDone={() => refresh("Invitation cancelled.")}
+                onDone={() => {
+                  setCancelled(true);
+                  refresh("Invitation cancelled.");
+                }}
                 onStale={(message) => {
                   setStale(message);
                   reload();

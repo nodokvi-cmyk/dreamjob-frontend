@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useTransition, type ReactNode } from "react";
 import { BoardCard, BoardSkeleton } from "@/components/board/BoardCard";
 import { BoardFilters } from "@/components/board/BoardFilters";
 import { CompanyStanding } from "@/components/dashboard/CompanyStanding";
@@ -15,7 +15,15 @@ import { Button } from "@/components/ui/button";
 import { ListMessage, PastLastPage, PayCurrencyEmpty, ResultsError } from "@/components/vacancies/ListStates";
 import { Pagination } from "@/components/vacancies/Pagination";
 import { useAuth } from "@/context/AuthContext";
-import { BOARD_PAGE_SIZE, NOT_APPROVED, boardApiSearch, boardHref, hasBoardFilters, parseBoardQuery } from "@/lib/board";
+import {
+  BOARD_PAGE_SIZE,
+  NOT_APPROVED,
+  boardApiSearch,
+  boardHref,
+  boardReturn,
+  hasBoardFilters,
+  parseBoardQuery,
+} from "@/lib/board";
 import { formError } from "@/lib/errors";
 import { quotaText } from "@/lib/invitations";
 import { adminPublicationHref, publicationHref, routes } from "@/lib/routes";
@@ -100,6 +108,8 @@ function Board({ admin }: { admin: boolean }) {
   );
   const quotaValue = quota.state.status === "ready" ? quota.state.data : null;
   const { notice, succeed } = useAction();
+
+  useEffect(() => boardReturn.remember(query), [query]);
 
   const invited = (title: string) => {
     succeed(`Invitation sent to “${title}”.`);

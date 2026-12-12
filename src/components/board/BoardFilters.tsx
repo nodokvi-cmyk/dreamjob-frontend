@@ -62,6 +62,8 @@ export function BoardFilters({ query, navigate }: BoardFiltersProps) {
   const defaultSortLabel = query.q ? "Best match" : BOARD_SORT_LABELS["-date"];
   const sortOptions = query.q ? BOARD_SORTS : BOARD_SORTS.filter((sort) => sort !== "-date");
   const paying = query.salaryMin !== undefined || query.salaryMax !== undefined;
+  const payReversed =
+    query.salaryMin !== undefined && query.salaryMax !== undefined && query.salaryMin > query.salaryMax;
   const currencyRequired =
     wholeAmount(minPay.draft) !== undefined || wholeAmount(maxPay.draft) !== undefined || needsCurrency(query);
   const currency = query.currency ?? (currencyRequired ? PAY_CURRENCY_DEFAULT : undefined);
@@ -227,6 +229,11 @@ export function BoardFilters({ query, navigate }: BoardFiltersProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+        {payReversed ? (
+          <p role="status" className="font-medium text-foreground">
+            “Pay from” is higher than “Pay up to”, so few or no publications match.
+          </p>
+        ) : null}
         {paying ? <p>Publications without a desired pay are left out while a pay filter is set.</p> : null}
         {hasBoardFilters(query) || query.sort ? (
           <Link href={boardHref({ page: 1 })} scroll={false} className="font-medium text-cobalt-ink underline-offset-4 hover:underline">

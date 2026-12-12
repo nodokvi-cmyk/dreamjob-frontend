@@ -101,3 +101,14 @@ export function authorName(author: { firstName: string; lastName: string } | nul
   if (!author) return "Deleted account";
   return [author.firstName, author.lastName].filter(Boolean).join(" ") || "Job seeker";
 }
+
+let lastBoard: string = routes.board;
+
+export const boardReturn = {
+  remember(query: BoardQuery): void {
+    lastBoard = boardHref(query);
+  },
+  href(): string {
+    return lastBoard;
+  },
+};
