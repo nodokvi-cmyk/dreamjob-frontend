@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import { ApiError } from "@/services/api";
 
 type Settled<T> =
   | { key: string; revision: number; ok: true; data: T }
@@ -11,8 +12,12 @@ export type LoadState<T> =
   | { status: "ready"; data: T; refreshing: boolean }
   | { status: "failed"; error: unknown; refreshing: boolean };
 
+function refused(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 429;
+}
+
 export function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
-  const [revision, setRevision] = useState(0);
+  const [{ revision, soft }, setRequest] = useState({ revision: 0, soft: false });
   const [settled, setSettled] = useState<Settled<T> | null>(null);
   const run = useEffectEvent(load);
 
@@ -25,13 +30,18 @@ export function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;
-        setSettled({ key, revision, ok: false, error });
+        setSettled((current) =>
+          soft && current !== null && current.ok && current.key === key && !refused(error)
+            ? { ...current, revision }
+            : { key, revision, ok: false, error },
+        );
       },
     );
     return () => controller.abort();
-  }, [key, revision]);
+  }, [key, revision, soft]);
 
-  const reload = useCallback(() => setRevision((value) => value + 1), []);
+  const reload = useCallback(() => setRequest((current) => ({ revision: current.revision + 1, soft: false })), []);
+  const reloadSoftly = useCallback(() => setRequest((current) => ({ revision: current.revision + 1, soft: true })), []);
 
   const fresh = settled !== null && settled.key === key;
   const refreshing = !fresh || settled.revision !== revision;
@@ -41,5 +51,5 @@ export function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T
   else if (fresh) state = { status: "failed", error: settled.error, refreshing };
   else state = { status: "loading" };
 
-  return { state, reload };
+  return { state, reload, reloadSoftly };
 }

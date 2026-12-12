@@ -45,7 +45,9 @@ export function CompanyPublicationView({ id, account }: { id: string; account: C
 }
 
 function CompanyPublication({ id }: { id: string }) {
-  const { state, reload } = useLoad(`company-publication:${id}`, (signal) => getCompanyPublication(id, signal));
+  const { state, reload, reloadSoftly } = useLoad(`company-publication:${id}`, (signal) =>
+    getCompanyPublication(id, signal),
+  );
   const quota = useLoad("quota", (signal) => getInvitationQuota(signal));
   const quotaValue = quota.state.status === "ready" ? quota.state.data : null;
   const [problem, setProblem] = useState<string | null>(null);
@@ -118,8 +120,8 @@ function CompanyPublication({ id }: { id: string }) {
                 excludeVacancyId={publication.invitation === "declined" ? publication.invitedVacancyId : null}
                 onInvited={() => refresh("Invitation sent.")}
                 onFailed={() => {
-                  reload();
-                  quota.reload();
+                  reloadSoftly();
+                  quota.reloadSoftly();
                 }}
               />
               {quotaValue ? <p className="text-sm text-on-enamel-muted">{quotaText(quotaValue)}</p> : null}

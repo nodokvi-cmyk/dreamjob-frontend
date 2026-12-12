@@ -91,7 +91,7 @@ function Board({ admin }: { admin: boolean }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const query = useMemo(() => parseBoardQuery(Object.fromEntries(searchParams)), [searchParams]);
-  const { state, reload } = useLoad(boardApiSearch(query, BOARD_PAGE_SIZE), (signal) =>
+  const { state, reload, reloadSoftly } = useLoad(boardApiSearch(query, BOARD_PAGE_SIZE), (signal) =>
     listBoard(query, BOARD_PAGE_SIZE, signal),
   );
 
@@ -176,8 +176,8 @@ function Board({ admin }: { admin: boolean }) {
                             quota={quotaValue}
                             onInvited={() => invited(publication.title)}
                             onFailed={() => {
-                              reload();
-                              quota.reload();
+                              reloadSoftly();
+                              quota.reloadSoftly();
                             }}
                           />
                         ) : undefined

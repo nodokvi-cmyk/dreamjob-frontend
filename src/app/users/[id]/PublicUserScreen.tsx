@@ -25,7 +25,7 @@ import type { InvitationQuota, ProfilePublication, PublicUser } from "@/types";
 export function PublicUserScreen({ id }: { id: string }) {
   const { status, session } = useAuth();
   const viewerKey = status === "loading" ? "loading" : (session?.accountId ?? "anonymous");
-  const { state, reload } = useLoad(`${id}|${viewerKey}`, (signal) => getPublicUser(id, signal));
+  const { state, reload, reloadSoftly } = useLoad(`${id}|${viewerKey}`, (signal) => getPublicUser(id, signal));
   const owner = session?.accountId === id;
 
   return (
@@ -53,7 +53,13 @@ export function PublicUserScreen({ id }: { id: string }) {
           />
         )
       ) : (
-        <ProfileView user={state.data} owner={owner} admin={session?.accountRole === "admin"} onChanged={reload} />
+        <ProfileView
+          user={state.data}
+          owner={owner}
+          admin={session?.accountRole === "admin"}
+          onChanged={reload}
+          onInviteFailed={reloadSoftly}
+        />
       )}
     </div>
   );
@@ -64,9 +70,10 @@ interface ProfileViewProps {
   owner: boolean;
   admin: boolean;
   onChanged: () => void;
+  onInviteFailed: () => void;
 }
 
-function ProfileView({ user, owner, admin, onChanged }: ProfileViewProps) {
+function ProfileView({ user, owner, admin, onChanged, onInviteFailed }: ProfileViewProps) {
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
   return (
     <article className="flex flex-col gap-10">
@@ -81,7 +88,12 @@ function ProfileView({ user, owner, admin, onChanged }: ProfileViewProps) {
       </header>
 
       {user.publications ? (
-        <ProfilePublications publications={user.publications} admin={admin} onChanged={onChanged} />
+        <ProfilePublications
+          publications={user.publications}
+          admin={admin}
+          onChanged={onChanged}
+          onInviteFailed={onInviteFailed}
+        />
       ) : null}
 
       {owner ? (
@@ -116,9 +128,10 @@ interface ProfilePublicationsProps {
   publications: ProfilePublication[];
   admin: boolean;
   onChanged: () => void;
+  onInviteFailed: () => void;
 }
 
-function ProfilePublications({ publications, admin, onChanged }: ProfilePublicationsProps) {
+function ProfilePublications({ publications, admin, onChanged, onInviteFailed }: ProfilePublicationsProps) {
   const needsQuota = !admin && publications.some((publication) => publication.canInvite);
   const quota = useLoad(needsQuota ? "quota" : "quota:none", async (signal): Promise<InvitationQuota | null> =>
     needsQuota ? getInvitationQuota(signal) : null,
@@ -158,8 +171,8 @@ function ProfilePublications({ publications, admin, onChanged }: ProfilePublicat
                     quota={quotaValue}
                     onInvited={() => invited(publication.title)}
                     onFailed={() => {
-                      onChanged();
-                      quota.reload();
+                      onInviteFailed();
+                      quota.reloadSoftly();
                     }}
                   />
                 ) : undefined
