@@ -3,7 +3,7 @@
 import { XIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AdminPublicationList } from "@/components/admin/AdminPublicationList";
 import { StaleAlert } from "@/components/admin/StaleAlert";
 import { useRefocus } from "@/components/admin/useRefocus";
@@ -14,6 +14,7 @@ import { useAction } from "@/components/profile/useAction";
 import { Button } from "@/components/ui/button";
 import { ListMessage, PastLastPage, ResultsError, VacancyListSkeleton } from "@/components/vacancies/ListStates";
 import { Pagination } from "@/components/vacancies/Pagination";
+import { adminPublicationReturn } from "@/lib/adminReturn";
 import { formError } from "@/lib/errors";
 import {
   ADMIN_PUBLICATIONS_PAGE_SIZE,
@@ -52,8 +53,13 @@ export function AdminPublicationsScreen() {
     pendingCount.reload();
   };
 
+  useEffect(() => {
+    adminPublicationReturn.remember(listKey);
+  }, [listKey]);
+
   const stale = (message: string) => {
     setFailure({ key: listKey, message });
+    requestRefocus();
     refresh();
   };
 

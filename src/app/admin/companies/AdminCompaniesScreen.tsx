@@ -34,6 +34,7 @@ export function AdminCompaniesScreen() {
 
   const stale = (message: string) => {
     setFailure({ key: listKey, message });
+    requestRefocus();
     reload();
   };
 

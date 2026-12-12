@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
 import { StatusBadge } from "@/components/dashboard/VacancyStatus";
 import { Salary } from "@/components/vacancies/Salary";
-import { adminPublicationsHref, canReviewPublication, publicationTiming } from "@/lib/publications";
+import { APPROVED_HIDDEN_NOTE, adminPublicationsHref, canReviewPublication, publicationTiming } from "@/lib/publications";
 import { adminPublicationHref, userHref } from "@/lib/routes";
 import { formatDateTime } from "@/lib/vacancy";
 import type { Publication } from "@/types";
@@ -110,7 +110,13 @@ function AdminPublicationRow({
       <div className="flex flex-col gap-3 sm:items-end sm:pt-9 sm:text-right">
         <Salary range={publication} className="text-[1.35rem]" />
         {canReviewPublication(publication) ? (
-          <ReviewButtons item={publication} kind="publication" onDone={onDone} onStale={onStale} />
+          <ReviewButtons
+            item={publication}
+            kind="publication"
+            approvedNote={publication.acceptingInvites ? undefined : APPROVED_HIDDEN_NOTE}
+            onDone={onDone}
+            onStale={onStale}
+          />
         ) : null}
       </div>
     </article>

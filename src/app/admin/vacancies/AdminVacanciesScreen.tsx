@@ -91,6 +91,7 @@ export function AdminVacanciesScreen() {
 
   const stale = (message: string) => {
     setFailure({ key, message });
+    requestRefocus();
     refresh();
   };
 

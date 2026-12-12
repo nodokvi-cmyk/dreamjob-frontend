@@ -149,69 +149,71 @@ function HeaderBar({ pathname }: { pathname: string }) {
                 <SheetDescription className="sr-only">Site navigation</SheetDescription>
               </SheetHeader>
 
-              <nav aria-label="Mobile" className="flex flex-col px-3 py-4">
-                {nav.map((link) => (
-                  <MobileLink
-                    key={link.href}
-                    href={link.href}
-                    label={link.label}
-                    icon={link.icon}
-                    active={isActive(pathname, link.href)}
-                    onNavigate={closeMenu}
-                  />
-                ))}
-              </nav>
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+                <nav aria-label="Mobile" className="flex flex-col px-3 py-4">
+                  {nav.map((link) => (
+                    <MobileLink
+                      key={link.href}
+                      href={link.href}
+                      label={link.label}
+                      icon={link.icon}
+                      active={isActive(pathname, link.href)}
+                      onNavigate={closeMenu}
+                    />
+                  ))}
+                </nav>
 
-              <div className="mt-auto border-t border-enamel-seam px-5 py-5">
-                {session ? (
-                  <div className="flex flex-col gap-4">
-                    <div>
-                      <p className="truncate text-base font-semibold">{displayName(session)}</p>
-                      <p className="text-sm text-on-enamel-muted">{roleLabel(session)}</p>
-                      {companyNotice(session) ? (
-                        <Link
-                          href={companyNoticeHref(session)}
-                          onClick={closeMenu}
-                          className="mt-2 flex items-center gap-2 rounded-sm text-sm text-line-amber"
-                        >
-                          <span aria-hidden className="size-2 rounded-full bg-line-amber" />
-                          {companyNotice(session)}
+                <div className="mt-auto border-t border-enamel-seam px-5 py-5">
+                  {session ? (
+                    <div className="flex flex-col gap-4">
+                      <div>
+                        <p className="truncate text-base font-semibold">{displayName(session)}</p>
+                        <p className="text-sm text-on-enamel-muted">{roleLabel(session)}</p>
+                        {companyNotice(session) ? (
+                          <Link
+                            href={companyNoticeHref(session)}
+                            onClick={closeMenu}
+                            className="mt-2 flex items-center gap-2 rounded-sm text-sm text-line-amber"
+                          >
+                            <span aria-hidden className="size-2 rounded-full bg-line-amber" />
+                            {companyNotice(session)}
+                          </Link>
+                        ) : null}
+                      </div>
+                      <div className="flex flex-col">
+                        {accountMenu(session).map((link) => (
+                          <MobileLink
+                            key={link.href}
+                            href={link.href}
+                            label={link.label}
+                            active={isActive(pathname, link.href)}
+                            onNavigate={closeMenu}
+                          />
+                        ))}
+                      </div>
+                      <Button variant="onEnamel" className="mt-4 justify-start" onClick={signOut}>
+                        <LogOutIcon aria-hidden />
+                        Sign out
+                      </Button>
+                    </div>
+                  ) : status === "anonymous" ? (
+                    <div className="flex flex-col gap-3">
+                      <Button asChild size="lg">
+                        <Link href={companySignUpHref} onClick={closeMenu}>
+                          Post a vacancy
+                          <ArrowRightIcon aria-hidden />
                         </Link>
-                      ) : null}
+                      </Button>
+                      <Button asChild variant="onEnamel" size="lg">
+                        <Link href={routes.signIn} onClick={closeMenu}>
+                          Sign in
+                        </Link>
+                      </Button>
                     </div>
-                    <div className="flex flex-col">
-                      {accountMenu(session).map((link) => (
-                        <MobileLink
-                          key={link.href}
-                          href={link.href}
-                          label={link.label}
-                          active={isActive(pathname, link.href)}
-                          onNavigate={closeMenu}
-                        />
-                      ))}
-                    </div>
-                    <Button variant="onEnamel" className="mt-4 justify-start" onClick={signOut}>
-                      <LogOutIcon aria-hidden />
-                      Sign out
-                    </Button>
-                  </div>
-                ) : status === "anonymous" ? (
-                  <div className="flex flex-col gap-3">
-                    <Button asChild size="lg">
-                      <Link href={companySignUpHref} onClick={closeMenu}>
-                        Post a vacancy
-                        <ArrowRightIcon aria-hidden />
-                      </Link>
-                    </Button>
-                    <Button asChild variant="onEnamel" size="lg">
-                      <Link href={routes.signIn} onClick={closeMenu}>
-                        Sign in
-                      </Link>
-                    </Button>
-                  </div>
-                ) : (
-                  <span aria-hidden className="block h-12 animate-pulse rounded-lg bg-enamel-raised" />
-                )}
+                  ) : (
+                    <span aria-hidden className="block h-12 animate-pulse rounded-lg bg-enamel-raised" />
+                  )}
+                </div>
               </div>
             </SheetContent>
           </Sheet>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { StaleAlert } from "@/components/admin/StaleAlert";
+import { useRefocus } from "@/components/admin/useRefocus";
 import { ApplicationStatusLine } from "@/components/applications/ApplicationStatusLine";
 import { MyApplicationRow, myApplicationRowId } from "@/components/applications/MyApplicationRow";
 import { useLoad } from "@/components/dashboard/useLoad";
@@ -42,6 +43,7 @@ export function MyApplicationsScreen() {
     listMyApplications(query, MY_APPLICATIONS_PAGE_SIZE, signal),
   );
   const settled = state.status === "ready" && !state.refreshing;
+  const [headingRef, requestRefocus] = useRefocus(settled, true);
 
   const navigate = (next: MyApplicationsQuery) => {
     startTransition(() => router.push(myApplicationsHref(next), { scroll: false }));
@@ -65,7 +67,11 @@ export function MyApplicationsScreen() {
     <div className="flex flex-1 flex-col">
       <div className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 pt-10 pb-6 sm:px-6 md:pt-12 lg:px-8">
-          <h1 className="font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.02em] uppercase">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.02em] uppercase outline-none"
+          >
             My applications
           </h1>
           <div className="flex flex-col gap-4">
@@ -158,10 +164,12 @@ export function MyApplicationsScreen() {
                         onWithdrawn={(item) => {
                           setStale(null);
                           succeed(`Your application for “${item.vacancy.title}” is withdrawn.`);
+                          requestRefocus();
                           reload();
                         }}
                         onStale={(message) => {
                           setStale({ key, message });
+                          requestRefocus();
                           reload();
                         }}
                       />

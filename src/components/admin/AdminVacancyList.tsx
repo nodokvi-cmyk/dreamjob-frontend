@@ -6,7 +6,7 @@ import { ReviewButtons } from "@/components/admin/ReviewButtons";
 import { STATUS_RING, StatusBadge } from "@/components/dashboard/VacancyStatus";
 import { DeadlineStop } from "@/components/vacancies/DeadlineStop";
 import { CompanyWarning } from "@/components/vacancies/VacancyEmployer";
-import { shortCompanyId } from "@/lib/adminQuery";
+import { APPROVE_COMPANY_FIRST, shortCompanyId } from "@/lib/adminQuery";
 import { adminVacancyHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { Salary } from "@/components/vacancies/Salary";
@@ -106,7 +106,12 @@ function AdminVacancyRow({
       </div>
       {canReview(vacancy, now) ? (
         <div className="relative z-10">
-          <ReviewButtons item={vacancy} onDone={onDone} onStale={onStale} />
+          <ReviewButtons
+            item={vacancy}
+            approveBlocked={vacancy.companyApproved ? undefined : APPROVE_COMPANY_FIRST}
+            onDone={onDone}
+            onStale={onStale}
+          />
         </div>
       ) : null}
     </article>

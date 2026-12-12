@@ -1,7 +1,7 @@
 "use client";
 
-import { CheckIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { CheckIcon, InfoIcon, XIcon } from "lucide-react";
+import { useId, useState } from "react";
 import { staleMessage } from "@/components/admin/staleError";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { FormAlert } from "@/components/form/FormAlert";
@@ -53,11 +53,22 @@ interface ReviewButtonsProps {
   item: { id: string; title: string; updatedAt: string };
   kind?: ReviewKind;
   size?: "sm" | "default";
+  approveBlocked?: string;
+  approvedNote?: string;
   onDone: (message: string) => void;
   onStale: (message: string) => void;
 }
 
-export function ReviewButtons({ item, kind = "vacancy", size = "sm", onDone, onStale }: ReviewButtonsProps) {
+export function ReviewButtons({
+  item,
+  kind = "vacancy",
+  size = "sm",
+  approveBlocked,
+  approvedNote,
+  onDone,
+  onStale,
+}: ReviewButtonsProps) {
+  const blockedId = useId();
   const { pending, error, run } = useAction();
   const [reason, setReason] = useState("");
   const { title } = item;
@@ -76,7 +87,7 @@ export function ReviewButtons({ item, kind = "vacancy", size = "sm", onDone, onS
       }
       return null;
     });
-    if (done && !stale) onDone(`“${title}” approved. ${copy.approved}`);
+    if (done && !stale) onDone(`“${title}” approved. ${approvedNote ?? copy.approved}`);
   }
 
   return (
@@ -86,7 +97,8 @@ export function ReviewButtons({ item, kind = "vacancy", size = "sm", onDone, onS
           type="button"
           size={size}
           onClick={approve}
-          disabled={pending}
+          disabled={pending || approveBlocked !== undefined}
+          aria-describedby={approveBlocked ? blockedId : undefined}
           aria-label={`Approve ${title}`}
         >
           <CheckIcon aria-hidden />
@@ -146,6 +158,12 @@ export function ReviewButtons({ item, kind = "vacancy", size = "sm", onDone, onS
           }}
         />
       </div>
+      {approveBlocked ? (
+        <p id={blockedId} className="flex max-w-[62ch] items-start gap-2 text-sm text-muted-foreground">
+          <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {approveBlocked}
+        </p>
+      ) : null}
       {error ? <FormAlert tone="error" message={error.message} details={error.details} /> : null}
     </div>
   );

@@ -6,7 +6,7 @@ import { fontStacks, fontVariables } from "@/lib/fonts";
 import { applyThemeChoice, storedThemeChoice } from "@/lib/theme";
 import "./globals.css";
 
-export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useLayoutEffect(() => {
     applyThemeChoice(storedThemeChoice());
   }, []);
@@ -14,7 +14,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   return (
     <html lang="en" suppressHydrationWarning className={`${fontVariables} h-full antialiased`} style={fontStacks}>
       <body className="flex min-h-full flex-col">
-        <ErrorPage error={error} reset={reset} />
+        <ErrorPage error={error} retry={retry} />
       </body>
     </html>
   );

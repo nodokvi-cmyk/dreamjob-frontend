@@ -122,6 +122,8 @@ export function canReviewPublication(publication: Pick<Publication, "status">): 
   return publication.status === "pending";
 }
 
+export const APPROVED_HIDDEN_NOTE = "It stays off the board until the job seeker turns invites on.";
+
 export function parseAdminPublicationsQuery(params: RawSearchParams): AdminPublicationsQuery {
   const userId = first(params.userId).trim();
   const sort = pick(params.sort, PUBLICATION_SORTS);

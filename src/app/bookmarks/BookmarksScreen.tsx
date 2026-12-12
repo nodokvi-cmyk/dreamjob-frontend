@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useRefocus } from "@/components/admin/useRefocus";
 import { useLoad } from "@/components/dashboard/useLoad";
 import { Notice } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
@@ -25,6 +26,7 @@ export function BookmarksScreen() {
     const result = await listBookmarks(page, BOOKMARKS_PAGE_SIZE, signal);
     return { result, now: Date.now() };
   });
+  const [headingRef, requestRefocus] = useRefocus(state.status === "ready" && !state.refreshing, true);
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.result.total : null;
 
@@ -32,7 +34,11 @@ export function BookmarksScreen() {
     <div className="flex flex-1 flex-col">
       <div className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 pt-10 pb-8 sm:px-6 md:pt-12 lg:px-8">
-          <h1 className="font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.02em] uppercase">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.02em] uppercase outline-none"
+          >
             Bookmarks
           </h1>
           <p className="max-w-[60ch] text-lg text-muted-foreground">
@@ -73,6 +79,7 @@ export function BookmarksScreen() {
                   onBookmarkChange={(_, bookmarked) => {
                     if (bookmarked) return;
                     succeed("Removed from your bookmarks.");
+                    requestRefocus();
                     reload();
                   }}
                 />

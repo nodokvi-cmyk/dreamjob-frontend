@@ -16,9 +16,10 @@ import { useAction } from "@/components/profile/useAction";
 import { Button } from "@/components/ui/button";
 import { ResultsError } from "@/components/vacancies/ListStates";
 import { VacancyDetailSkeleton, VacancyDetailView } from "@/components/vacancies/VacancyDetail";
+import { APPROVE_COMPANY_FIRST } from "@/lib/adminQuery";
 import { adminVacancyReturn } from "@/lib/adminReturn";
 import { formError } from "@/lib/errors";
-import { companyHref, routes } from "@/lib/routes";
+import { companyHref } from "@/lib/routes";
 import { STATUS_LABELS, canReview, formatDate, formatDateTime } from "@/lib/vacancy";
 import { ApiError } from "@/services/api";
 import { getAdminVacancy } from "@/services/admin.service";
@@ -58,7 +59,7 @@ export function AdminReviewScreen({ id }: { id: string }) {
         <GateMessage
           title="Vacancy not found"
           body="It may have been deleted."
-          action={{ label: "Back to vacancies", href: routes.adminVacancies }}
+          action={{ label: "Back to vacancies", href: adminVacancyReturn.href() }}
         />
       );
     }
@@ -95,7 +96,7 @@ export function AdminReviewScreen({ id }: { id: string }) {
             </div>
             <p className="max-w-[62ch] text-[1.02rem]">
               {vacancy.status === "expired" && vacancy.isRejected
-                ? "Rejected, and its closing date has passed, so it can't be reviewed again."
+                ? "Rejected, and its closing date has passed. The company can set a new date and send it for review again."
                 : STATUS_COPY[vacancy.status]}
             </p>
             {vacancy.status === "rejected" || vacancy.isRejected ? (
@@ -111,6 +112,7 @@ export function AdminReviewScreen({ id }: { id: string }) {
                 <ReviewButtons
                   item={vacancy}
                   size="default"
+                  approveBlocked={vacancy.companyApproved ? undefined : APPROVE_COMPANY_FIRST}
                   onDone={(message) => {
                     setFailure(null);
                     succeed(message);
@@ -205,7 +207,7 @@ export function AdminReviewScreen({ id }: { id: string }) {
       <VacancyDetailView
         vacancy={vacancy}
         now={now}
-        back={{ href: routes.adminVacancies, label: "All vacancies" }}
+        back={{ href: adminVacancyReturn.href(), label: "Vacancies" }}
         employer={{
           companyName: vacancy.companyName,
           logoUrl: vacancy.logoUrl,

@@ -16,8 +16,9 @@ import { useAction } from "@/components/profile/useAction";
 import { PublicationSkeleton, PublicationView } from "@/components/publications/PublicationView";
 import { Button } from "@/components/ui/button";
 import { ResultsError } from "@/components/vacancies/ListStates";
+import { adminPublicationReturn } from "@/lib/adminReturn";
 import { formError } from "@/lib/errors";
-import { adminPublicationsHref, canReviewPublication, publicationTiming } from "@/lib/publications";
+import { APPROVED_HIDDEN_NOTE, adminPublicationsHref, canReviewPublication, publicationTiming } from "@/lib/publications";
 import { userHref } from "@/lib/routes";
 import { STATUS_LABELS, formatDate, formatDateTime } from "@/lib/vacancy";
 import { ApiError } from "@/services/api";
@@ -38,7 +39,7 @@ export function AdminPublicationReviewScreen({ id }: { id: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [stripRef, requestRefocus] = useRefocus<HTMLDivElement>(state.status === "ready" && !state.refreshing);
-  const back = { href: adminPublicationsHref({}), label: "Publications" };
+  const back = { href: adminPublicationReturn.href(), label: "Publications" };
 
   if (state.status === "loading") return <PublicationSkeleton />;
   if (state.status === "failed") {
@@ -88,7 +89,9 @@ export function AdminPublicationReviewScreen({ id }: { id: string }) {
       strip={
         <div ref={stripRef} tabIndex={-1} className="flex max-w-3xl flex-col gap-4 outline-none">
           <p className="text-[1.02rem]">
-            {STATUS_COPY[publication.status]}
+            {publication.status === "published" && !publication.acceptingInvites
+              ? `Approved, but hidden by the job seeker. ${APPROVED_HIDDEN_NOTE}`
+              : STATUS_COPY[publication.status]}
             {publication.timerPaused || (publication.expiresAt && publication.status !== "closed") ? (
               <span className="text-muted-foreground"> {publicationTiming(publication, "admin")}</span>
             ) : null}
@@ -137,6 +140,7 @@ export function AdminPublicationReviewScreen({ id }: { id: string }) {
               item={publication}
               kind="publication"
               size="default"
+              approvedNote={publication.acceptingInvites ? undefined : APPROVED_HIDDEN_NOTE}
               onDone={(message) => {
                 setFailure(null);
                 setProblem(null);

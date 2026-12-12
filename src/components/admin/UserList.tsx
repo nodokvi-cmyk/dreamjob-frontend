@@ -108,8 +108,8 @@ function UserRow({ user, self, onDeleted }: { user: User; self: boolean; onDelet
                 <p>Their admin account is removed, and they can no longer sign in.</p>
               ) : (
                 <p>
-                  Their profile, photo, CV, bookmarks, notifications, publications and received invitations are removed. Their applications stay for companies
-                  as &ldquo;Deleted user&rdquo;, with no name, files or message.
+                  Their profile, photo, CV, bookmarks, notifications, publications, company ratings and received invitations are
+                  removed. Their applications stay for companies as &ldquo;Deleted user&rdquo;, with no name, files or message.
                 </p>
               )}
             </div>

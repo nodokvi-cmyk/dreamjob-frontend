@@ -101,6 +101,8 @@ export function parseCompanyPage(params: RawSearchParams): number | undefined {
   return page === 1 ? undefined : page;
 }
 
+export const APPROVE_COMPANY_FIRST = "Approve the company first. You can still reject this vacancy.";
+
 export function shortCompanyId(id: string): string {
   return `Company ${id.slice(-6)}`;
 }
