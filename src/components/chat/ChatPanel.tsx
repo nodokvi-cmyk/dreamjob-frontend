@@ -21,7 +21,16 @@ import {
   type ChatOutcome,
 } from "@/components/chat/chatRequest";
 import { Button } from "@/components/ui/button";
-import { CHAT_COUNTER_FROM, CHAT_MESSAGE_MAX, CHAT_PASTE_CUT, chatGreeting, chatStore, type ChatEntry } from "@/lib/chat";
+import {
+  CHAT_COUNTER_FROM,
+  CHAT_MESSAGE_MAX,
+  CHAT_PASTE_CUT,
+  CHAT_TOO_LONG,
+  chatGreeting,
+  chatStore,
+  withFailedText,
+  type ChatEntry,
+} from "@/lib/chat";
 import { cn } from "@/lib/utils";
 import type { AuthRole } from "@/types";
 
@@ -35,7 +44,7 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
   const titleId = useId();
   const inputId = useId();
   const [entries, setEntries] = useState<ChatEntry[]>(() => chatStore.read(owner));
-  const [draft, setDraft] = useState(() => unsentChat(owner) ?? lastChatFailure(owner)?.text ?? "");
+  const [draft, setDraft] = useState(() => withFailedText(lastChatFailure(owner)?.text ?? "", unsentChat(owner) ?? ""));
   const [cut, setCut] = useState(false);
   const [pending, setPending] = useState(() => runningChat(owner) !== null);
   const [error, setError] = useState<string | null>(() => lastChatFailure(owner)?.error ?? null);
@@ -43,6 +52,7 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const showCount = draft.length > CHAT_COUNTER_FROM;
+  const tooLong = draft.length > CHAT_MESSAGE_MAX;
 
   useEffect(() => {
     chatStore.write(owner, entries);
@@ -73,13 +83,13 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
     setPending(false);
     if (outcome.ok) return;
     clearChatFailure();
-    setDraft((current) => (current.trim() === "" ? outcome.text : current));
+    setDraft((current) => withFailedText(outcome.text, current));
     setError(outcome.error);
   }
 
   async function send() {
     const text = draft.trim();
-    if (!text || pending) return;
+    if (!text || pending || tooLong) return;
     const { next, done } = sendChatMessage(owner, entries, text);
     setEntries(next);
     setDraft("");
@@ -220,13 +230,13 @@ export function ChatPanel({ owner, role, onClose }: ChatPanelProps) {
             placeholder="Type a message"
             className="max-h-40 min-h-11 flex-1 resize-none rounded-[12px] border border-input bg-card px-3 py-2 text-[0.95rem] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
           />
-          <Button type="submit" size="icon" disabled={pending || draft.trim() === ""} aria-label="Send message">
+          <Button type="submit" size="icon" disabled={pending || tooLong || draft.trim() === ""} aria-label="Send message">
             <SendIcon aria-hidden />
           </Button>
         </div>
         <div className="flex min-h-5 flex-wrap items-baseline justify-between gap-x-3 text-xs tabular">
           <span aria-live="polite" className="font-medium text-destructive">
-            {cut ? CHAT_PASTE_CUT : null}
+            {tooLong ? CHAT_TOO_LONG : cut ? CHAT_PASTE_CUT : null}
           </span>
           <span
             id={`${inputId}-count`}
