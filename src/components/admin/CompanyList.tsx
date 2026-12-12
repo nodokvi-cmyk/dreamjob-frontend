@@ -101,10 +101,17 @@ function CompanyRow({
               }
               title="Revoke approval?"
               description={
-                <p>
-                  Its published vacancies stay public. <span className="font-semibold text-foreground">{name}</span>{" "}
-                  can&apos;t create or edit vacancies until you approve it again.
-                </p>
+                <div className="flex flex-col gap-2">
+                  <p>
+                    Its published vacancies stay public.{" "}
+                    <span className="font-semibold text-foreground">{name}</span> can&apos;t create or edit vacancies
+                    until you approve it again.
+                  </p>
+                  <p>
+                    Job seekers can&apos;t apply to them, the company can&apos;t manage its applications, and its public
+                    page is hidden. Job seekers with an active application are notified.
+                  </p>
+                </div>
               }
               confirmLabel="Revoke approval"
               pendingLabel="Revoking"
