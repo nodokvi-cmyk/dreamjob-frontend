@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { APPLICATION_STATUS_DOT } from "@/components/applications/ApplicationStatusBadge";
+import { StatusRow } from "@/components/layout/StatusRow";
 import { APPLICATION_STATUSES, APPLICATION_STATUS_LABELS } from "@/lib/applications";
 import { cn } from "@/lib/utils";
 import type { ApplicationStatus } from "@/types";
@@ -13,7 +14,7 @@ const STOPS: readonly (ApplicationStatus | undefined)[] = [undefined, ...APPLICA
 
 export function ApplicationStatusLine({ active, href }: ApplicationStatusLineProps) {
   return (
-    <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+    <StatusRow activeKey={active ?? "all"}>
       <ul className="flex w-max items-center gap-2">
         {STOPS.map((status) => {
           const current = active === status;
@@ -39,6 +40,6 @@ export function ApplicationStatusLine({ active, href }: ApplicationStatusLinePro
           );
         })}
       </ul>
-    </nav>
+    </StatusRow>
   );
 }

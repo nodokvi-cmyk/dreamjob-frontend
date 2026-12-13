@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { STATUS_DOT } from "@/components/dashboard/VacancyStatus";
+import { StatusRow } from "@/components/layout/StatusRow";
 import { cn } from "@/lib/utils";
 import { STATUS_LABELS } from "@/lib/vacancy";
 import type { VacancyStatus } from "@/types";
@@ -13,7 +14,7 @@ interface StatusLineProps<S extends VacancyStatus> {
 export function StatusLine<S extends VacancyStatus>({ statuses, active: current, href }: StatusLineProps<S>) {
   const stops: readonly (S | undefined)[] = [undefined, ...statuses];
   return (
-    <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+    <StatusRow activeKey={current ?? "all"}>
       <div className="relative w-max">
           <span aria-hidden className="absolute top-1/2 right-4 left-4 h-1 -translate-y-1/2 rounded-full bg-border" />
         <ul className="relative flex w-max items-center gap-2">
@@ -42,6 +43,6 @@ export function StatusLine<S extends VacancyStatus>({ statuses, active: current,
           })}
         </ul>
       </div>
-    </nav>
+    </StatusRow>
   );
 }

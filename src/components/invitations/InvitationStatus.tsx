@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StatusRow } from "@/components/layout/StatusRow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { INVITATION_STATUS_LABELS } from "@/lib/invitations";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,7 @@ export function InvitationStatusLine<S extends InvitationStatus>({
 }) {
   const stops: readonly (S | undefined)[] = [undefined, ...statuses];
   return (
-    <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+    <StatusRow activeKey={active ?? "all"}>
       <div className="relative w-max">
           <span aria-hidden className="absolute top-1/2 right-4 left-4 h-1 -translate-y-1/2 rounded-full bg-border" />
         <ul className="relative flex w-max items-center gap-2">
@@ -59,7 +60,7 @@ export function InvitationStatusLine<S extends InvitationStatus>({
           })}
         </ul>
       </div>
-    </nav>
+    </StatusRow>
   );
 }
 
