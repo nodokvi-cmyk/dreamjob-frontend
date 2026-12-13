@@ -204,7 +204,11 @@ function CompanyPublication({ id }: { id: string }) {
                 Visible until <time dateTime={publication.expiresAt}>{formatDate(publication.expiresAt)}</time>.{" "}
               </>
             ) : null}
-            Email and phone stay private until the job seeker accepts an invitation.
+            {publication.invitation !== "accepted"
+              ? "Email and phone stay private until the job seeker accepts an invitation."
+              : publication.invitedVacancyId !== null
+                ? "Their email and phone are on the applicant list."
+                : null}
           </p>
           <div className="flex flex-col gap-2">
             <p className="transit-label text-[0.8rem] text-muted-foreground">Files</p>
