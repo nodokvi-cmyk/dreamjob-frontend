@@ -148,6 +148,7 @@ export function ChatPanel({ owner, role, onClose, onOpenCard }: ChatPanelProps) 
               onClick={() => {
                 setEntries([]);
                 setError(null);
+                inputRef.current?.focus();
               }}
               disabled={pending}
               aria-label="Start a new conversation"
