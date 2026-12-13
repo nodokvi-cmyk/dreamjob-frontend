@@ -18,9 +18,10 @@ type ApplyTarget = Pick<
 >;
 
 export function focusApplySection() {
+  const section = document.getElementById(APPLY_SECTION_ID);
   const heading = document.getElementById(`${APPLY_SECTION_ID}-title`);
-  if (!heading) return;
-  heading.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  if (!section || !heading) return;
+  section.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   heading.focus({ preventScroll: true });
 }
 
