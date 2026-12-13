@@ -172,6 +172,9 @@ export function VacancyActions({
             {vacancy.photos.length > 0
               ? ` and its ${vacancy.photos.length === 1 ? "photo are" : `${vacancy.photos.length} photos are`} deleted for good.`
               : " is deleted for good."}{" "}
+            {vacancy.firstPublishedAt
+              ? "Every application and bookmark for it is deleted too, so job seekers no longer see these applications. Unanswered invitations for it are cancelled. "
+              : null}
             It can&apos;t be undone. {deleteRefund(vacancy)}
           </p>
         }

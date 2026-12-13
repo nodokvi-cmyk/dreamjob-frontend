@@ -20,6 +20,7 @@ import { Pagination } from "@/components/vacancies/Pagination";
 import { useDraft } from "@/components/vacancies/useDraft";
 import { useAuth } from "@/context/AuthContext";
 import { PLAN_INFO } from "@/lib/billing";
+import { dashboardNotice } from "@/lib/dashboardNotice";
 import { formError } from "@/lib/errors";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,8 @@ import {
 } from "@/lib/vacancyQuery";
 import { listMyVacancies } from "@/services/vacancies.service";
 import type { CurrentCompany, OwnVacancyQuery } from "@/types";
+
+const NOTICE_HOLD_MS = 1000;
 
 export function DashboardScreen() {
   const { session } = useAuth();
@@ -76,6 +79,16 @@ function Dashboard({ account }: { account: CurrentCompany }) {
   const busy = state.status !== "loading" && state.refreshing;
   const total = state.status === "ready" ? state.data.result.total : null;
   const [headingRef, requestRefocus] = useRefocus(state.status === "ready" && !state.refreshing, true);
+
+  useEffect(() => {
+    const message = dashboardNotice.read();
+    if (!message) return;
+    succeed(message);
+    requestRefocus();
+    const timer = window.setTimeout(() => dashboardNotice.clear(), NOTICE_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [succeed, requestRefocus]);
+
   const rowNotice =
     rowMessage && state.status === "ready" && state.data.result.items.some((vacancy) => vacancy.id === rowMessage.id)
       ? { id: rowMessage.id, message: rowMessage.message }

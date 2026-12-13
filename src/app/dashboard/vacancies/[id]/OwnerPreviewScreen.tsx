@@ -14,6 +14,7 @@ import { Notice } from "@/components/profile/SaveRow";
 import { useAction } from "@/components/profile/useAction";
 import { VacancyDetailSkeleton, VacancyDetailView } from "@/components/vacancies/VacancyDetail";
 import { useAuth } from "@/context/AuthContext";
+import { dashboardNotice } from "@/lib/dashboardNotice";
 import { companyHref, editVacancyHref, routes, vacancyHref } from "@/lib/routes";
 import { earliestExtendDay, formatDate, formatDateTime, tbilisiDay } from "@/lib/vacancy";
 import {
@@ -188,7 +189,10 @@ function OwnerPreview({ id, accountId, account }: { id: string; accountId: strin
                   requestRefocus();
                   reload();
                 }}
-                onDeleted={() => router.push(routes.dashboard)}
+                onDeleted={() => {
+                  dashboardNotice.leave(`“${vacancy.title}” is deleted.`);
+                  router.push(routes.dashboard);
+                }}
                 onUpdated={(message) => {
                   setStale(null);
                   succeed(message);

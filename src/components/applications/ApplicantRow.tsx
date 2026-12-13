@@ -45,7 +45,7 @@ export function ApplicantRow({ item, focused, onStatusChanged, onStale }: Applic
             </span>
           )}
           <span className="text-[0.95rem] text-muted-foreground">
-            <time dateTime={item.appliedAt}>{formatDateTime(item.appliedAt)}</time>
+            Applied <time dateTime={item.appliedAt}>{formatDateTime(item.appliedAt)}</time>
           </span>
         </div>
       </article>
