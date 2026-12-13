@@ -207,7 +207,7 @@ function CompanyPublication({ id }: { id: string }) {
             {publication.invitation !== "accepted"
               ? "Email and phone stay private until the job seeker accepts an invitation."
               : publication.invitedVacancyId !== null
-                ? "Their email and phone are on the applicant list."
+                ? "If they haven't withdrawn, their email and phone are on the applicant list."
                 : null}
           </p>
           <div className="flex flex-col gap-2">

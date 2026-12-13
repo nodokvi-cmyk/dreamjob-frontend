@@ -50,7 +50,7 @@ export function BookmarkButton({ vacancyId, title, bookmarked, onChange, tone = 
 
   return (
     <span className={cn("relative z-10 inline-flex items-center gap-2", className)}>
-      <span role="status" className={cn("text-sm", failed ? "text-destructive" : "sr-only")}>
+      <span role="status" className={cn("text-sm", failed ? (tone === "enamel" ? "text-on-enamel-danger" : "text-destructive") : "sr-only")}>
         {failed ? "Not saved, try again" : ""}
       </span>
       <button

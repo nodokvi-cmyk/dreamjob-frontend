@@ -47,6 +47,7 @@
   --color-enamel-seam: var(--enamel-seam);
   --color-on-enamel: var(--on-enamel);
   --color-on-enamel-muted: var(--on-enamel-muted);
+  --color-on-enamel-danger: var(--on-enamel-danger);
   --color-line-scarlet: var(--line-scarlet);
   --color-line-cobalt: var(--line-cobalt);
   --color-line-amber: var(--line-amber);
@@ -70,6 +71,7 @@
   --enamel-seam: #26346a;
   --on-enamel: #f4f6fb;
   --on-enamel-muted: #b3bddc;
+  --on-enamel-danger: #ff5a65;
   --line-scarlet: #e21d2d;
   --line-cobalt: #1e5bff;
   --line-amber: #ffc20e;
