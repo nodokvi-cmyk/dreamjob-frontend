@@ -53,6 +53,7 @@
   --color-line-green: var(--line-green);
   --color-success-ink: var(--success-ink);
   --color-cobalt-ink: var(--cobalt-ink);
+  --color-scarlet-ink: var(--scarlet-ink);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -73,8 +74,9 @@
   --line-cobalt: #1e5bff;
   --line-amber: #ffc20e;
   --line-green: #22b14c;
-  --success-ink: #137a35;
+  --success-ink: #0e672c;
   --cobalt-ink: #1747c7;
+  --scarlet-ink: #a00e19;
 
   --background: #e2dccf;
   --foreground: #0b1230;
@@ -90,7 +92,7 @@
   --muted-foreground: #4a5677;
   --accent: #d9d4dc;
   --accent-foreground: #0b1230;
-  --destructive: #c4121f;
+  --destructive: #a00e19;
   --border: #c8bfad;
   --input: #7f8aa8;
   --ring: #1e5bff;
@@ -119,6 +121,7 @@
   --on-enamel-muted: #b3bddc;
   --success-ink: #4fd17c;
   --cobalt-ink: #86a8ff;
+  --scarlet-ink: #ff5a65;
 
   --background: #0b1230;
   --foreground: #eef1f9;

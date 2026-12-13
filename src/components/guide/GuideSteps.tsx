@@ -22,7 +22,7 @@ const LINE_INK: Record<GuideAudience, { dot: string; station: string; current: s
     dot: "bg-line-scarlet",
     station: "border-line-scarlet/50",
     current: "border-line-scarlet bg-line-scarlet text-white",
-    text: "text-line-scarlet",
+    text: "text-scarlet-ink",
   },
 };
 

@@ -18,8 +18,9 @@ colors:
   line-cobalt: "#1e5bff"
   line-amber: "#ffc20e"
   line-green: "#22b14c"
-  success-ink: "#137a35"
+  success-ink: "#0e672c"
   cobalt-ink: "#1747c7"
+  scarlet-ink: "#a00e19"
   dark-background: "#0b1230"
   dark-surface: "#111a3d"
   dark-ink: "#eef1f9"
@@ -117,7 +118,7 @@ Scarlet is the action colour and the travelled line. `primary` (#d71a2a in light
 
 ### Secondary
 
-The four line inks (scarlet, cobalt, amber, green) are reserved for categories, states and the line motif. Green marks the active nav item and verified state; amber marks something that needs attention (incomplete or unapproved company); cobalt is focus and links (`cobalt-ink` for text).
+The four line inks (scarlet, cobalt, amber, green) are reserved for categories, states and the line motif. Green marks the active nav item and verified state; amber marks something that needs attention (incomplete or unapproved company); cobalt is focus and links (`cobalt-ink` for text); small scarlet text uses `scarlet-ink`, never `line-scarlet`.
 
 ### Neutral
 
