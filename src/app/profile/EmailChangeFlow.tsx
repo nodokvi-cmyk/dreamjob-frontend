@@ -137,7 +137,7 @@ export function EmailChangeFlow({ accountId, accountType, email, verified }: Ema
               </>
             )}
           </p>
-          <form key={draft.step} onSubmit={handleCode} className="flex flex-col gap-5">
+          <form key={`code-${draft.step}`} onSubmit={handleCode} className="flex flex-col gap-5">
             <CodeField value={code} onChange={setCode} autoFocus={focusCode} />
             <SaveRow
               pending={pending}
@@ -152,7 +152,7 @@ export function EmailChangeFlow({ accountId, accountType, email, verified }: Ema
             </SaveRow>
           </form>
           <ResendCode
-            key={draft.step}
+            key={`resend-${draft.step}`}
             email={draft.step === "current" ? email : draft.newEmail}
             onResend={draft.step === "current" ? resendCurrent : resendNew}
           />
