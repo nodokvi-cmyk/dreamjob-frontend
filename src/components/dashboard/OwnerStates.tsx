@@ -130,7 +130,7 @@ export function EditorFrame({ title, lead, back, status, vacancy, typedTitle = f
 
 export function EditorSkeleton() {
   return (
-    <div role="status" aria-label="Loading vacancy" className="flex min-h-[calc(100svh-4.25rem)] flex-1 flex-col">
+    <div role="status" aria-label="Loading vacancy" className="flex flex-1 flex-col">
       <div className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pt-6 pb-8 sm:px-6 md:pt-8 lg:px-8">
           <Skeleton className="h-4 w-28" />

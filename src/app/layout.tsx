@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           <SiteHeader />
           <CompanyNotice />
-          <main id="main" className="scroll-mt-17 flex flex-1 flex-col">
+          <main id="main" className="scroll-mt-17 flex min-h-[calc(100svh-4.25rem)] flex-1 flex-col">
             {children}
           </main>
           <SiteFooter />
