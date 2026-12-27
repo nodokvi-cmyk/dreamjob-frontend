@@ -61,7 +61,7 @@ I designed and built the whole project on my own.
 
 - Next.js with the App Router and Cache Components
 - React
-- TypeScript in strict mode
+- TypeScript
 - Tailwind CSS
 - shadcn/ui with Radix UI and Lucide icons
 - ESLint
