@@ -59,12 +59,12 @@ I designed and built the whole project on my own.
 
 ## Tech stack
 
-- [Next.js](https://nextjs.org) with the App Router and Cache Components
-- [React](https://react.dev)
-- [TypeScript](https://www.typescriptlang.org) in strict mode
-- [Tailwind CSS](https://tailwindcss.com)
-- [shadcn/ui](https://ui.shadcn.com) with [Radix UI](https://www.radix-ui.com) and [Lucide](https://lucide.dev) icons
-- [ESLint](https://eslint.org)
+- Next.js with the App Router and Cache Components
+- React
+- TypeScript in strict mode
+- Tailwind CSS
+- shadcn/ui with Radix UI and Lucide icons
+- ESLint
 
 ## Setup
 
@@ -94,4 +94,4 @@ npm run build
 npm run start
 ```
 
-Both servers listen on http://localhost:3001.
+In both modes, the app runs at http://localhost:3001.
