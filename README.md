@@ -8,7 +8,7 @@
 
 ## Overview
 
-GetDreamJob is a job vacancy site for the country of Georgia. Companies post vacancies, job seekers search and apply, and admins review companies and posts. This repository holds the front end.
+GetDreamJob is a job vacancy site. Companies post vacancies, job seekers search and apply, and admins review companies and posts. This repository holds the front end.
 
 - Live site: https://getdreamjob.vercel.app
 - Back end repository: https://github.com/nodokvi-cmyk/dreamjob-backend
