@@ -1,9 +1,9 @@
 # GetDreamJob
 
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
 
 ## Overview
@@ -59,16 +59,16 @@ I designed and built the whole project on my own.
 
 ## Tech stack
 
-- [Next.js 16](https://nextjs.org) with the App Router and Cache Components
-- [React 19](https://react.dev)
-- [TypeScript 5](https://www.typescriptlang.org) in strict mode
-- [Tailwind CSS 4](https://tailwindcss.com)
+- [Next.js](https://nextjs.org) with the App Router and Cache Components
+- [React](https://react.dev)
+- [TypeScript](https://www.typescriptlang.org) in strict mode
+- [Tailwind CSS](https://tailwindcss.com)
 - [shadcn/ui](https://ui.shadcn.com) with [Radix UI](https://www.radix-ui.com) and [Lucide](https://lucide.dev) icons
-- [ESLint 9](https://eslint.org)
+- [ESLint](https://eslint.org)
 
 ## Setup
 
-Next.js 16 requires Node.js 20.9 or later. You also need npm. The [back end](https://github.com/nodokvi-cmyk/dreamjob-backend) must be running, by default at `http://localhost:3000`.
+Next.js requires Node.js 20.9 or later. You also need npm. The [back end](https://github.com/nodokvi-cmyk/dreamjob-backend) must be running, by default at `http://localhost:3000`.
 
 ```bash
 git clone https://github.com/nodokvi-cmyk/dreamjob-frontend.git
